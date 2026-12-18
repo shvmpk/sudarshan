@@ -1,9 +1,8 @@
 # Sudarshan Version and Compatibility Matrix
 
-- **Task:** T1.1 — Verify stack compatibility and pin the dependency baseline.
 - **Verified:** 2026-12-18.
-- **Status:** Passed. The finalized dependency and container baselines in the local implementation plan (§3) were confirmed by a minimal compatibility spike without any version changes. No conflict required an explicit version decision.
-- **Scope:** Tracked compatibility evidence only. T1.1 does not add production feature code, the multi-module reactor, the sample application, or Docker Compose configuration.
+- **Status:** Passed. The finalized dependency and container baselines were confirmed by a minimal compatibility spike without any version changes. No conflict required an explicit version decision.
+- **Scope:** Compatibility evidence for the finalized technology baseline only. No production feature code, multi-module reactor, sample application, or Docker Compose configuration is included.
 
 ## Verification Environment
 
@@ -86,7 +85,7 @@ The spike resolved and exercised these Boot 4.2.1 artifacts:
 - `spring-boot-starter-webmvc-test`
 - `spring-boot-starter-security-test`
 
-Boot 4's built-in structured log formatter support was also inspected in `spring-boot-4.2.1.jar`: ECS, GELF, and Logstash formatter classes are present for Logback/Log4j2, and `logging.structured.format.console` / `logging.structured.format.file` exist in the configuration metadata. Runtime structured-logging configuration remains T7.2 work.
+Boot 4's built-in structured log formatter support was also inspected in `spring-boot-4.2.1.jar`: ECS, GELF, and Logstash formatter classes are present for Logback/Log4j2, and `logging.structured.format.console` / `logging.structured.format.file` exist in the configuration metadata. Runtime structured-logging configuration remains feature implementation work.
 
 ## Finalized Container Image Baseline
 
@@ -169,12 +168,12 @@ Verified results:
 2. **Keycloak test helper default:** `testcontainers-keycloak:4.4.1` defaults to Keycloak `26.8.2`; all Sudarshan tests must keep passing `26.8.3` explicitly. The baseline is unchanged.
 3. **Test-only transitive libraries:** The approved test-scope `keycloak-admin-client:26.0.13` and legacy Jackson 2 test artifacts stay confined to test scope. Production Keycloak Admin calls will use Spring `RestClient` as planned.
 4. **OPA static image:** `openpolicyagent/opa:1.23.3-static` has no shell or HTTP CLI tools. Health probes must use HTTP from the host/Testcontainers or Compose `service_started`; no in-container shell healthcheck is valid.
-5. **springdoc patch alignment:** `springdoc-openapi:3.3.0` is built against Boot `4.2.0`; its runtime use with Boot `4.2.1` was verified. OpenAPI/Swagger endpoint security remains T2.3 work.
-6. **Tracing export:** Micrometer Tracing/OpenTelemetry wiring and `Tracer` bean creation were verified. Sending spans to a real OTLP collector and exporter-outage behavior are deferred to T7.5/T9.2.
-7. **Prometheus/Grafana application integration:** Both pinned images start and report healthy; Actuator's Prometheus endpoint was verified in the Boot test. Compose wiring and scrape/dashboard configuration are deferred to T8.5/T9.2.
-8. **Vulnerability gate:** Plugin resolution and SBOM generation passed; the full NVD-backed dependency vulnerability scan remains the T9.3 gate.
-9. **Platform breadth:** Local execution was on `linux/arm64`; the baseline images were selected as pinned multi-architecture tags in the implementation plan. CI should exercise `amd64` during final verification.
+5. **springdoc patch alignment:** `springdoc-openapi:3.3.0` is built against Boot `4.2.0`; its runtime use with Boot `4.2.1` was verified. OpenAPI/Swagger endpoint security remains feature implementation work.
+6. **Tracing export:** Micrometer Tracing/OpenTelemetry wiring and `Tracer` bean creation were verified. Sending spans to a real OTLP collector and exporter-outage behavior remain to be verified with the observability implementation and integration tests.
+7. **Prometheus/Grafana application integration:** Both pinned images start and report healthy; Actuator's Prometheus endpoint was verified in the Boot test. Compose wiring and scrape/dashboard configuration remain deployment work.
+8. **Vulnerability gate:** Plugin resolution and SBOM generation passed; the full NVD-backed dependency vulnerability scan remains a final quality gate.
+9. **Platform breadth:** Local execution was on `linux/arm64`; the baseline images were selected as pinned multi-architecture tags. CI should exercise `amd64` during final verification.
 
-## T1.1 Conclusion
+## Conclusion
 
 All acceptance areas—Java 21, Spring Boot 4.2.1, Spring Security OAuth2/OIDC, Keycloak server/admin APIs, JPA/Flyway/PostgreSQL, Redis/Lettuce, springdoc/OpenAPI, Micrometer/Micrometer Tracing/OpenTelemetry, Testcontainers, and build/security plugins—passed the minimal compatibility spike using the finalized versions and container tags. The baseline is confirmed with no substitutions and no open compatibility blocker.
