@@ -1,54 +1,202 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.shvmpk</groupId>
-	<artifactId>sudarshan</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name>sudarshan</name>
-	<description/>
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+
+	<groupId>com.shvmpk.sudarshan</groupId>
+	<artifactId>sudarshan-parent</artifactId>
+	<version>1.0.0</version>
+	<packaging>pom</packaging>
+
+	<name>Sudarshan Parent</name>
+	<description>Reusable Enterprise Security Framework for Spring Boot</description>
+
+	<modules>
+		<module>security-core</module>
+		<module>security-authentication</module>
+		<module>security-authorization</module>
+		<module>security-abac</module>
+		<module>security-policy</module>
+		<module>security-multitenancy</module>
+		<module>security-keycloak</module>
+		<module>security-audit</module>
+		<module>security-exceptions</module>
+		<module>security-spring-boot-autoconfigure</module>
+		<module>security-spring-boot-starter</module>
+		<module>security-example-app</module>
+		<module>security-integration-tests</module>
+	</modules>
+
 	<properties>
 		<java.version>21</java.version>
+		<springdoc.version>3.3.0</springdoc.version>
+		<testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
+		<jacoco.version>0.8.16</jacoco.version>
+		<dependency-check.version>13.1.0</dependency-check.version>
 	</properties>
-	<dependencies>
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter</artifactId>
-		</dependency>
 
-		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-	</dependencies>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-authentication</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-authorization</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-abac</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-policy</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-multitenancy</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-keycloak</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-audit</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-exceptions</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-spring-boot-autoconfigure</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-spring-boot-starter</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-example-app</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.shvmpk.sudarshan</groupId>
+				<artifactId>security-integration-tests</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>org.springdoc</groupId>
+				<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+				<version>${springdoc.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.github.dasniko</groupId>
+				<artifactId>testcontainers-keycloak</artifactId>
+				<version>${testcontainers-keycloak.version}</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 
 	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>${jacoco.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.owasp</groupId>
+					<artifactId>dependency-check-maven</artifactId>
+					<version>${dependency-check.version}</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
 		<plugins>
 			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>enforce-platform-baseline</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<fail>true</fail>
+							<rules>
+								<requireJavaVersion>
+									<version>[21,22)</version>
+								</requireJavaVersion>
+								<requireMavenVersion>
+									<version>[3.9,)</version>
+								</requireMavenVersion>
+								<reactorModuleConvergence/>
+								<requireSameVersions>
+									<sameModuleVersions>true</sameModuleVersions>
+								</requireSameVersions>
+								<banDuplicatePomDependencyVersions/>
+								<banDynamicVersions/>
+								<dependencyConvergence/>
+								<bannedDependencies>
+									<searchTransitive>true</searchTransitive>
+									<excludes>
+										<exclude>org.projectlombok:lombok</exclude>
+										<exclude>org.mapstruct</exclude>
+										<exclude>com.h2database:h2</exclude>
+										<exclude>org.springframework.cloud</exclude>
+										<exclude>io.jsonwebtoken</exclude>
+										<exclude>com.bisnode.opa</exclude>
+										<exclude>org.keycloak:keycloak-admin-client</exclude>
+										<exclude>org.keycloak:keycloak-spring-security-adapter</exclude>
+										<exclude>org.keycloak:keycloak-spring-boot-adapter</exclude>
+										<exclude>org.keycloak:keycloak-spring-boot-starter</exclude>
+									</excludes>
+									<includes>
+										<include>org.keycloak:keycloak-admin-client:*:*:test</include>
+									</includes>
+									<message>Forbidden dependency detected. Sudarshan bans Lombok, MapStruct, H2, Spring Cloud, JJWT, OPA Java clients, deprecated Keycloak adapters, and production-scope Keycloak Admin Client dependencies.</message>
+								</bannedDependencies>
+								<bannedDependencies>
+									<searchTransitive>false</searchTransitive>
+									<excludes>
+										<exclude>com.nimbusds</exclude>
+										<exclude>io.jsonwebtoken</exclude>
+									</excludes>
+									<message>Sudarshan bans direct Nimbus or JJWT dependencies; use Spring Security OAuth2 Resource Server and its managed transitive JOSE support instead.</message>
+								</bannedDependencies>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
-
 </project>

@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.shvmpk.sudarshan</groupId>
+		<artifactId>sudarshan-parent</artifactId>
+		<version>1.0.0</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>security-spring-boot-starter</artifactId>
+	<name>Sudarshan Security Spring Boot Starter</name>
+	<description>Single Spring Boot starter dependency for Sudarshan</description>
+
+	<dependencies>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-core</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-authentication</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-authorization</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-abac</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-policy</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-multitenancy</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-keycloak</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-audit</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-exceptions</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.shvmpk.sudarshan</groupId>
+			<artifactId>security-spring-boot-autoconfigure</artifactId>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-enforcer-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>enforce-module-boundaries</id>
+						<goals>
+							<goal>enforce</goal>
+						</goals>
+						<configuration>
+							<rules>
+								<bannedDependencies>
+									<searchTransitive>true</searchTransitive>
+									<excludes>
+										<exclude>com.shvmpk.sudarshan</exclude>
+									</excludes>
+									<includes>
+										<include>com.shvmpk.sudarshan:security-core</include>
+										<include>com.shvmpk.sudarshan:security-authentication</include>
+										<include>com.shvmpk.sudarshan:security-authorization</include>
+										<include>com.shvmpk.sudarshan:security-abac</include>
+										<include>com.shvmpk.sudarshan:security-policy</include>
+										<include>com.shvmpk.sudarshan:security-multitenancy</include>
+										<include>com.shvmpk.sudarshan:security-keycloak</include>
+										<include>com.shvmpk.sudarshan:security-audit</include>
+										<include>com.shvmpk.sudarshan:security-exceptions</include>
+										<include>com.shvmpk.sudarshan:security-spring-boot-autoconfigure</include>
+									</includes>
+									<message>security-spring-boot-starter may depend only on functional Sudarshan modules and the autoconfigure module.</message>
+								</bannedDependencies>
+							</rules>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>
