@@ -1,0 +1,141 @@
+package com.shvmpk.sudarshan.autoconfigure;
+
+import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Optional feature auto-configuration containers.
+ *
+ * <p>Runs after {@link SudarshanAutoConfiguration} so configuration-properties
+ * registration and startup validation are established first. Every nested
+ * configuration is isolated behind both an enabling property condition and a
+ * class-name condition, so disabled features and absent optional modules
+ * register no beans. Future feature beans inside these containers must use
+ * {@code @ConditionalOnMissingBean} so applications can override framework
+ * defaults.</p>
+ */
+@AutoConfiguration(after = SudarshanAutoConfiguration.class)
+public class SudarshanOptionalFeatureAutoConfiguration {
+
+	/** Container for RBAC beans from {@code security-authorization}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization.rbac", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
+	static class RbacConfiguration {
+	}
+
+	/** Container for group-authorization beans from {@code security-authorization}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization.groups", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
+	static class GroupsConfiguration {
+	}
+
+	/** Container for permission-management beans from {@code security-authorization}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization.permissions", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
+	static class PermissionsConfiguration {
+	}
+
+	/** Container for annotation-support beans from {@code security-authorization}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization.annotations", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
+	static class AnnotationsConfiguration {
+	}
+
+	/** Container for ABAC beans from {@code security-abac}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization.abac", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.abac.AbacModule")
+	static class AbacConfiguration {
+	}
+
+	/** Container for Keycloak identity-management beans. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.identity-management", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.keycloak.KeycloakModule")
+	static class IdentityManagementConfiguration {
+	}
+
+	/** Container for audit beans from {@code security-audit}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.audit", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.audit.AuditModule")
+	static class AuditConfiguration {
+	}
+
+	/** Container for policy-management beans from {@code security-policy}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.policy", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.policy.PolicyModule")
+	static class PolicyConfiguration {
+	}
+
+	/** Container for multi-tenancy beans from {@code security-multitenancy}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.multitenancy", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.multitenancy.MultitenancyModule")
+	static class MultitenancyConfiguration {
+	}
+
+	/** Container for Micrometer metrics integration beans. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.observability.metrics", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "io.micrometer.core.instrument.MeterRegistry")
+	static class MetricsConfiguration {
+	}
+
+	/** Container for Micrometer tracing integration beans. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.observability.tracing", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "io.micrometer.tracing.Tracer")
+	static class TracingConfiguration {
+	}
+
+	/** Container for MFA integration beans from {@code security-keycloak}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.mfa", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.keycloak.KeycloakModule")
+	static class MfaConfiguration {
+	}
+
+	/** Container for SSO integration beans from {@code security-keycloak}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authentication.sso", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.keycloak.KeycloakModule")
+	static class SsoConfiguration {
+	}
+
+	/** Container for identity-federation beans from {@code security-keycloak}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authentication.federation", name = "enabled",
+			havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.keycloak.KeycloakModule")
+	static class FederationConfiguration {
+	}
+
+	/** Container for OPA adapter beans from {@code security-policy}. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.integrations.opa", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.policy.PolicyModule")
+	static class OpaIntegrationConfiguration {
+	}
+
+	/** Container for Redis-backed adapter beans. */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.integrations.redis", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "org.springframework.data.redis.connection.RedisConnectionFactory")
+	static class RedisIntegrationConfiguration {
+	}
+
+}

@@ -1,0 +1,5 @@
+org.springframework.boot.EnvironmentPostProcessor=\
+com.shvmpk.sudarshan.autoconfigure.preset.PresetDefaultsEnvironmentPostProcessor
+
+org.springframework.boot.diagnostics.FailureAnalyzer=\
+com.shvmpk.sudarshan.autoconfigure.diagnostics.SudarshanConfigurationFailureAnalyzer

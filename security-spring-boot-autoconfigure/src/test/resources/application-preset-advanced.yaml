@@ -1,0 +1,6 @@
+enterprise:
+  security:
+    preset: advanced
+    authorization:
+      abac:
+        enabled: true

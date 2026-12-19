@@ -54,4 +54,46 @@ public final class ValidationMessages {
 	public static final String OPA_BASE_URL_REQUIRED = "enterprise.security.integrations.opa.base-url must be configured when enterprise.security.integrations.opa.enabled=true";
 
 	public static final String REDIS_URL_REQUIRED = "enterprise.security.integrations.redis.url must be configured when enterprise.security.integrations.redis.enabled=true";
+
+	public static final String INVALID_PRESET_VALUE = "Invalid value for enterprise.security.preset; supported values: basic, advanced, enterprise";
+
+	public static final String INVALID_PROVIDER_TYPE_VALUE = "Invalid value for enterprise.security.provider.type; supported values: keycloak";
+
+	public static final String INVALID_MULTITENANCY_STRATEGY_VALUE = "Invalid value for enterprise.security.multitenancy.strategy; supported values: token-claims, subdomain, header, custom";
+
+	public static final String INVALID_MULTITENANCY_ISOLATION_VALUE = "Invalid value for enterprise.security.multitenancy.isolation; supported values: shared-schema, schema-per-tenant, database-per-tenant";
+
+	public static final String INVALID_POLICY_PROVIDER_VALUE = "Invalid value for enterprise.security.policy.provider; supported values: internal, keycloak, opa, custom";
+
+	public static final String INVALID_POLICY_STORAGE_VALUE = "Invalid value for enterprise.security.policy.storage; supported values: jpa, custom";
+
+	public static final String RBAC_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.rbac.enabled=true requires enterprise.security.authorization.enabled=true";
+
+	public static final String GROUPS_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.groups.enabled=true requires enterprise.security.authorization.enabled=true";
+
+	public static final String PERMISSIONS_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.permissions.enabled=true requires enterprise.security.authorization.enabled=true";
+
+	public static final String ANNOTATIONS_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.annotations.enabled=true requires enterprise.security.authorization.enabled=true";
+
+	public static final String ABAC_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.abac.enabled=true requires enterprise.security.authorization.enabled=true";
+
+	public static final String ANNOTATION_FEATURE_REQUIRED_TEMPLATE = "Authorization annotation {annotation} on {methodOrClass} requires feature {feature} ({backingProperty}=true), enterprise.security.authorization.annotations.enabled=true, and enterprise.security.authorization.enabled=true";
+
+	public static final String MULTITENANCY_CUSTOM_REQUIRES_TENANT_RESOLVER = "enterprise.security.multitenancy.strategy=custom requires a custom TenantResolver bean (com.shvmpk.sudarshan.core.tenant.TenantResolver)";
+
+	public static final String POLICY_PROVIDER_OPA_REQUIRES_INTEGRATION = "enterprise.security.policy.provider=opa requires enterprise.security.policy.enabled=true and enterprise.security.integrations.opa.enabled=true";
+
+	public static final String POLICY_CUSTOM_REQUIRES_ENGINE = "enterprise.security.policy.provider=custom requires a custom PolicyEngine bean (com.shvmpk.sudarshan.core.policy.PolicyEngine)";
+
+	public static final String POLICY_CUSTOM_STORAGE_REQUIRES_STORAGE = "enterprise.security.policy.storage=custom requires a custom PolicyStorage bean (com.shvmpk.sudarshan.core.policy.PolicyStorage)";
+
+	public static final String POLICY_JPA_STORAGE_REQUIRES_DATASOURCE = "enterprise.security.policy.storage=jpa requires a configured datasource (spring.datasource.* with JPA/Flyway)";
+
+	public static final String AUDIT_PERSISTENT_REQUIRES_AUDIT_ENABLED = "enterprise.security.audit.persistent=true requires enterprise.security.audit.enabled=true";
+
+	public static final String AUDIT_PERSISTENT_REQUIRES_STORE = "enterprise.security.audit.persistent=true requires a configured datasource/store (spring.datasource.* with JPA/Flyway or a persistent AuditSink implementation)";
+
+	public static final String AUDIT_ASYNC_REQUIRES_AUDIT_ENABLED = "enterprise.security.audit.async=true requires enterprise.security.audit.enabled=true";
+
+	public static final String FEATURE_MODULE_CLASS_MISSING_TEMPLATE = "{feature} cannot start because {property}=true requires module {module} and class {className}, which are absent from the classpath; add module {module} or disable {property}";
 }

@@ -1,0 +1,5 @@
+enterprise:
+  security:
+    preset: enterprise
+    multitenancy:
+      enabled: false
