@@ -41,6 +41,9 @@
 		<testcontainers-keycloak.version>4.4.1</testcontainers-keycloak.version>
 		<jacoco.version>0.8.16</jacoco.version>
 		<dependency-check.version>13.1.0</dependency-check.version>
+		<sudarshan.compose.smoke.enabled>false</sudarshan.compose.smoke.enabled>
+		<sudarshan.compose.file>docker/docker-compose.yml</sudarshan.compose.file>
+		<sudarshan.compose.project-name>sudarshan-smoke</sudarshan.compose.project-name>
 	</properties>
 
 	<dependencyManagement>
@@ -137,9 +140,102 @@
 					<artifactId>dependency-check-maven</artifactId>
 					<version>${dependency-check.version}</version>
 				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-invoker-plugin</artifactId>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludedGroups>integration</excludedGroups>
+					<includes>
+						<include>**/Test*.java</include>
+						<include>**/*Test.java</include>
+						<include>**/*Tests.java</include>
+						<include>**/*TestCase.java</include>
+					</includes>
+					<excludes>
+						<exclude>**/*$*</exclude>
+						<exclude>**/*IT.java</exclude>
+						<exclude>**/*ITCase.java</exclude>
+					</excludes>
+					<systemPropertyVariables>
+						<sudarshan.root>${maven.multiModuleProjectDirectory}</sudarshan.root>
+						<sudarshan.compose.smoke.enabled>${sudarshan.compose.smoke.enabled}</sudarshan.compose.smoke.enabled>
+						<sudarshan.compose.file>${sudarshan.compose.file}</sudarshan.compose.file>
+						<sudarshan.compose.project-name>${sudarshan.compose.project-name}</sudarshan.compose.project-name>
+					</systemPropertyVariables>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<groups>integration</groups>
+					<includes>
+						<include>**/*IT.java</include>
+						<include>**/*ITCase.java</include>
+						<include>**/*IntegrationTest.java</include>
+					</includes>
+					<systemPropertyVariables>
+						<sudarshan.root>${maven.multiModuleProjectDirectory}</sudarshan.root>
+						<sudarshan.compose.smoke.enabled>${sudarshan.compose.smoke.enabled}</sudarshan.compose.smoke.enabled>
+						<sudarshan.compose.file>${sudarshan.compose.file}</sudarshan.compose.file>
+						<sudarshan.compose.project-name>${sudarshan.compose.project-name}</sudarshan.compose.project-name>
+					</systemPropertyVariables>
+				</configuration>
+				<executions>
+					<execution>
+						<id>default</id>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.cyclonedx</groupId>
+				<artifactId>cyclonedx-maven-plugin</artifactId>
+				<inherited>false</inherited>
+				<executions>
+					<execution>
+						<id>default</id>
+						<phase>package</phase>
+						<goals>
+							<goal>makeAggregateBom</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}</outputDirectory>
+							<outputFormat>all</outputFormat>
+							<outputName>bom</outputName>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-enforcer-plugin</artifactId>
@@ -199,4 +295,43 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>compose-smoke</id>
+			<properties>
+				<sudarshan.compose.smoke.enabled>true</sudarshan.compose.smoke.enabled>
+			</properties>
+		</profile>
+		<profile>
+			<id>security-scan</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.owasp</groupId>
+						<artifactId>dependency-check-maven</artifactId>
+						<inherited>false</inherited>
+						<configuration>
+							<failBuildOnCVSS>7</failBuildOnCVSS>
+							<formats>
+								<format>HTML</format>
+								<format>JSON</format>
+							</formats>
+							<nvdApiKeyEnvironmentVariable>NVD_API_KEY</nvdApiKeyEnvironmentVariable>
+							<skipTestScope>true</skipTestScope>
+						</configuration>
+						<executions>
+							<execution>
+								<id>aggregate-vulnerability-check</id>
+								<phase>verify</phase>
+								<goals>
+									<goal>aggregate</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 </project>
