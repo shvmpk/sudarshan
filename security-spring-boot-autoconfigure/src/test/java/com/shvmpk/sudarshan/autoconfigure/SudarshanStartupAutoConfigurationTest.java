@@ -185,11 +185,16 @@ class SudarshanStartupAutoConfigurationTest {
 			.filter(line -> !line.isEmpty() && !line.startsWith("#"))
 			.toList();
 		assertEquals(List.of(SudarshanAutoConfiguration.class.getName(),
+				SudarshanErrorHandlingAutoConfiguration.class.getName(),
 				SudarshanOptionalFeatureAutoConfiguration.class.getName()), lines);
 
 		AutoConfiguration root = SudarshanAutoConfiguration.class.getAnnotation(AutoConfiguration.class);
 		assertNotNull(root);
 		assertEquals(List.of(SudarshanOptionalFeatureAutoConfiguration.class), Arrays.asList(root.before()));
+		AutoConfiguration errorHandling = SudarshanErrorHandlingAutoConfiguration.class
+			.getAnnotation(AutoConfiguration.class);
+		assertNotNull(errorHandling);
+		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(errorHandling.after()));
 		AutoConfiguration optional = SudarshanOptionalFeatureAutoConfiguration.class
 			.getAnnotation(AutoConfiguration.class);
 		assertNotNull(optional);
