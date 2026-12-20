@@ -28,6 +28,12 @@ public final class AuthorizationDecision {
 	/** Suggested reason code for a contributor that is not applicable. */
 	public static final String NOT_APPLICABLE = "NOT_APPLICABLE";
 
+	/** Reason code used when a contributor throws during evaluation. */
+	public static final String CONTRIBUTOR_FAILED = "CONTRIBUTOR_FAILED";
+
+	/** Reason code used when a contributor returns a {@code null} decision. */
+	public static final String CONTRIBUTOR_NULL_DECISION = "CONTRIBUTOR_NULL_DECISION";
+
 	private final DecisionOutcome outcome;
 	private final List<String> reasonCodes;
 

@@ -210,7 +210,7 @@ class SudarshanStartupAutoConfigurationTest {
 		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(optional.after()));
 
 		Class<?>[] nestedConfigurations = SudarshanOptionalFeatureAutoConfiguration.class.getDeclaredClasses();
-		assertEquals(16, nestedConfigurations.length);
+		assertEquals(17, nestedConfigurations.length);
 		for (Class<?> nested : nestedConfigurations) {
 			ConditionalOnProperty propertyCondition = nested.getAnnotation(ConditionalOnProperty.class);
 			assertNotNull(propertyCondition, () -> "missing property guard on " + nested.getName());

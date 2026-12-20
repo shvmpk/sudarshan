@@ -5,9 +5,12 @@ package com.shvmpk.sudarshan.core.authorization;
  * permissions, ABAC, and policy engines.
  *
  * <p>Contributors return {@link DecisionOutcome#ALLOW},
- * {@link DecisionOutcome#DENY}, or {@link DecisionOutcome#ABSTAIN}. A missing
- * requirement must abstain, never allow. Implementations must not return
- * {@code null}; failures must be handled fail-closed by the coordinator.</p>
+ * {@link DecisionOutcome#DENY}, or {@link DecisionOutcome#ABSTAIN}. A
+ * contributor abstains when its requirement is not applicable. An applicable
+ * requirement with a missing required provider or attribute, or any other
+ * evaluation failure, must deny; it must never allow or silently abstain into
+ * an allow. Implementations must not return {@code null}; the coordinator
+ * converts failures and {@code null} decisions to deny.</p>
  */
 @FunctionalInterface
 public interface AuthorizationContributor {

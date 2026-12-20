@@ -1,8 +1,15 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
+import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
+import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
+import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
+
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
@@ -18,6 +25,24 @@ import org.springframework.context.annotation.Configuration;
  */
 @AutoConfiguration(after = SudarshanAutoConfiguration.class)
 public class SudarshanOptionalFeatureAutoConfiguration {
+
+	/**
+	 * Container for the central authorization coordinator. Active whenever
+	 * authorization is enabled, even with no contributors, so requests deny by
+	 * default instead of bypassing coordination.
+	 */
+	@Configuration(proxyBeanMethods = false)
+	@ConditionalOnProperty(prefix = "enterprise.security.authorization", name = "enabled", havingValue = "true")
+	@ConditionalOnClass(name = "com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator")
+	static class AuthorizationConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(AuthorizationCoordinator.class)
+		AuthorizationCoordinator authorizationCoordinator(ObjectProvider<AuthorizationContributor> contributors) {
+			return new DefaultAuthorizationCoordinator(contributors.orderedStream().toList());
+		}
+
+	}
 
 	/** Container for RBAC beans from {@code security-authorization}. */
 	@Configuration(proxyBeanMethods = false)
