@@ -220,9 +220,9 @@ class KeycloakJwtValidationIT {
 		String tamperedPayloadToken = parts[0] + "." + base64Url(tamperedPayloadJson) + "." + parts[2];
 		assertRejected(decoder, tamperedPayloadToken);
 
-		char lastSignatureChar = accessToken.charAt(accessToken.length() - 1);
-		char replacement = (lastSignatureChar == 'A') ? 'B' : 'A';
-		String tamperedSignatureToken = accessToken.substring(0, accessToken.length() - 1) + replacement;
+		char firstSignatureChar = parts[2].charAt(0);
+		char replacement = (firstSignatureChar == 'A') ? 'B' : 'A';
+		String tamperedSignatureToken = parts[0] + "." + parts[1] + "." + replacement + parts[2].substring(1);
 		assertRejected(decoder, tamperedSignatureToken);
 
 		String noneHeader = base64Url("{\"alg\":\"none\",\"typ\":\"JWT\"}");
