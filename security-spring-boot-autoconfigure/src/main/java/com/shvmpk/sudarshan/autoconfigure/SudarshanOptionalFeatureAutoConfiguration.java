@@ -1,5 +1,14 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
+import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
+import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
+import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
+import com.shvmpk.sudarshan.authorization.rbac.DefaultRoleMappingRegistry;
+import com.shvmpk.sudarshan.authorization.rbac.EndpointRoleRule;
+import com.shvmpk.sudarshan.authorization.rbac.RbacAuthorizationContributor;
+import com.shvmpk.sudarshan.authorization.rbac.RoleAuthorizationGuard;
+import com.shvmpk.sudarshan.authorization.rbac.RoleGrantSource;
+import com.shvmpk.sudarshan.authorization.rbac.RoleMappingRegistry;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
@@ -49,6 +58,43 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 	@ConditionalOnProperty(prefix = "enterprise.security.authorization.rbac", name = "enabled", havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
 	static class RbacConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(RoleMappingRegistry.class)
+		RoleMappingRegistry roleMappingRegistry() {
+			return new DefaultRoleMappingRegistry();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(RbacAuthorizationContributor.class)
+		RbacAuthorizationContributor rbacAuthorizationContributor(RoleMappingRegistry roleMappingRegistry,
+				ObjectProvider<RoleGrantSource> roleGrantSources) {
+			return new RbacAuthorizationContributor(roleMappingRegistry,
+					roleGrantSources.orderedStream().toList());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(RoleAuthorizationGuard.class)
+		RoleAuthorizationGuard roleAuthorizationGuard(AuthorizationCoordinator authorizationCoordinator) {
+			return new RoleAuthorizationGuard(authorizationCoordinator);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(KeycloakRoleGrantExtractor.class)
+		KeycloakRoleGrantExtractor keycloakRoleGrantExtractor(KeycloakProperties keycloak) {
+			return new KeycloakRoleGrantExtractor(SudarshanJwtAutoConfiguration.configuredClientIds(keycloak));
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(RbacEndpointAuthorizationCustomizer.class)
+		RbacEndpointAuthorizationCustomizer rbacEndpointAuthorizationCustomizer(
+				AuthorizationCoordinator authorizationCoordinator,
+				KeycloakRoleGrantExtractor keycloakRoleGrantExtractor,
+				ObjectProvider<EndpointRoleRule> endpointRoleRules) {
+			return new RbacEndpointAuthorizationCustomizer(authorizationCoordinator, keycloakRoleGrantExtractor,
+					endpointRoleRules.orderedStream().toList());
+		}
+
 	}
 
 	/** Container for group-authorization beans from {@code security-authorization}. */

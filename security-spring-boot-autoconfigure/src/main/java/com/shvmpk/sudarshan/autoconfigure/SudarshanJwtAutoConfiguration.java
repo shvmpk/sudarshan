@@ -160,7 +160,7 @@ public class SudarshanJwtAutoConfiguration {
 		existing.audiences().addAll(audiences);
 	}
 
-	private static Set<String> configuredClientIds(KeycloakProperties keycloak) {
+	static Set<String> configuredClientIds(KeycloakProperties keycloak) {
 		Set<String> clientIds = new LinkedHashSet<>();
 		if (!isBlank(keycloak.getClientId())) {
 			clientIds.add(keycloak.getClientId().trim());

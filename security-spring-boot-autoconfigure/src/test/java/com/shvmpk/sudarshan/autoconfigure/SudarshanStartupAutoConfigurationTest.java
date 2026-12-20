@@ -26,6 +26,7 @@ import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.test.context.FilteredClassLoader;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
@@ -115,7 +116,9 @@ class SudarshanStartupAutoConfigurationTest {
 
 	@Test
 	void enabledFeatureWithMissingModuleFailsWithActionableSanitizedMessage() {
-		this.contextRunner.withPropertyValues(baseKeycloakProperties())
+		this.contextRunner.withClassLoader(new FilteredClassLoader(
+				name -> "com.shvmpk.sudarshan.authorization.AuthorizationModule".equals(name)))
+			.withPropertyValues(baseKeycloakProperties())
 			.withPropertyValues("enterprise.security.authorization.enabled=true")
 			.withPropertyValues("enterprise.security.authorization.rbac.enabled=true")
 			.run(context -> {
