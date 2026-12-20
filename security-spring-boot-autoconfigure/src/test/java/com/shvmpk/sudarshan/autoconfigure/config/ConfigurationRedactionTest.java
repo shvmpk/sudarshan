@@ -80,6 +80,12 @@ class ConfigurationRedactionTest {
 			String opaText = opa.toString();
 			assertTrue(opaText.contains("baseUrlConfigured=true"));
 			assertFalse(opaText.contains("https://opa.example.test"));
+
+			ApiProperties api = context.getBean(ApiProperties.class);
+			String apiText = api.toString();
+			assertTrue(apiText.contains("publicPathsCount=1"));
+			assertFalse(apiText.contains("/public/health"));
+			assertTrue(context.getBean(OpenApiProperties.class).toString().contains("enabled=true"));
 		});
 	}
 }

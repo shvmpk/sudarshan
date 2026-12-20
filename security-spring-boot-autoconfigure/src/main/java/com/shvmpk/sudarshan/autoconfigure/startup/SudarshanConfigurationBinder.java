@@ -3,6 +3,7 @@ package com.shvmpk.sudarshan.autoconfigure.startup;
 import com.shvmpk.sudarshan.autoconfigure.SudarshanConfigurationException;
 import com.shvmpk.sudarshan.autoconfigure.config.AbacProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AnnotationsProperties;
+import com.shvmpk.sudarshan.autoconfigure.config.ApiProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AuditProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AuthorizationProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.CorsProperties;
@@ -18,6 +19,7 @@ import com.shvmpk.sudarshan.autoconfigure.config.MultitenancyProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.OAuth2Properties;
 import com.shvmpk.sudarshan.autoconfigure.config.OidcProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.OpaIntegrationProperties;
+import com.shvmpk.sudarshan.autoconfigure.config.OpenApiProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.PermissionsProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.PolicyProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.ProviderProperties;
@@ -64,6 +66,8 @@ public final class SudarshanConfigurationBinder {
 					binder.bindOrCreate("enterprise.security.authentication.sso", SsoProperties.class),
 					binder.bindOrCreate("enterprise.security.authentication.federation", FederationProperties.class),
 					binder.bindOrCreate("enterprise.security.cors", CorsProperties.class),
+					binder.bindOrCreate("enterprise.security.api", ApiProperties.class),
+					binder.bindOrCreate("enterprise.security.openapi", OpenApiProperties.class),
 					binder.bindOrCreate("enterprise.security.authorization", AuthorizationProperties.class),
 					binder.bindOrCreate("enterprise.security.authorization.rbac", RbacProperties.class),
 					binder.bindOrCreate("enterprise.security.authorization.groups", GroupsProperties.class),
@@ -106,6 +110,9 @@ public final class SudarshanConfigurationBinder {
 				}
 				case "enterprise.security.policy.storage" -> {
 					return ValidationMessages.INVALID_POLICY_STORAGE_VALUE;
+				}
+				case "enterprise.security.api.csrf-mode" -> {
+					return ValidationMessages.INVALID_CSRF_MODE_VALUE;
 				}
 				default -> {
 					if (name.startsWith("enterprise.security.")) {

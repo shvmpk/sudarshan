@@ -43,7 +43,7 @@ completeness test enforces this contract.
 
 ## 2. Complete Property Reference
 
-All 56 properties are typed. `none` means no default is supplied and the property is either optional
+All 59 properties are typed. `none` means no default is supplied and the property is either optional
 or required by the validation group shown. Feature-required fields are validated only with their
 feature's group (when that feature is enabled); a disabled feature never requires inactive fields.
 
@@ -83,6 +83,9 @@ feature's group (when that feature is enabled); a disabled feature never require
 | `enterprise.security.cors.enabled` | `boolean` | `true` | Basic group: must remain `true` | Enables secure CORS processing. Locked Basic protection. |
 | `enterprise.security.cors.allowed-origins` | `List<String>` | empty list (deny all origins) | Basic group: explicit `http(s)` origins only; no wildcards | Allowed cross-origin origins (scheme, host, optional port). |
 | `enterprise.security.cors.allow-credentials` | `boolean` | `false` | Never permitted with wildcard origins | Allows credentialed requests only for explicit configured origins. |
+| `enterprise.security.api.public-paths` | `List<String>` | empty list (deny all endpoints) | R22: each entry must start with `/`, avoid traversal/query/fragment/double-slash/whitespace/control characters, and reject `/*` or `/**` | Explicit path patterns permitted without authentication; every other path requires authentication. |
+| `enterprise.security.api.csrf-mode` | `CsrfProtectionMode` (`stateless-bearer`, `cookie-session`) | `stateless-bearer` | Unknown values fail binding; no disabled mode | CSRF protection mode matching how credentials travel (`stateless-bearer` or `cookie-session`). |
+| `enterprise.security.openapi.enabled` | `boolean` | `false` | Disabled by default; enabled endpoints remain authenticated unless explicitly permitted | Enables OpenAPI/Swagger endpoints and activates internal-path/secret-property schema sanitization when SpringDoc is present. |
 
 ### 2.3 Authorization, Identity, Audit, Observability, and MFA
 
@@ -133,6 +136,7 @@ feature's group (when that feature is enabled); a disabled feature never require
 | `enterprise.security.policy.storage` | `jpa`, `custom` | Unknown value fails startup listing `jpa, custom`; missing value fails when policy is enabled. |
 | `enterprise.security.multitenancy.strategy` | `token-claims`, `subdomain`, `header`, `custom` | Unknown value fails startup listing `token-claims, subdomain, header, custom`; missing value fails when multi-tenancy is enabled. |
 | `enterprise.security.multitenancy.isolation` | `shared-schema`, `schema-per-tenant`, `database-per-tenant` | Unknown value fails startup listing `shared-schema, schema-per-tenant, database-per-tenant`. |
+| `enterprise.security.api.csrf-mode` | `stateless-bearer`, `cookie-session` | Unknown value fails startup listing `stateless-bearer, cookie-session`. |
 
 ## 4. Preset Feature-Flag Matrix
 
@@ -236,6 +240,7 @@ module/bean checks are enforced before conditional beans are created.
 | R19 | OPA integration enabled without OPA base URL | `enterprise.security.integrations.opa.enabled`, `enterprise.security.integrations.opa.base-url` | `enterprise.security.integrations.opa.base-url must be configured when enterprise.security.integrations.opa.enabled=true` |
 | R20 | Additional Keycloak realm/client registration invalid (blank `realm`, `client-id`, or `issuer-uri`; unsafe `jwk-set-uri`; blank audience; contradictory JWK Set URI for the same issuer) | `enterprise.security.keycloak.clients`, `enterprise.security.keycloak.clients[].realm`, `...client-id`, `...issuer-uri`, `...jwk-set-uri`, `...audiences`, `enterprise.security.jwt.jwk-set-uri` | `enterprise.security.keycloak.clients entries must each configure non-blank realm, client-id, and issuer-uri, with optional valid http(s) jwk-set-uri and non-blank audiences; clients sharing an issuer must use the same effective jwk-set-uri` |
 | R21 | Invalid JWT validation policy values (unsafe algorithm allowlist, unsafe JWK Set URI, out-of-range clock skew, missing `sub`/`exp` required claim, blank token type/audience) | `enterprise.security.jwt.allowed-algorithms`, `jwt.jwk-set-uri`, `jwt.clock-skew`, `jwt.required-claims`, `jwt.allowed-token-types`, `jwt.token-type`, `jwt.audiences` | `enterprise.security.jwt.allowed-algorithms must list only supported asymmetric JWS algorithms (RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512); none and HMAC algorithms are not permitted`; `enterprise.security.jwt.jwk-set-uri must be an absolute http(s) URL without credentials, query, or fragment when configured`; `enterprise.security.jwt.clock-skew must be between 0s and 300s`; `enterprise.security.jwt.required-claims must include sub and exp and contain only non-blank claim names`; `enterprise.security.jwt.allowed-token-types must contain only non-blank JOSE typ values`; `enterprise.security.jwt.token-type must not be blank; access tokens must carry the expected typ claim`; `enterprise.security.jwt.audiences must contain only non-blank audience values when configured` |
+| R22 | Invalid public path pattern or CSRF protection mode value | `enterprise.security.api.public-paths`, `enterprise.security.api.csrf-mode` | `enterprise.security.api.public-paths entries must start with /, contain no whitespace, control characters, query, fragment, double slashes, or path traversal, and must not use /* or /**`; `Invalid value for enterprise.security.api.csrf-mode; supported values: stateless-bearer, cookie-session` |
 
 Additional startup failure binding rules:
 

@@ -29,6 +29,7 @@ class SafeErrorTest {
 		assertEquals(405, SecurityErrorCode.METHOD_NOT_ALLOWED.httpStatus());
 		assertEquals(406, SecurityErrorCode.NOT_ACCEPTABLE.httpStatus());
 		assertEquals(415, SecurityErrorCode.UNSUPPORTED_MEDIA_TYPE.httpStatus());
+		assertEquals(429, SecurityErrorCode.TOO_MANY_REQUESTS.httpStatus());
 	}
 
 	@Test

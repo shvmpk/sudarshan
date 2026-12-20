@@ -29,6 +29,8 @@ public final class ConfigurationTestSupport {
 			SsoProperties.class,
 			FederationProperties.class,
 			CorsProperties.class,
+			ApiProperties.class,
+			OpenApiProperties.class,
 			AuthorizationProperties.class,
 			RbacProperties.class,
 			GroupsProperties.class,
@@ -59,6 +61,8 @@ public final class ConfigurationTestSupport {
 			SsoProperties.class,
 			FederationProperties.class,
 			CorsProperties.class,
+			ApiProperties.class,
+			OpenApiProperties.class,
 			AuthorizationProperties.class,
 			RbacProperties.class,
 			GroupsProperties.class,
@@ -119,6 +123,9 @@ public final class ConfigurationTestSupport {
 		values.put("enterprise.security.cors.allowed-origins[0]", "https://app.example.test");
 		values.put("enterprise.security.cors.allowed-origins[1]", "https://admin.example.test:8443");
 		values.put("enterprise.security.cors.allow-credentials", true);
+		values.put("enterprise.security.api.public-paths[0]", "/public/health");
+		values.put("enterprise.security.api.csrf-mode", "cookie-session");
+		values.put("enterprise.security.openapi.enabled", true);
 		values.put("enterprise.security.authorization.enabled", true);
 		values.put("enterprise.security.authorization.rbac.enabled", true);
 		values.put("enterprise.security.authorization.groups.enabled", true);

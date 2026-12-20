@@ -110,6 +110,7 @@ public final class SudarshanConfigurationValidator {
 		validateActiveJakartaGroups(configuration, errors);
 		validateCrossPropertyRules(configuration, environment, beanPresence, errors);
 		validateKeycloakClientRegistrations(configuration, errors);
+		validateApiPublicPaths(configuration, errors);
 		validateRequiredModules(configuration, errors);
 		return List.copyOf(new LinkedHashSet<>(errors));
 	}
@@ -244,6 +245,31 @@ public final class SudarshanConfigurationValidator {
 		}
 	}
 
+	private void validateApiPublicPaths(BoundSudarshanConfiguration configuration, List<String> errors) {
+		for (String path : configuration.api().getPublicPaths()) {
+			if (!isValidPublicPath(path)) {
+				errors.add(ValidationMessages.API_PUBLIC_PATHS_INVALID);
+				return;
+			}
+		}
+	}
+
+	private static boolean isValidPublicPath(String path) {
+		if (path == null || path.isBlank() || !path.startsWith("/") || "/*".equals(path) || "/**".equals(path)) {
+			return false;
+		}
+		if (path.contains("..") || path.contains("//") || path.contains("?") || path.contains("#")) {
+			return false;
+		}
+		for (int i = 0; i < path.length(); i++) {
+			char ch = path.charAt(i);
+			if (Character.isWhitespace(ch) || Character.isISOControl(ch)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private static boolean isBlank(String value) {
 		return value == null || value.isBlank();
 	}
@@ -319,7 +345,8 @@ public final class SudarshanConfigurationValidator {
 	private static List<Object> boundProperties(BoundSudarshanConfiguration configuration) {
 		return List.of(configuration.root(), configuration.provider(), configuration.keycloak(),
 				configuration.keycloakAdmin(), configuration.jwt(), configuration.oauth2(), configuration.oidc(),
-				configuration.sso(), configuration.federation(), configuration.cors(), configuration.authorization(),
+				configuration.sso(), configuration.federation(), configuration.cors(), configuration.api(),
+				configuration.openApi(), configuration.authorization(),
 				configuration.rbac(), configuration.groups(), configuration.permissions(),
 				configuration.annotations(), configuration.abac(), configuration.identityManagement(),
 				configuration.audit(), configuration.metrics(), configuration.tracing(), configuration.mfa(),

@@ -187,6 +187,8 @@ class SudarshanStartupAutoConfigurationTest {
 		assertEquals(List.of(SudarshanAutoConfiguration.class.getName(),
 				SudarshanErrorHandlingAutoConfiguration.class.getName(),
 				SudarshanJwtAutoConfiguration.class.getName(),
+				SudarshanSecurityFilterChainAutoConfiguration.class.getName(),
+				SudarshanOpenApiAutoConfiguration.class.getName(),
 				SudarshanOptionalFeatureAutoConfiguration.class.getName()), lines);
 
 		AutoConfiguration root = SudarshanAutoConfiguration.class.getAnnotation(AutoConfiguration.class);

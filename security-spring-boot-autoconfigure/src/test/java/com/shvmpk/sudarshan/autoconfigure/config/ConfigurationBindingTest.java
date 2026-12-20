@@ -76,6 +76,14 @@ class ConfigurationBindingTest {
 			assertTrue(cors.getAllowedOrigins().isEmpty(), "CORS must deny all origins by default");
 			assertFalse(cors.isAllowCredentials());
 
+			ApiProperties api = context.getBean(ApiProperties.class);
+			assertTrue(api.getPublicPaths().isEmpty(), "API must be deny-by-default");
+			assertEquals(com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode.STATELESS_BEARER,
+					api.getCsrfMode());
+
+			assertFalse(context.getBean(OpenApiProperties.class).isEnabled(),
+					"OpenAPI must be disabled by default");
+
 			assertFalse(context.getBean(AuthorizationProperties.class).isEnabled());
 			assertFalse(context.getBean(RbacProperties.class).isEnabled());
 			assertFalse(context.getBean(GroupsProperties.class).isEnabled());
@@ -122,7 +130,7 @@ class ConfigurationBindingTest {
 	@Test
 	void everyDocumentedPropertyBindsFromConfiguration() {
 		Map<String, Object> values = ConfigurationTestSupport.allPropertyValues();
-		assertEquals(56, countDocumentedPropertyKeys(values));
+		assertEquals(59, countDocumentedPropertyKeys(values));
 
 		this.contextRunner.withPropertyValues(ConfigurationTestSupport.propertyValuesAsPairs(values)).run(context -> {
 			assertNull(context.getStartupFailure(), "context should start with every documented property bound");
@@ -173,6 +181,12 @@ class ConfigurationBindingTest {
 			assertEquals(java.util.List.of("https://app.example.test", "https://admin.example.test:8443"),
 					cors.getAllowedOrigins());
 			assertTrue(cors.isAllowCredentials());
+
+			ApiProperties api = context.getBean(ApiProperties.class);
+			assertEquals(java.util.List.of("/public/health"), api.getPublicPaths());
+			assertEquals(com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode.COOKIE_SESSION,
+					api.getCsrfMode());
+			assertTrue(context.getBean(OpenApiProperties.class).isEnabled());
 
 			assertTrue(context.getBean(AuthorizationProperties.class).isEnabled());
 			assertTrue(context.getBean(RbacProperties.class).isEnabled());

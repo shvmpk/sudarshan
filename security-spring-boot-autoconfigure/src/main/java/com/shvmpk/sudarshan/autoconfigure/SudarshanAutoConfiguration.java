@@ -2,6 +2,7 @@ package com.shvmpk.sudarshan.autoconfigure;
 
 import com.shvmpk.sudarshan.autoconfigure.config.AbacProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AnnotationsProperties;
+import com.shvmpk.sudarshan.autoconfigure.config.ApiProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AuditProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.AuthorizationProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.CorsProperties;
@@ -17,6 +18,7 @@ import com.shvmpk.sudarshan.autoconfigure.config.MultitenancyProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.OAuth2Properties;
 import com.shvmpk.sudarshan.autoconfigure.config.OidcProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.OpaIntegrationProperties;
+import com.shvmpk.sudarshan.autoconfigure.config.OpenApiProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.PermissionsProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.PolicyProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.ProviderProperties;
@@ -47,6 +49,7 @@ import org.springframework.core.env.Environment;
 @EnableConfigurationProperties({ SudarshanSecurityProperties.class, ProviderProperties.class,
 		KeycloakProperties.class, KeycloakAdminProperties.class, JwtProperties.class, OAuth2Properties.class,
 		OidcProperties.class, SsoProperties.class, FederationProperties.class, CorsProperties.class,
+		ApiProperties.class, OpenApiProperties.class,
 		AuthorizationProperties.class, RbacProperties.class, GroupsProperties.class, PermissionsProperties.class,
 		AnnotationsProperties.class, AbacProperties.class, IdentityManagementProperties.class, AuditProperties.class,
 		MetricsProperties.class, TracingProperties.class, MfaProperties.class, PolicyProperties.class,

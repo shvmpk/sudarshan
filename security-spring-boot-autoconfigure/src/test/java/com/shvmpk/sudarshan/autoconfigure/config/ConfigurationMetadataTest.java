@@ -33,7 +33,7 @@ class ConfigurationMetadataTest {
 		String reference = ConfigurationTestSupport.readConfigurationReference();
 		Map<String, ConfigurationTestSupport.PropertyRow> documented = ConfigurationTestSupport
 			.documentedPropertyRows(reference);
-		assertEquals(56, documented.size(), "configuration reference property table must list all 56 properties");
+		assertEquals(59, documented.size(), "configuration reference property table must list all 59 properties");
 
 		Map<String, Object> metadata = JSON_PARSER.parseMap(readMetadataResource());
 		List<Map<String, Object>> metadataProperties = (List<Map<String, Object>>) metadata.get("properties");

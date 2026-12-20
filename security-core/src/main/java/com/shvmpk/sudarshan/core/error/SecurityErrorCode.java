@@ -28,6 +28,7 @@ public enum SecurityErrorCode {
 	NOT_ACCEPTABLE(406, "Requested representation is not acceptable."),
 	CONFLICT(409, "Request conflict."),
 	UNSUPPORTED_MEDIA_TYPE(415, "Unsupported media type."),
+	TOO_MANY_REQUESTS(429, "Too many requests."),
 	CONFIGURATION_ERROR(500, "Internal server error."),
 	INTERNAL_ERROR(500, "Internal server error."),
 	AUDIT_FAILURE(503, "Security audit service unavailable."),

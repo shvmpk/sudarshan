@@ -32,6 +32,7 @@ public final class EffectiveFeatureMap {
 		features.put("jwt-issuer-validation", configuration.jwt().isValidateIssuer());
 		features.put("jwt-audience-validation", configuration.jwt().isValidateAudience());
 		features.put("cors", configuration.cors().isEnabled());
+		features.put("openapi", configuration.openApi().isEnabled());
 		features.put("authorization", configuration.authorization().isEnabled());
 		features.put("rbac", configuration.rbac().isEnabled());
 		features.put("groups", configuration.groups().isEnabled());

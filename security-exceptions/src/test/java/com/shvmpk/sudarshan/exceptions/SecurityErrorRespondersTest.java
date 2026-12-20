@@ -15,6 +15,8 @@ import org.springframework.security.core.AuthenticationException;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import org.springframework.http.HttpHeaders;
 
 class SecurityErrorRespondersTest {
 
@@ -34,6 +36,7 @@ class SecurityErrorRespondersTest {
 
 		ErrorContractTestSupport.assertErrorContract(response, 401, SecurityErrorCode.AUTHENTICATION_REQUIRED,
 				"/api/private", "client-corr-401", "raw anonymous token detail");
+		assertEquals("Bearer", response.getHeader(HttpHeaders.WWW_AUTHENTICATE));
 	}
 
 	@Test
@@ -47,6 +50,7 @@ class SecurityErrorRespondersTest {
 
 		ErrorContractTestSupport.assertErrorContract(invalidResponse, 401, SecurityErrorCode.INVALID_TOKEN,
 				"/api/private", "client-corr-invalid", "raw bearer token", "raw jwt payload");
+		assertEquals("Bearer", invalidResponse.getHeader(HttpHeaders.WWW_AUTHENTICATE));
 
 		MockHttpServletRequest expiredRequest = request("/api/private", null);
 		MockHttpServletResponse expiredResponse = new MockHttpServletResponse();
@@ -72,6 +76,7 @@ class SecurityErrorRespondersTest {
 
 		ErrorContractTestSupport.assertErrorContract(response, 401, SecurityErrorCode.AUTHENTICATION_FAILED,
 				"/api/private", "client-corr-generic", "raw password value");
+		assertNull(response.getHeader(HttpHeaders.WWW_AUTHENTICATE));
 	}
 
 	@Test

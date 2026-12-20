@@ -83,6 +83,10 @@ public final class ValidationMessages {
 
 	public static final String INVALID_POLICY_STORAGE_VALUE = "Invalid value for enterprise.security.policy.storage; supported values: jpa, custom";
 
+	public static final String INVALID_CSRF_MODE_VALUE = "Invalid value for enterprise.security.api.csrf-mode; supported values: stateless-bearer, cookie-session";
+
+	public static final String API_PUBLIC_PATHS_INVALID = "enterprise.security.api.public-paths entries must start with /, contain no whitespace, control characters, query, fragment, double slashes, or path traversal, and must not use /* or /**";
+
 	public static final String RBAC_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.rbac.enabled=true requires enterprise.security.authorization.enabled=true";
 
 	public static final String GROUPS_REQUIRES_AUTHORIZATION = "enterprise.security.authorization.groups.enabled=true requires enterprise.security.authorization.enabled=true";
