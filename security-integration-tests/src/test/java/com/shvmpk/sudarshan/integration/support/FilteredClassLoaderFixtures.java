@@ -31,7 +31,9 @@ public final class FilteredClassLoaderFixtures {
 			"io.micrometer.",
 			"org.springframework.data.redis.",
 			"org.flywaydb.",
-			"jakarta.persistence.");
+			"jakarta.persistence.",
+			"org.springdoc.",
+			"io.swagger.");
 
 	/**
 	 * Optional module marker classes checked by startup validation by name.

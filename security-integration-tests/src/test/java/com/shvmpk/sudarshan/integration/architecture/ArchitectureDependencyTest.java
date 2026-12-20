@@ -1,5 +1,6 @@
 package com.shvmpk.sudarshan.integration.architecture;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -13,6 +14,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.junit.jupiter.api.Test;
@@ -64,6 +66,14 @@ class ArchitectureDependencyTest {
 			"security-authentication",
 			"security-keycloak",
 			"security-exceptions");
+
+	private static final Set<String> BASIC_ONLY_RUNTIME_MODULES = Set.of(
+			"security-core",
+			"security-authentication",
+			"security-keycloak",
+			"security-exceptions",
+			"security-spring-boot-autoconfigure",
+			"security-spring-boot-starter");
 
 	@Test
 	void reactorDeclaresExactlyTheThirteenApprovedModules() {
@@ -122,6 +132,78 @@ class ArchitectureDependencyTest {
 			assertTrue(actual.get(basicModule).stream().noneMatch(OPTIONAL_MODULES::contains),
 					() -> basicModule + " must not depend on optional modules");
 		}
+	}
+
+	@Test
+	void basicOnlyDependencyGraphExcludesOptionalModulesAndHeavyLibrariesAndIsDocumented() throws IOException {
+		Map<String, Set<String>> graph = internalRuntimeDependencyGraph();
+
+		for (String optionalModule : OPTIONAL_MODULES) {
+			assertTrue(graph.get("security-spring-boot-starter").contains(optionalModule),
+					() -> optionalModule + " must remain a direct starter dependency so Maven exclusions remove it");
+			for (String basicModule : BASIC_ONLY_RUNTIME_MODULES) {
+				if ("security-spring-boot-starter".equals(basicModule)) {
+					continue;
+				}
+				assertFalse(graph.get(basicModule).contains(optionalModule),
+						() -> basicModule + " must not depend on optional module " + optionalModule);
+			}
+		}
+
+		Set<String> basicClosure = new LinkedHashSet<>();
+		Deque<String> pending = new ArrayDeque<>();
+		pending.add("security-spring-boot-starter");
+		while (!pending.isEmpty()) {
+			String module = pending.removeFirst();
+			if (!basicClosure.add(module)) {
+				continue;
+			}
+			for (String dependency : graph.getOrDefault(module, Set.of())) {
+				if (OPTIONAL_MODULES.contains(dependency)) {
+					continue;
+				}
+				assertTrue(BASIC_ONLY_RUNTIME_MODULES.contains(dependency),
+						() -> module + " introduces non-Basic dependency " + dependency);
+				pending.addLast(dependency);
+			}
+		}
+		assertEquals(BASIC_ONLY_RUNTIME_MODULES, basicClosure);
+
+		Set<String> basicThirdPartyDependencies = new TreeSet<>();
+		for (String module : BASIC_ONLY_RUNTIME_MODULES) {
+			for (Dependency dependency : projectDependencies(module)) {
+				if (GROUP_ID.equals(dependency.groupId())
+						|| "test".equals(dependency.scope()) || dependency.optional()) {
+					continue;
+				}
+				basicThirdPartyDependencies.add(dependency.groupId() + ":" + dependency.artifactId());
+			}
+		}
+		assertEquals(Set.of(
+				"org.springframework.boot:spring-boot-starter-security-oauth2-resource-server",
+				"org.springframework.boot:spring-boot-starter-webmvc",
+				"org.springframework.boot:spring-boot-autoconfigure",
+				"org.springframework.boot:spring-boot-starter-validation",
+				"tools.jackson.core:jackson-databind",
+				"org.springframework.security:spring-security-web",
+				"org.slf4j:slf4j-api",
+				"jakarta.validation:jakarta.validation-api",
+				"jakarta.servlet:jakarta.servlet-api"), basicThirdPartyDependencies,
+				"Basic-only dependency graph must not include JPA, Flyway, PostgreSQL, Redis, OPA, Micrometer, or SpringDoc");
+
+		String reference = Files.readString(ROOT.resolve("docs/Configuration-Reference.md"));
+		assertTrue(reference.contains("### 5.1 Basic-only dependency graph"),
+				"Basic-only dependency graph must be documented");
+		for (String module : BASIC_ONLY_RUNTIME_MODULES) {
+			assertTrue(reference.contains("`" + module + "`"),
+					() -> "Basic dependency graph documentation is missing " + module);
+		}
+		for (String optionalModule : OPTIONAL_MODULES) {
+			assertTrue(reference.contains("`" + optionalModule + "`"),
+					() -> "Basic dependency graph documentation is missing excludable module " + optionalModule);
+		}
+		assertTrue(reference.contains("Maven exclusion") || reference.contains("<exclusions>"),
+				"Basic-only dependency graph must document standard Maven exclusions");
 	}
 
 	@Test
@@ -408,10 +490,21 @@ class ArchitectureDependencyTest {
 	}
 
 	private static Map<String, Set<String>> internalDependencyGraph() {
+		return internalDependencyGraph(false);
+	}
+
+	private static Map<String, Set<String>> internalRuntimeDependencyGraph() {
+		return internalDependencyGraph(true);
+	}
+
+	private static Map<String, Set<String>> internalDependencyGraph(boolean ignoreOptionalDependencies) {
 		Map<String, Set<String>> graph = new LinkedHashMap<>();
 		for (String module : declaredModules()) {
 			Set<String> internalDependencies = new LinkedHashSet<>();
 			for (Dependency dependency : projectDependencies(module)) {
+				if (ignoreOptionalDependencies && dependency.optional()) {
+					continue;
+				}
 				if (GROUP_ID.equals(dependency.groupId())) {
 					assertTrue(MODULE_NAMES.contains(dependency.artifactId()),
 							() -> module + " depends on unknown module " + dependency.artifactId());

@@ -209,6 +209,81 @@ are loaded; a disabled feature must start cleanly without the module.
 | OPA integration | `enterprise.security.integrations.opa.enabled` | `security-policy` adapter, `security-spring-boot-autoconfigure` | Spring REST support only; no OPA Java client |
 | Redis integration | `enterprise.security.integrations.redis.enabled` | `security-policy` optional cache adapter, `security-spring-boot-autoconfigure` | Optional Redis/Lettuce via Spring Data Redis starter |
 
+### 5.1 Basic-only dependency graph
+
+The default `security-spring-boot-starter` brings every functional module transitively so an
+application can enable an optional feature later through YAML alone. The optional modules
+`security-authorization`, `security-abac`, `security-policy`, `security-multitenancy`, and
+`security-audit` are still removable with standard Maven exclusions. When they are excluded (or
+otherwise absent while their features stay disabled), the Basic runtime consists of only:
+
+| Module | Basic responsibility |
+| --- | --- |
+| `security-spring-boot-starter` | Single consumer dependency |
+| `security-core` | Shared immutable models, contexts, error codes, and extension SPIs |
+| `security-authentication` | Resource-server JWT validation, OAuth2/OIDC support, and security headers/CORS/CSRF helpers |
+| `security-keycloak` | Keycloak claim converters, OIDC discovery/client factory, and Keycloak integration helpers |
+| `security-exceptions` | Correlation IDs, safe error contract, MVC advice, rate-limit filter, and Spring Security responders |
+| `security-spring-boot-autoconfigure` | Typed properties, preset defaults, startup validation, and conditional Basic auto-configuration |
+
+```text
+security-spring-boot-starter
+├── security-core
+├── security-authentication
+│   └── security-core
+├── security-keycloak
+│   ├── security-core
+│   └── security-authentication
+├── security-exceptions
+│   └── security-core
+└── security-spring-boot-autoconfigure
+    ├── security-core
+    ├── security-authentication
+    ├── security-keycloak
+    └── security-exceptions
+```
+
+Basic transitive third-party support is limited to Spring Boot web, OAuth2 resource-server,
+validation, and auto-configuration support, Jackson, Spring Security web, SLF4J, Jakarta
+Validation, and the Servlet API (provided). No JPA/Hibernate ORM, Flyway, PostgreSQL driver,
+Redis client, OPA client, Micrometer, or SpringDoc dependency is required in the Basic-only tree;
+those libraries remain optional in the owning modules and are activated only by their features.
+
+A consumer that wants the slimmed Basic-only graph uses standard Maven exclusion:
+
+```xml
+<dependency>
+  <groupId>com.shvmpk.sudarshan</groupId>
+  <artifactId>security-spring-boot-starter</artifactId>
+  <exclusions>
+    <exclusion>
+      <groupId>com.shvmpk.sudarshan</groupId>
+      <artifactId>security-authorization</artifactId>
+    </exclusion>
+    <exclusion>
+      <groupId>com.shvmpk.sudarshan</groupId>
+      <artifactId>security-abac</artifactId>
+    </exclusion>
+    <exclusion>
+      <groupId>com.shvmpk.sudarshan</groupId>
+      <artifactId>security-policy</artifactId>
+    </exclusion>
+    <exclusion>
+      <groupId>com.shvmpk.sudarshan</groupId>
+      <artifactId>security-multitenancy</artifactId>
+    </exclusion>
+    <exclusion>
+      <groupId>com.shvmpk.sudarshan</groupId>
+      <artifactId>security-audit</artifactId>
+    </exclusion>
+  </exclusions>
+</dependency>
+```
+
+With that classpath, Basic starts with no datasource, JPA, Redis, OPA, or optional-module beans;
+disabled optional features register no classes or beans, while an enabled feature whose owning
+module is absent fails startup with the documented sanitized message.
+
 ## 6. Startup Validation Matrix
 
 Every rule below is the required startup validation contract with a sanitized message that identifies
