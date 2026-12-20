@@ -205,6 +205,97 @@ class ConfigurationValidationTest {
 	}
 
 	@Test
+	void jwtValidationSettingsRejectUnsafeAlgorithmsTimeClaimsAndAudienceValues() {
+		JwtProperties emptyAlgorithms = new JwtProperties();
+		emptyAlgorithms.setAllowedAlgorithms(List.of());
+		assertEquals(Set.of(ValidationMessages.JWT_ALLOWED_ALGORITHMS_INVALID),
+				messages(emptyAlgorithms, ValidationGroups.Basic.class));
+
+		for (String unsafe : List.of("none", "HS256", "HS512", "EdDSA", "RSA", "", " ")) {
+			JwtProperties jwt = new JwtProperties();
+			jwt.setAllowedAlgorithms(List.of("RS256", unsafe));
+			assertEquals(Set.of(ValidationMessages.JWT_ALLOWED_ALGORITHMS_INVALID),
+					messages(jwt, ValidationGroups.Basic.class), "algorithm=" + unsafe);
+		}
+		JwtProperties mixedCase = new JwtProperties();
+		mixedCase.setAllowedAlgorithms(List.of("rs256", "ps384", "es512"));
+		assertTrue(messages(mixedCase, ValidationGroups.Basic.class).isEmpty());
+
+		for (String invalidUri : List.of("ftp://keycloak.example.test/jwks",
+				"https://user:secret@keycloak.example.test/jwks",
+				"https://keycloak.example.test/jwks?token=secret",
+				"https://keycloak.example.test/jwks#fragment",
+				"keycloak.example.test/jwks", "not a uri")) {
+			JwtProperties jwt = new JwtProperties();
+			jwt.setJwkSetUri(invalidUri);
+			Set<String> violations = messages(jwt, ValidationGroups.Basic.class);
+			assertEquals(Set.of(ValidationMessages.JWT_JWK_SET_URI_INVALID), violations);
+			assertFalse(violations.iterator().next().contains("secret"));
+		}
+		JwtProperties blankUri = new JwtProperties();
+		blankUri.setJwkSetUri("   ");
+		assertNull(blankUri.getJwkSetUri());
+		assertTrue(messages(blankUri, ValidationGroups.Basic.class).isEmpty());
+
+		for (java.time.Duration invalidSkew : List.of(java.time.Duration.ofSeconds(-1),
+				java.time.Duration.ofSeconds(301), java.time.Duration.ofMinutes(6))) {
+			JwtProperties jwt = new JwtProperties();
+			jwt.setClockSkew(invalidSkew);
+			assertEquals(Set.of(ValidationMessages.JWT_CLOCK_SKEW_INVALID),
+					messages(jwt, ValidationGroups.Basic.class), "clockSkew=" + invalidSkew);
+		}
+		JwtProperties zeroSkew = new JwtProperties();
+		zeroSkew.setClockSkew(java.time.Duration.ZERO);
+		assertTrue(messages(zeroSkew, ValidationGroups.Basic.class).isEmpty());
+		JwtProperties maxSkew = new JwtProperties();
+		maxSkew.setClockSkew(java.time.Duration.ofMinutes(5));
+		assertTrue(messages(maxSkew, ValidationGroups.Basic.class).isEmpty());
+		JwtProperties nullSkew = new JwtProperties();
+		nullSkew.setClockSkew(null);
+		assertEquals(Set.of(ValidationMessages.JWT_CLOCK_SKEW_INVALID),
+				messages(nullSkew, ValidationGroups.Basic.class));
+
+		for (List<String> claims : List.<List<String>>of(List.of(), List.of("sub"), List.of("exp"),
+				List.of("sub", " "), List.of("exp", " "))) {
+			JwtProperties jwt = new JwtProperties();
+			jwt.setRequiredClaims(claims);
+			assertEquals(Set.of(ValidationMessages.JWT_REQUIRED_CLAIMS_INVALID),
+					messages(jwt, ValidationGroups.Basic.class), "claims=" + claims);
+		}
+		JwtProperties extraClaims = new JwtProperties();
+		extraClaims.setRequiredClaims(List.of("sub", "exp", "azp"));
+		assertTrue(messages(extraClaims, ValidationGroups.Basic.class).isEmpty());
+
+		JwtProperties emptyTypes = new JwtProperties();
+		emptyTypes.setAllowedTokenTypes(List.of());
+		assertEquals(Set.of(ValidationMessages.JWT_ALLOWED_TOKEN_TYPES_INVALID),
+				messages(emptyTypes, ValidationGroups.Basic.class));
+		JwtProperties blankType = new JwtProperties();
+		blankType.setAllowedTokenTypes(List.of("JWT", " "));
+		assertEquals(Set.of(ValidationMessages.JWT_ALLOWED_TOKEN_TYPES_INVALID),
+				messages(blankType, ValidationGroups.Basic.class));
+
+		for (String blankTokenType : List.of("", "   ")) {
+			JwtProperties jwt = new JwtProperties();
+			jwt.setTokenType(blankTokenType);
+			assertEquals(Set.of(ValidationMessages.JWT_TOKEN_TYPE_INVALID),
+					messages(jwt, ValidationGroups.Basic.class));
+		}
+		JwtProperties nullTokenType = new JwtProperties();
+		nullTokenType.setTokenType(null);
+		assertEquals(Set.of(ValidationMessages.JWT_TOKEN_TYPE_INVALID),
+				messages(nullTokenType, ValidationGroups.Basic.class));
+
+		JwtProperties blankAudience = new JwtProperties();
+		blankAudience.setAudiences(List.of("customer-api", " "));
+		assertEquals(Set.of(ValidationMessages.JWT_AUDIENCES_INVALID),
+				messages(blankAudience, ValidationGroups.Basic.class));
+		JwtProperties validAudience = new JwtProperties();
+		validAudience.setAudiences(List.of("customer-api"));
+		assertTrue(messages(validAudience, ValidationGroups.Basic.class).isEmpty());
+	}
+
+@Test
 	void corsAcceptsOnlyExplicitHttpOriginsWithoutWildcardsOrUserInfoOrPaths() {
 		List<String> invalidOrigins = List.of(
 				"*",

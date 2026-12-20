@@ -43,7 +43,7 @@ completeness test enforces this contract.
 
 ## 2. Complete Property Reference
 
-All 48 properties are typed. `none` means no default is supplied and the property is either optional
+All 56 properties are typed. `none` means no default is supplied and the property is either optional
 or required by the validation group shown. Feature-required fields are validated only with their
 feature's group (when that feature is enabled); a disabled feature never requires inactive fields.
 
@@ -58,11 +58,19 @@ feature's group (when that feature is enabled); a disabled feature never require
 | `enterprise.security.keycloak.realm` | `String` | `none` | Basic group: non-blank | Keycloak realm issuing tokens for the application. |
 | `enterprise.security.keycloak.client-id` | `String` | `none` | Basic group: non-blank | OAuth2/OIDC client identifier accepted by this resource server. |
 | `enterprise.security.keycloak.issuer-uri` | `String` | `none` | Basic group: non-blank | Expected token issuer URI used for validation/discovery. |
+| `enterprise.security.keycloak.clients` | `List<Client>` | empty list | R20: every entry requires non-blank `realm`, `client-id`, and valid absolute `http(s)` `issuer-uri`; optional `jwk-set-uri` and `audiences` must be valid; entries sharing an issuer use the same effective JWK Set URI | Additional realm/client registrations for multi-realm or multi-client token validation. Entry keys: `realm`, `client-id`, `issuer-uri`, optional `jwk-set-uri`, `audiences`. |
 | `enterprise.security.keycloak.admin.base-url` | `String` | `none` | IdentityManagement group: non-blank | Keycloak Admin REST base URL; required only when identity management is enabled. |
 | `enterprise.security.keycloak.admin.client-id` | `String` | `none` | IdentityManagement group: non-blank | Keycloak Admin REST client identifier; required only when identity management is enabled. |
 | `enterprise.security.keycloak.admin.client-secret` | `String` | `none` | IdentityManagement group: non-blank; secret | Keycloak Admin REST client secret; redacted from logs and `toString()`. |
 | `enterprise.security.jwt.validate-issuer` | `boolean` | `true` | Basic group: must remain `true` | Validates token issuer. Locked Basic protection. |
 | `enterprise.security.jwt.validate-audience` | `boolean` | `true` | Basic group: must remain `true` | Validates token audience/client. Locked Basic protection. |
+| `enterprise.security.jwt.allowed-algorithms` | `List<String>` | `["RS256"]` | Basic group: non-empty; asymmetric JWS names only (`RS256`, `RS384`, `RS512`, `PS256`, `PS384`, `PS512`, `ES256`, `ES384`, `ES512`); `none` and HMAC rejected | Allowed JWS signature algorithm names enforced by the decoder. |
+| `enterprise.security.jwt.jwk-set-uri` | `String` | `none` | Basic group: optional absolute `http(s)` URL without userinfo, query, or fragment | Explicit JWK Set URI; when omitted, the decoder resolves `jwks_uri` from OIDC discovery at `keycloak.issuer-uri`. |
+| `enterprise.security.jwt.clock-skew` | `Duration` | `30s` | Basic group: `0s` to `300s` inclusive | Maximum accepted clock skew for `exp`, `nbf`, and `iat` validation. |
+| `enterprise.security.jwt.required-claims` | `List<String>` | `["sub", "exp"]` | Basic group: non-empty, non-blank, must include `sub` and `exp` | Claims that must be present and non-empty in every access token. |
+| `enterprise.security.jwt.allowed-token-types` | `List<String>` | `["JWT", "at+jwt"]` | Basic group: non-empty, non-blank values only | Allowed JOSE header `typ` values; missing or other header types are rejected. |
+| `enterprise.security.jwt.token-type` | `String` | `Bearer` | Basic group: non-blank | Expected payload `typ` claim; access tokens carry `Bearer`, so ID tokens are rejected. |
+| `enterprise.security.jwt.audiences` | `List<String>` | empty list | Basic group: configured values must be non-blank | Accepted token audiences; when empty, the configured Keycloak `client-id` for that issuer is required. |
 
 ### 2.2 Authentication and CORS
 
@@ -226,6 +234,8 @@ module/bean checks are enforced before conditional beans are created.
 | R17 | Valid combinations with optional features explicitly disabled | Disabled feature properties, including `multitenancy.enabled`, `policy.enabled`, `audit.enabled`, `integrations.opa.enabled`, `integrations.redis.enabled` | Startup succeeds; disabled features register no beans, filters, controllers, repositories, scheduled jobs, listeners, health indicators, meters, tracing bridges, migrations, or external connections. |
 | R18 | Required Keycloak connection settings missing or blank | `enterprise.security.keycloak.server-url`, `enterprise.security.keycloak.realm`, `enterprise.security.keycloak.client-id`, `enterprise.security.keycloak.issuer-uri` | `enterprise.security.keycloak.server-url must be configured when the framework is enabled`; `enterprise.security.keycloak.realm must be configured when the framework is enabled`; `enterprise.security.keycloak.client-id must be configured when the framework is enabled`; `enterprise.security.keycloak.issuer-uri must be configured when the framework is enabled` |
 | R19 | OPA integration enabled without OPA base URL | `enterprise.security.integrations.opa.enabled`, `enterprise.security.integrations.opa.base-url` | `enterprise.security.integrations.opa.base-url must be configured when enterprise.security.integrations.opa.enabled=true` |
+| R20 | Additional Keycloak realm/client registration invalid (blank `realm`, `client-id`, or `issuer-uri`; unsafe `jwk-set-uri`; blank audience; contradictory JWK Set URI for the same issuer) | `enterprise.security.keycloak.clients`, `enterprise.security.keycloak.clients[].realm`, `...client-id`, `...issuer-uri`, `...jwk-set-uri`, `...audiences`, `enterprise.security.jwt.jwk-set-uri` | `enterprise.security.keycloak.clients entries must each configure non-blank realm, client-id, and issuer-uri, with optional valid http(s) jwk-set-uri and non-blank audiences; clients sharing an issuer must use the same effective jwk-set-uri` |
+| R21 | Invalid JWT validation policy values (unsafe algorithm allowlist, unsafe JWK Set URI, out-of-range clock skew, missing `sub`/`exp` required claim, blank token type/audience) | `enterprise.security.jwt.allowed-algorithms`, `jwt.jwk-set-uri`, `jwt.clock-skew`, `jwt.required-claims`, `jwt.allowed-token-types`, `jwt.token-type`, `jwt.audiences` | `enterprise.security.jwt.allowed-algorithms must list only supported asymmetric JWS algorithms (RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512); none and HMAC algorithms are not permitted`; `enterprise.security.jwt.jwk-set-uri must be an absolute http(s) URL without credentials, query, or fragment when configured`; `enterprise.security.jwt.clock-skew must be between 0s and 300s`; `enterprise.security.jwt.required-claims must include sub and exp and contain only non-blank claim names`; `enterprise.security.jwt.allowed-token-types must contain only non-blank JOSE typ values`; `enterprise.security.jwt.token-type must not be blank; access tokens must carry the expected typ claim`; `enterprise.security.jwt.audiences must contain only non-blank audience values when configured` |
 
 Additional startup failure binding rules:
 
@@ -256,6 +266,12 @@ enterprise:
       realm: ${KEYCLOAK_REALM}
       client-id: ${KEYCLOAK_CLIENT_ID}
       issuer-uri: ${KEYCLOAK_ISSUER_URI}
+    jwt:
+      validate-issuer: true
+      validate-audience: true
+      allowed-algorithms:
+        - RS256
+      clock-skew: 30s
     cors:
       allowed-origins:
         - https://app.example.com

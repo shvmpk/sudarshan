@@ -87,11 +87,30 @@ public final class ConfigurationTestSupport {
 		values.put("enterprise.security.keycloak.client-id", "customer-api");
 		values.put("enterprise.security.keycloak.issuer-uri",
 				"https://keycloak.example.test/realms/customer-realm");
+		values.put("enterprise.security.keycloak.clients[0].realm", "partner-realm");
+		values.put("enterprise.security.keycloak.clients[0].client-id", "partner-api");
+		values.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/partner-realm");
+		values.put("enterprise.security.keycloak.clients[0].jwk-set-uri",
+				"https://keycloak.example.test/realms/partner-realm/protocol/openid-connect/certs");
+		values.put("enterprise.security.keycloak.clients[0].audiences[0]", "partner-api");
 		values.put("enterprise.security.keycloak.admin.base-url", "https://keycloak.example.test/admin");
 		values.put("enterprise.security.keycloak.admin.client-id", "sudarshan-admin");
 		values.put("enterprise.security.keycloak.admin.client-secret", "admin-secret-value");
 		values.put("enterprise.security.jwt.validate-issuer", true);
 		values.put("enterprise.security.jwt.validate-audience", true);
+		values.put("enterprise.security.jwt.allowed-algorithms[0]", "RS256");
+		values.put("enterprise.security.jwt.allowed-algorithms[1]", "ES256");
+		values.put("enterprise.security.jwt.jwk-set-uri",
+				"https://keycloak.example.test/realms/customer-realm/protocol/openid-connect/certs");
+		values.put("enterprise.security.jwt.clock-skew", "45s");
+		values.put("enterprise.security.jwt.required-claims[0]", "sub");
+		values.put("enterprise.security.jwt.required-claims[1]", "exp");
+		values.put("enterprise.security.jwt.required-claims[2]", "azp");
+		values.put("enterprise.security.jwt.allowed-token-types[0]", "JWT");
+		values.put("enterprise.security.jwt.allowed-token-types[1]", "at+jwt");
+		values.put("enterprise.security.jwt.token-type", "Bearer");
+		values.put("enterprise.security.jwt.audiences[0]", "customer-api");
 		values.put("enterprise.security.authentication.oauth2.enabled", true);
 		values.put("enterprise.security.authentication.oidc.enabled", true);
 		values.put("enterprise.security.authentication.sso.enabled", true);

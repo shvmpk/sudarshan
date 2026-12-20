@@ -310,6 +310,66 @@ class SudarshanConfigurationValidatorTest {
 	}
 
 	@Test
+	void additionalKeycloakClientRegistrationsMustBeCompleteAndConsistent() {
+		Map<String, Object> valid = new HashMap<>();
+		valid.put("enterprise.security.keycloak.clients[0].realm", "partner-realm");
+		valid.put("enterprise.security.keycloak.clients[0].client-id", "partner-api");
+		valid.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/partner-realm");
+		valid.put("enterprise.security.keycloak.clients[0].jwk-set-uri",
+				"https://keycloak.example.test/realms/partner-realm/jwks");
+		valid.put("enterprise.security.keycloak.clients[0].audiences[0]", "partner-api");
+		assertTrue(validate(valid, true, Set.of(), null).isEmpty());
+
+		Map<String, Object> missingFields = new HashMap<>();
+		missingFields.put("enterprise.security.keycloak.clients[0].realm", " ");
+		missingFields.put("enterprise.security.keycloak.clients[0].client-id", "");
+		missingFields.put("enterprise.security.keycloak.clients[0].issuer-uri", "not-a-url");
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_CLIENT_REGISTRATION_INVALID),
+				new LinkedHashSet<>(validate(missingFields, true, Set.of(), null)));
+
+		Map<String, Object> unsafeJwkUri = new HashMap<>();
+		unsafeJwkUri.put("enterprise.security.keycloak.clients[0].realm", "partner-realm");
+		unsafeJwkUri.put("enterprise.security.keycloak.clients[0].client-id", "partner-api");
+		unsafeJwkUri.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/partner-realm");
+		unsafeJwkUri.put("enterprise.security.keycloak.clients[0].jwk-set-uri",
+				"https://user:secret@keycloak.example.test/jwks");
+		List<String> unsafeErrors = validate(unsafeJwkUri, true, Set.of(), null);
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_CLIENT_REGISTRATION_INVALID),
+				new LinkedHashSet<>(unsafeErrors));
+		assertTrue(unsafeErrors.stream().noneMatch(message -> message.contains("secret")));
+
+		Map<String, Object> blankAudience = new HashMap<>();
+		blankAudience.put("enterprise.security.keycloak.clients[0].realm", "partner-realm");
+		blankAudience.put("enterprise.security.keycloak.clients[0].client-id", "partner-api");
+		blankAudience.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/partner-realm");
+		blankAudience.put("enterprise.security.keycloak.clients[0].audiences[0]", " ");
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_CLIENT_REGISTRATION_INVALID),
+				new LinkedHashSet<>(validate(blankAudience, true, Set.of(), null)));
+
+		Map<String, Object> conflictingJwkUri = new HashMap<>();
+		conflictingJwkUri.put("enterprise.security.keycloak.clients[0].realm", "customer-realm");
+		conflictingJwkUri.put("enterprise.security.keycloak.clients[0].client-id", "customer-web");
+		conflictingJwkUri.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/customer-realm");
+		conflictingJwkUri.put("enterprise.security.keycloak.clients[0].jwk-set-uri",
+				"https://keycloak.example.test/other/jwks");
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_CLIENT_REGISTRATION_INVALID),
+				new LinkedHashSet<>(validate(conflictingJwkUri, true, Set.of(), null)));
+
+		Map<String, Object> sharedIssuerSameUri = new HashMap<>();
+		sharedIssuerSameUri.put("enterprise.security.jwt.jwk-set-uri",
+				"https://keycloak.example.test/realms/customer-realm/jwks");
+		sharedIssuerSameUri.put("enterprise.security.keycloak.clients[0].realm", "customer-realm");
+		sharedIssuerSameUri.put("enterprise.security.keycloak.clients[0].client-id", "customer-web");
+		sharedIssuerSameUri.put("enterprise.security.keycloak.clients[0].issuer-uri",
+				"https://keycloak.example.test/realms/customer-realm");
+		assertTrue(validate(sharedIssuerSameUri, true, Set.of(), null).isEmpty());
+	}
+
+@Test
 	void optionalModulesPresentSatisfyModuleChecks() {
 		Map<String, Object> values = new HashMap<>();
 		values.put("enterprise.security.authorization.enabled", "true");

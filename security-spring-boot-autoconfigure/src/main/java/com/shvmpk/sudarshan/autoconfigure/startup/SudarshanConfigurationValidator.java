@@ -1,6 +1,9 @@
 package com.shvmpk.sudarshan.autoconfigure.startup;
 
+import java.net.URI;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
@@ -9,6 +12,7 @@ import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
+import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties.Client;
 import com.shvmpk.sudarshan.autoconfigure.config.MultitenancyProperties.Strategy;
 import com.shvmpk.sudarshan.autoconfigure.config.PolicyProperties.PolicyProvider;
 import com.shvmpk.sudarshan.autoconfigure.config.PolicyProperties.PolicyStorageType;
@@ -105,6 +109,7 @@ public final class SudarshanConfigurationValidator {
 		List<String> errors = new ArrayList<>();
 		validateActiveJakartaGroups(configuration, errors);
 		validateCrossPropertyRules(configuration, environment, beanPresence, errors);
+		validateKeycloakClientRegistrations(configuration, errors);
 		validateRequiredModules(configuration, errors);
 		return List.copyOf(new LinkedHashSet<>(errors));
 	}
@@ -200,6 +205,62 @@ public final class SudarshanConfigurationValidator {
 		if (configuration.audit().isEnabled() && configuration.audit().isPersistent()
 				&& !datasourceConfigured(environment, beanPresence) && !beanPresence.test(AuditSink.class)) {
 			errors.add(ValidationMessages.AUDIT_PERSISTENT_REQUIRES_STORE);
+		}
+	}
+
+	private void validateKeycloakClientRegistrations(BoundSudarshanConfiguration configuration, List<String> errors) {
+		Map<String, String> effectiveJwkSetUriByIssuer = new HashMap<>();
+		String primaryIssuer = configuration.keycloak().getIssuerUri();
+		if (primaryIssuer != null && !primaryIssuer.isBlank()) {
+			effectiveJwkSetUriByIssuer.put(primaryIssuer.trim(), configuration.jwt().getJwkSetUri());
+		}
+		boolean valid = true;
+		for (Client client : configuration.keycloak().getClients()) {
+			if (client == null || isBlank(client.getRealm()) || isBlank(client.getClientId())
+					|| !isValidHttpUrl(client.getIssuerUri())) {
+				valid = false;
+				continue;
+			}
+			if (client.getJwkSetUri() != null && !isValidHttpUrl(client.getJwkSetUri())) {
+				valid = false;
+			}
+			for (String audience : client.getAudiences()) {
+				if (audience == null || audience.isBlank()) {
+					valid = false;
+				}
+			}
+			String issuer = client.getIssuerUri().trim();
+			String effectiveJwkSetUri = (client.getJwkSetUri() != null) ? client.getJwkSetUri()
+					: configuration.jwt().getJwkSetUri();
+			if (!effectiveJwkSetUriByIssuer.containsKey(issuer)) {
+				effectiveJwkSetUriByIssuer.put(issuer, effectiveJwkSetUri);
+			}
+			else if (!Objects.equals(effectiveJwkSetUriByIssuer.get(issuer), effectiveJwkSetUri)) {
+				valid = false;
+			}
+		}
+		if (!valid) {
+			errors.add(ValidationMessages.KEYCLOAK_CLIENT_REGISTRATION_INVALID);
+		}
+	}
+
+	private static boolean isBlank(String value) {
+		return value == null || value.isBlank();
+	}
+
+	private static boolean isValidHttpUrl(String value) {
+		if (isBlank(value)) {
+			return false;
+		}
+		try {
+			URI uri = URI.create(value.trim());
+			String scheme = uri.getScheme();
+			return uri.isAbsolute() && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+					&& uri.getHost() != null && !uri.getHost().isBlank()
+					&& uri.getRawUserInfo() == null && uri.getRawQuery() == null && uri.getRawFragment() == null;
+		}
+		catch (IllegalArgumentException ex) {
+			return false;
 		}
 	}
 

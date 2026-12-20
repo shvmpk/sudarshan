@@ -1,3 +1,4 @@
 com.shvmpk.sudarshan.autoconfigure.SudarshanAutoConfiguration
 com.shvmpk.sudarshan.autoconfigure.SudarshanErrorHandlingAutoConfiguration
+com.shvmpk.sudarshan.autoconfigure.SudarshanJwtAutoConfiguration
 com.shvmpk.sudarshan.autoconfigure.SudarshanOptionalFeatureAutoConfiguration

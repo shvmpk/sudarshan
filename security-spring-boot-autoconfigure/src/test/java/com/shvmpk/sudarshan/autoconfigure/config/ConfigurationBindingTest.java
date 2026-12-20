@@ -48,6 +48,7 @@ class ConfigurationBindingTest {
 			assertNull(keycloak.getRealm(), "realm must not have a hardcoded default");
 			assertNull(keycloak.getClientId(), "client-id must not have a hardcoded default");
 			assertNull(keycloak.getIssuerUri(), "issuer-uri must not have a hardcoded default");
+			assertTrue(keycloak.getClients().isEmpty(), "additional client registrations must be empty by default");
 
 			KeycloakAdminProperties admin = context.getBean(KeycloakAdminProperties.class);
 			assertNull(admin.getBaseUrl());
@@ -57,6 +58,13 @@ class ConfigurationBindingTest {
 			JwtProperties jwt = context.getBean(JwtProperties.class);
 			assertTrue(jwt.isValidateIssuer());
 			assertTrue(jwt.isValidateAudience());
+			assertEquals(java.util.List.of("RS256"), jwt.getAllowedAlgorithms());
+			assertNull(jwt.getJwkSetUri());
+			assertEquals(java.time.Duration.ofSeconds(30), jwt.getClockSkew());
+			assertEquals(java.util.List.of("sub", "exp"), jwt.getRequiredClaims());
+			assertEquals(java.util.List.of("JWT", "at+jwt"), jwt.getAllowedTokenTypes());
+			assertEquals("Bearer", jwt.getTokenType());
+			assertTrue(jwt.getAudiences().isEmpty());
 
 			assertTrue(context.getBean(OAuth2Properties.class).isEnabled());
 			assertTrue(context.getBean(OidcProperties.class).isEnabled());
@@ -114,7 +122,7 @@ class ConfigurationBindingTest {
 	@Test
 	void everyDocumentedPropertyBindsFromConfiguration() {
 		Map<String, Object> values = ConfigurationTestSupport.allPropertyValues();
-		assertEquals(48, countDocumentedPropertyKeys(values));
+		assertEquals(56, countDocumentedPropertyKeys(values));
 
 		this.contextRunner.withPropertyValues(ConfigurationTestSupport.propertyValuesAsPairs(values)).run(context -> {
 			assertNull(context.getStartupFailure(), "context should start with every documented property bound");
@@ -130,6 +138,14 @@ class ConfigurationBindingTest {
 			assertEquals("customer-realm", keycloak.getRealm());
 			assertEquals("customer-api", keycloak.getClientId());
 			assertEquals("https://keycloak.example.test/realms/customer-realm", keycloak.getIssuerUri());
+			assertEquals(1, keycloak.getClients().size());
+			KeycloakProperties.Client client = keycloak.getClients().get(0);
+			assertEquals("partner-realm", client.getRealm());
+			assertEquals("partner-api", client.getClientId());
+			assertEquals("https://keycloak.example.test/realms/partner-realm", client.getIssuerUri());
+			assertEquals("https://keycloak.example.test/realms/partner-realm/protocol/openid-connect/certs",
+					client.getJwkSetUri());
+			assertEquals(java.util.List.of("partner-api"), client.getAudiences());
 
 			KeycloakAdminProperties admin = context.getBean(KeycloakAdminProperties.class);
 			assertEquals("https://keycloak.example.test/admin", admin.getBaseUrl());
@@ -139,6 +155,14 @@ class ConfigurationBindingTest {
 			JwtProperties jwt = context.getBean(JwtProperties.class);
 			assertTrue(jwt.isValidateIssuer());
 			assertTrue(jwt.isValidateAudience());
+			assertEquals(java.util.List.of("RS256", "ES256"), jwt.getAllowedAlgorithms());
+			assertEquals("https://keycloak.example.test/realms/customer-realm/protocol/openid-connect/certs",
+					jwt.getJwkSetUri());
+			assertEquals(java.time.Duration.ofSeconds(45), jwt.getClockSkew());
+			assertEquals(java.util.List.of("sub", "exp", "azp"), jwt.getRequiredClaims());
+			assertEquals(java.util.List.of("JWT", "at+jwt"), jwt.getAllowedTokenTypes());
+			assertEquals("Bearer", jwt.getTokenType());
+			assertEquals(java.util.List.of("customer-api"), jwt.getAudiences());
 			assertTrue(context.getBean(OAuth2Properties.class).isEnabled());
 			assertTrue(context.getBean(OidcProperties.class).isEnabled());
 			assertTrue(context.getBean(SsoProperties.class).isEnabled());
@@ -231,6 +255,10 @@ class ConfigurationBindingTest {
 				"https://env-keycloak.example.test/realms/env");
 		environmentVariables.put("ENTERPRISE_SECURITY_KEYCLOAK_ADMIN_CLIENTSECRET", "env-admin-secret");
 		environmentVariables.put("ENTERPRISE_SECURITY_JWT_VALIDATEISSUER", "true");
+		environmentVariables.put("ENTERPRISE_SECURITY_JWT_ALLOWEDALGORITHMS_0", "ES256");
+		environmentVariables.put("ENTERPRISE_SECURITY_JWT_CLOCKSKEW", "45s");
+		environmentVariables.put("ENTERPRISE_SECURITY_KEYCLOAK_CLIENTS_0_REALM", "env-realm");
+		environmentVariables.put("ENTERPRISE_SECURITY_KEYCLOAK_CLIENTS_0_CLIENTID", "env-client");
 		environmentVariables.put("ENTERPRISE_SECURITY_POLICY_STORAGE", "jpa");
 		environmentVariables.put("ENTERPRISE_SECURITY_MULTITENANCY_STRATEGY", "token-claims");
 		environmentVariables.put("ENTERPRISE_SECURITY_MULTITENANCY_ENFORCEISOLATION", "true");
@@ -254,7 +282,14 @@ class ConfigurationBindingTest {
 		assertEquals("env-admin-secret",
 				binder.bindOrCreate("enterprise.security.keycloak.admin", KeycloakAdminProperties.class)
 					.getClientSecret());
-		assertTrue(binder.bindOrCreate("enterprise.security.jwt", JwtProperties.class).isValidateIssuer());
+		JwtProperties boundJwt = binder.bindOrCreate("enterprise.security.jwt", JwtProperties.class);
+		assertTrue(boundJwt.isValidateIssuer());
+		assertEquals(java.util.List.of("ES256"), boundJwt.getAllowedAlgorithms());
+		assertEquals(java.time.Duration.ofSeconds(45), boundJwt.getClockSkew());
+		KeycloakProperties boundKeycloak = binder.bindOrCreate("enterprise.security.keycloak",
+				KeycloakProperties.class);
+		assertEquals("env-realm", boundKeycloak.getClients().get(0).getRealm());
+		assertEquals("env-client", boundKeycloak.getClients().get(0).getClientId());
 		assertEquals(PolicyProperties.PolicyStorageType.JPA,
 				binder.bindOrCreate("enterprise.security.policy", PolicyProperties.class).getStorage());
 		assertEquals(MultitenancyProperties.Strategy.TOKEN_CLAIMS,
@@ -274,7 +309,9 @@ class ConfigurationBindingTest {
 	private static int countDocumentedPropertyKeys(Map<String, Object> values) {
 		return values.keySet()
 			.stream()
-			.map(key -> key.replaceAll("\\[\\d+\\]$", ""))
+			.map(key -> key.startsWith("enterprise.security.keycloak.clients[")
+					? "enterprise.security.keycloak.clients"
+					: key.replaceAll("\\[\\d+\\]$", ""))
 			.collect(java.util.stream.Collectors.toSet())
 			.size();
 	}

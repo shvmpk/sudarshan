@@ -31,6 +31,22 @@ public final class ValidationMessages {
 
 	public static final String KEYCLOAK_ISSUER_URI_REQUIRED = "enterprise.security.keycloak.issuer-uri must be configured when the framework is enabled";
 
+	public static final String JWT_ALLOWED_ALGORITHMS_INVALID = "enterprise.security.jwt.allowed-algorithms must list only supported asymmetric JWS algorithms (RS256, RS384, RS512, PS256, PS384, PS512, ES256, ES384, ES512); none and HMAC algorithms are not permitted";
+
+	public static final String JWT_JWK_SET_URI_INVALID = "enterprise.security.jwt.jwk-set-uri must be an absolute http(s) URL without credentials, query, or fragment when configured";
+
+	public static final String JWT_CLOCK_SKEW_INVALID = "enterprise.security.jwt.clock-skew must be between 0s and 300s";
+
+	public static final String JWT_REQUIRED_CLAIMS_INVALID = "enterprise.security.jwt.required-claims must include sub and exp and contain only non-blank claim names";
+
+	public static final String JWT_ALLOWED_TOKEN_TYPES_INVALID = "enterprise.security.jwt.allowed-token-types must contain only non-blank JOSE typ values";
+
+	public static final String JWT_TOKEN_TYPE_INVALID = "enterprise.security.jwt.token-type must not be blank; access tokens must carry the expected typ claim";
+
+	public static final String JWT_AUDIENCES_INVALID = "enterprise.security.jwt.audiences must contain only non-blank audience values when configured";
+
+	public static final String KEYCLOAK_CLIENT_REGISTRATION_INVALID = "enterprise.security.keycloak.clients entries must each configure non-blank realm, client-id, and issuer-uri, with optional valid http(s) jwk-set-uri and non-blank audiences; clients sharing an issuer must use the same effective jwk-set-uri";
+
 	public static final String KEYCLOAK_ADMIN_BASE_URL_REQUIRED = "enterprise.security.keycloak.admin.base-url must not be blank when enterprise.security.identity-management.enabled=true";
 
 	public static final String KEYCLOAK_ADMIN_CLIENT_ID_REQUIRED = "enterprise.security.keycloak.admin.client-id must not be blank when enterprise.security.identity-management.enabled=true";

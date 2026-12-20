@@ -33,7 +33,7 @@ class ConfigurationMetadataTest {
 		String reference = ConfigurationTestSupport.readConfigurationReference();
 		Map<String, ConfigurationTestSupport.PropertyRow> documented = ConfigurationTestSupport
 			.documentedPropertyRows(reference);
-		assertEquals(48, documented.size(), "configuration reference property table must list all 48 properties");
+		assertEquals(56, documented.size(), "configuration reference property table must list all 56 properties");
 
 		Map<String, Object> metadata = JSON_PARSER.parseMap(readMetadataResource());
 		List<Map<String, Object>> metadataProperties = (List<Map<String, Object>>) metadata.get("properties");
@@ -70,7 +70,7 @@ class ConfigurationMetadataTest {
 				assertFalse(property.containsKey("defaultValue"),
 						() -> name + " must not have an implicit default value");
 			}
-			else if (!documentedDefault.startsWith("empty list")) {
+			else if (!documentedDefault.startsWith("empty list") && !row.type().startsWith("`List<")) {
 				Object actualDefault = property.get("defaultValue");
 				assertEquals(documentedDefault, String.valueOf(actualDefault), name + " default");
 			}

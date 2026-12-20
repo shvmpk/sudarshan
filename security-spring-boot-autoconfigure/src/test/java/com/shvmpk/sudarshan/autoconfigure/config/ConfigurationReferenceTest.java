@@ -29,8 +29,8 @@ class ConfigurationReferenceTest {
 		List<String> propertyNames = ConfigurationTestSupport.documentedPropertyTableNames(reference);
 		Map<String, ConfigurationTestSupport.PropertyRow> rows = ConfigurationTestSupport.documentedPropertyRows(reference);
 
-		assertEquals(48, propertyNames.size());
-		assertEquals(48, rows.size());
+		assertEquals(56, propertyNames.size());
+		assertEquals(56, rows.size());
 		assertEquals(new TreeSet<>(propertyNames), new TreeSet<>(rows.keySet()));
 		assertTrue(rows.keySet().stream().allMatch(name -> name.startsWith("enterprise.security.")));
 	}
@@ -109,7 +109,7 @@ class ConfigurationReferenceTest {
 			ruleIds.add(Integer.parseInt(ruleMatcher.group(1)));
 		}
 		Set<Integer> expectedIds = new TreeSet<>();
-		for (int id = 1; id <= 19; id++) {
+		for (int id = 1; id <= 21; id++) {
 			expectedIds.add(id);
 		}
 		assertEquals(expectedIds, ruleIds, "every startup validation rule must be documented with an ID");

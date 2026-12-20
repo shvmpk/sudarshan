@@ -34,6 +34,22 @@ class ConfigurationRedactionTest {
 			assertFalse(keycloakText.contains("https://keycloak.example.test"));
 			assertFalse(keycloakText.contains("customer-realm"));
 			assertFalse(keycloakText.contains("customer-api"));
+			assertTrue(keycloakText.contains("additionalClients=1"));
+			assertFalse(keycloakText.contains("partner-realm"));
+			assertFalse(keycloakText.contains("partner-api"));
+			assertFalse(keycloakText.contains("partner-realm/protocol"));
+
+			JwtProperties jwt = context.getBean(JwtProperties.class);
+			String jwtText = jwt.toString();
+			assertTrue(jwtText.contains("allowedAlgorithms=2"));
+			assertTrue(jwtText.contains("jwkSetUriConfigured=true"));
+			assertTrue(jwtText.contains("clockSkew=PT45S"));
+			assertTrue(jwtText.contains("requiredClaims=3"));
+			assertTrue(jwtText.contains("allowedTokenTypes=2"));
+			assertTrue(jwtText.contains("tokenTypeConfigured=true"));
+			assertTrue(jwtText.contains("audiences=1"));
+			assertFalse(jwtText.contains("customer-api"));
+			assertFalse(jwtText.contains("keycloak.example.test"));
 
 			KeycloakAdminProperties admin = context.getBean(KeycloakAdminProperties.class);
 			assertEquals("https://keycloak.example.test/admin", admin.getBaseUrl());

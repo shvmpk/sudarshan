@@ -186,6 +186,7 @@ class SudarshanStartupAutoConfigurationTest {
 			.toList();
 		assertEquals(List.of(SudarshanAutoConfiguration.class.getName(),
 				SudarshanErrorHandlingAutoConfiguration.class.getName(),
+				SudarshanJwtAutoConfiguration.class.getName(),
 				SudarshanOptionalFeatureAutoConfiguration.class.getName()), lines);
 
 		AutoConfiguration root = SudarshanAutoConfiguration.class.getAnnotation(AutoConfiguration.class);
@@ -195,6 +196,12 @@ class SudarshanStartupAutoConfigurationTest {
 			.getAnnotation(AutoConfiguration.class);
 		assertNotNull(errorHandling);
 		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(errorHandling.after()));
+		AutoConfiguration jwt = SudarshanJwtAutoConfiguration.class.getAnnotation(AutoConfiguration.class);
+		assertNotNull(jwt);
+		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(jwt.after()));
+		assertEquals(List.of(SudarshanOptionalFeatureAutoConfiguration.class), Arrays.asList(jwt.before()));
+		assertEquals(List.of("org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration"),
+				Arrays.asList(jwt.beforeName()));
 		AutoConfiguration optional = SudarshanOptionalFeatureAutoConfiguration.class
 			.getAnnotation(AutoConfiguration.class);
 		assertNotNull(optional);
