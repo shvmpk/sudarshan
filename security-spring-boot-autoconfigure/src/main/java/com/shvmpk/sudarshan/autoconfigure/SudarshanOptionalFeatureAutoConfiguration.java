@@ -1,5 +1,8 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
@@ -12,6 +15,10 @@ import com.shvmpk.sudarshan.authorization.groups.GroupMappingRegistry;
 import com.shvmpk.sudarshan.authorization.groups.GroupMembershipSource;
 import com.shvmpk.sudarshan.authorization.groups.GroupPermissionGrantSource;
 import com.shvmpk.sudarshan.authorization.groups.GroupRoleGrantSource;
+import com.shvmpk.sudarshan.authorization.permissions.DefaultPermissionRegistry;
+import com.shvmpk.sudarshan.authorization.permissions.PermissionAuthorizationContributor;
+import com.shvmpk.sudarshan.authorization.permissions.PermissionAuthorizationGuard;
+import com.shvmpk.sudarshan.authorization.permissions.PermissionRegistry;
 import com.shvmpk.sudarshan.authorization.rbac.DefaultRoleMappingRegistry;
 import com.shvmpk.sudarshan.authorization.rbac.EndpointRoleRule;
 import com.shvmpk.sudarshan.authorization.rbac.PermissionGrantSource;
@@ -19,6 +26,7 @@ import com.shvmpk.sudarshan.authorization.rbac.RbacAuthorizationContributor;
 import com.shvmpk.sudarshan.authorization.rbac.RoleAuthorizationGuard;
 import com.shvmpk.sudarshan.authorization.rbac.RoleGrantSource;
 import com.shvmpk.sudarshan.authorization.rbac.RoleMappingRegistry;
+import com.shvmpk.sudarshan.authorization.rbac.RolePermissionGrantSource;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
@@ -167,6 +175,44 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 			havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
 	static class PermissionsConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(PermissionRegistry.class)
+		PermissionRegistry permissionRegistry() {
+			return new DefaultPermissionRegistry();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(PermissionAuthorizationContributor.class)
+		PermissionAuthorizationContributor permissionAuthorizationContributor(PermissionRegistry permissionRegistry,
+				ObjectProvider<RoleMappingRegistry> roleMappingRegistries,
+				ObjectProvider<RoleGrantSource> roleGrantSources,
+				ObjectProvider<RolePermissionGrantSource> rolePermissionGrantSources,
+				ObjectProvider<GroupMappingRegistry> groupMappingRegistries,
+				ObjectProvider<GroupMembershipSource> groupMembershipSources,
+				ObjectProvider<GroupPermissionGrantSource> groupPermissionGrantSources,
+				ObjectProvider<PermissionGrantSource> permissionGrantSources) {
+			List<PermissionGrantSource> sources = new ArrayList<>(
+					permissionGrantSources.orderedStream().toList());
+			RoleMappingRegistry roleMappingRegistry = roleMappingRegistries.getIfAvailable();
+			if (roleMappingRegistry != null && rolePermissionGrantSources.getIfAvailable() == null) {
+				sources.add(new RolePermissionGrantSource(roleMappingRegistry,
+						roleGrantSources.orderedStream().toList()));
+			}
+			GroupMappingRegistry groupMappingRegistry = groupMappingRegistries.getIfAvailable();
+			if (groupMappingRegistry != null && groupPermissionGrantSources.getIfAvailable() == null) {
+				sources.add(new GroupPermissionGrantSource(groupMappingRegistry,
+						groupMembershipSources.orderedStream().toList()));
+			}
+			return new PermissionAuthorizationContributor(permissionRegistry, sources);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(PermissionAuthorizationGuard.class)
+		PermissionAuthorizationGuard permissionAuthorizationGuard(AuthorizationCoordinator authorizationCoordinator) {
+			return new PermissionAuthorizationGuard(authorizationCoordinator);
+		}
+
 	}
 
 	/** Container for annotation-support beans from {@code security-authorization}. */

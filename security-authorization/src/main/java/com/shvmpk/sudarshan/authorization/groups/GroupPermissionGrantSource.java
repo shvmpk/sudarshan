@@ -49,6 +49,6 @@ public final class GroupPermissionGrantSource implements PermissionGrantSource {
 		GroupMappingSnapshot snapshot = this.registry.snapshot();
 		var requestTenant = request.tenant();
 		var effectiveGroups = snapshot.effectiveGroups(this.membershipResolver.resolve(request), requestTenant);
-		return List.copyOf(snapshot.permissionsFor(effectiveGroups, requestTenant));
+		return List.copyOf(snapshot.permissionsFor(effectiveGroups, requestTenant, request.applicationId()));
 	}
 }

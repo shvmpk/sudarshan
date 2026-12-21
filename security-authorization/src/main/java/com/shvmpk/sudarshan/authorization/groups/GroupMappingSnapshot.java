@@ -134,23 +134,38 @@ public final class GroupMappingSnapshot {
 
 	/**
 	 * Resolves permissions granted by the effective groups for the request
-	 * tenant.
+	 * tenant without an application scope.
 	 * @param effectiveGroups effective groups
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective permissions
 	 */
 	public Set<Permission> permissionsFor(Collection<Group> effectiveGroups, Optional<TenantContext> requestTenant) {
+		return permissionsFor(effectiveGroups, requestTenant, Optional.empty());
+	}
+
+	/**
+	 * Resolves permissions granted by the effective groups for the request
+	 * tenant and optional application scope.
+	 * @param effectiveGroups effective groups
+	 * @param requestTenant optional request tenant
+	 * @param requestApplicationId optional request application identifier
+	 * @return immutable effective permissions
+	 */
+	public Set<Permission> permissionsFor(Collection<Group> effectiveGroups, Optional<TenantContext> requestTenant,
+			Optional<String> requestApplicationId) {
 		Objects.requireNonNull(effectiveGroups, "effectiveGroups must not be null");
 		Objects.requireNonNull(requestTenant, "requestTenant must not be null");
+		Objects.requireNonNull(requestApplicationId, "requestApplicationId must not be null");
 		Set<Group> frozenGroups = freezeGroups(effectiveGroups);
 		if (frozenGroups.isEmpty() || this.permissionMappings.isEmpty()) {
 			return Set.of();
 		}
-		PermissionLookupKey key = new PermissionLookupKey(frozenGroups, requestTenant);
+		PermissionLookupKey key = new PermissionLookupKey(frozenGroups, requestTenant, requestApplicationId);
 		if (this.permissionsCache.size() >= MAX_CACHE_ENTRIES) {
 			this.permissionsCache.clear();
 		}
-		return this.permissionsCache.computeIfAbsent(key, (ignored) -> resolvePermissions(frozenGroups, requestTenant));
+		return this.permissionsCache.computeIfAbsent(key,
+				(ignored) -> resolvePermissions(frozenGroups, requestTenant, requestApplicationId));
 	}
 
 	/**
@@ -231,10 +246,12 @@ public final class GroupMappingSnapshot {
 		return Collections.unmodifiableSet(new LinkedHashSet<>(roles));
 	}
 
-	private Set<Permission> resolvePermissions(Set<Group> effectiveGroups, Optional<TenantContext> requestTenant) {
+	private Set<Permission> resolvePermissions(Set<Group> effectiveGroups, Optional<TenantContext> requestTenant,
+			Optional<String> requestApplicationId) {
 		Set<Permission> permissions = new LinkedHashSet<>();
 		for (GroupPermissionMapping mapping : this.permissionMappings) {
-			if (effectiveGroups.contains(mapping.group()) && tenantActive(mapping.tenant(), requestTenant)) {
+			if (effectiveGroups.contains(mapping.group()) && tenantActive(mapping.tenant(), requestTenant)
+					&& applicationActive(mapping.applicationId(), requestApplicationId)) {
 				permissions.add(mapping.permission());
 			}
 		}
@@ -244,6 +261,11 @@ public final class GroupMappingSnapshot {
 	static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
 		return scopedTenant.isEmpty()
 				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+	}
+
+	static boolean applicationActive(Optional<String> scopedApplicationId, Optional<String> requestApplicationId) {
+		return scopedApplicationId.isEmpty()
+				|| (requestApplicationId.isPresent() && scopedApplicationId.get().equals(requestApplicationId.get()));
 	}
 
 	private static Set<GroupMembership> freezeMemberships(Collection<GroupMembership> memberships) {
@@ -300,6 +322,7 @@ public final class GroupMappingSnapshot {
 	private record RoleLookupKey(Set<Group> effectiveGroups, Optional<TenantContext> tenant) {
 	}
 
-	private record PermissionLookupKey(Set<Group> effectiveGroups, Optional<TenantContext> tenant) {
+	private record PermissionLookupKey(Set<Group> effectiveGroups, Optional<TenantContext> tenant,
+			Optional<String> applicationId) {
 	}
 }

@@ -99,14 +99,28 @@ public final class RoleMappingSnapshot {
 
 	/**
 	 * Resolves permissions granted by the effective roles for the request
-	 * tenant.
+	 * tenant without an application scope.
 	 * @param effectiveRoles effective roles
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective permissions
 	 */
 	public Set<Permission> permissionsFor(Collection<Role> effectiveRoles, Optional<TenantContext> requestTenant) {
+		return permissionsFor(effectiveRoles, requestTenant, Optional.empty());
+	}
+
+	/**
+	 * Resolves permissions granted by the effective roles for the request
+	 * tenant and optional application scope.
+	 * @param effectiveRoles effective roles
+	 * @param requestTenant optional request tenant
+	 * @param requestApplicationId optional request application identifier
+	 * @return immutable effective permissions
+	 */
+	public Set<Permission> permissionsFor(Collection<Role> effectiveRoles, Optional<TenantContext> requestTenant,
+			Optional<String> requestApplicationId) {
 		Objects.requireNonNull(effectiveRoles, "effectiveRoles must not be null");
 		Objects.requireNonNull(requestTenant, "requestTenant must not be null");
+		Objects.requireNonNull(requestApplicationId, "requestApplicationId must not be null");
 		Set<Role> roleCopy = new LinkedHashSet<>();
 		for (Role role : effectiveRoles) {
 			roleCopy.add(Objects.requireNonNull(role, "effective role must not be null"));
@@ -115,11 +129,12 @@ public final class RoleMappingSnapshot {
 			return Set.of();
 		}
 		Set<Role> frozenRoles = Collections.unmodifiableSet(new LinkedHashSet<>(roleCopy));
-		PermissionLookupKey key = new PermissionLookupKey(frozenRoles, requestTenant);
+		PermissionLookupKey key = new PermissionLookupKey(frozenRoles, requestTenant, requestApplicationId);
 		if (this.permissionsCache.size() >= MAX_CACHE_ENTRIES) {
 			this.permissionsCache.clear();
 		}
-		return this.permissionsCache.computeIfAbsent(key, (ignored) -> resolvePermissions(frozenRoles, requestTenant));
+		return this.permissionsCache.computeIfAbsent(key,
+				(ignored) -> resolvePermissions(frozenRoles, requestTenant, requestApplicationId));
 	}
 
 	/**
@@ -169,10 +184,12 @@ public final class RoleMappingSnapshot {
 		return Collections.unmodifiableSet(new LinkedHashSet<>(expanded));
 	}
 
-	private Set<Permission> resolvePermissions(Set<Role> effectiveRoles, Optional<TenantContext> requestTenant) {
+	private Set<Permission> resolvePermissions(Set<Role> effectiveRoles, Optional<TenantContext> requestTenant,
+			Optional<String> requestApplicationId) {
 		Set<Permission> permissions = new LinkedHashSet<>();
 		for (RolePermissionMapping mapping : this.permissionMappings) {
-			if (effectiveRoles.contains(mapping.role()) && tenantActive(mapping.tenant(), requestTenant)) {
+			if (effectiveRoles.contains(mapping.role()) && tenantActive(mapping.tenant(), requestTenant)
+					&& applicationActive(mapping.applicationId(), requestApplicationId)) {
 				permissions.add(mapping.permission());
 			}
 		}
@@ -182,6 +199,11 @@ public final class RoleMappingSnapshot {
 	static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
 		return scopedTenant.isEmpty()
 				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+	}
+
+	static boolean applicationActive(Optional<String> scopedApplicationId, Optional<String> requestApplicationId) {
+		return scopedApplicationId.isEmpty()
+				|| (requestApplicationId.isPresent() && scopedApplicationId.get().equals(requestApplicationId.get()));
 	}
 
 	private static <T> Set<T> freeze(Collection<T> values, String field) {
@@ -219,6 +241,7 @@ public final class RoleMappingSnapshot {
 	private record RoleExpansionKey(Set<Role> directRoles, Optional<TenantContext> tenant) {
 	}
 
-	private record PermissionLookupKey(Set<Role> effectiveRoles, Optional<TenantContext> tenant) {
+	private record PermissionLookupKey(Set<Role> effectiveRoles, Optional<TenantContext> tenant,
+			Optional<String> applicationId) {
 	}
 }

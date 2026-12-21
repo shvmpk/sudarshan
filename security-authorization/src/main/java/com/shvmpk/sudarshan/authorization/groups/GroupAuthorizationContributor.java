@@ -86,7 +86,8 @@ public final class GroupAuthorizationContributor implements AuthorizationContrib
 				allowReasons.add(GroupReasonCodes.GROUP_ROLE_SATISFIED);
 			}
 			if (!requiredPermissions.isEmpty()) {
-				if (!snapshot.permissionsFor(effectiveGroups, requestTenant).containsAll(requiredPermissions)) {
+				if (!snapshot.permissionsFor(effectiveGroups, requestTenant, request.applicationId())
+					.containsAll(requiredPermissions)) {
 					return AuthorizationDecision.abstain(GroupReasonCodes.GROUP_PERMISSION_NOT_GRANTED);
 				}
 				allowReasons.add(GroupReasonCodes.GROUP_PERMISSION_SATISFIED);

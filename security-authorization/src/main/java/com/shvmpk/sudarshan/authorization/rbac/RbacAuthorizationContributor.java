@@ -25,7 +25,7 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 
 	private final RoleMappingRegistry registry;
 
-	private final List<RoleGrantSource> sources;
+	private final RoleGrantResolver grantResolver;
 
 	private final List<PermissionGrantSource> permissionSources;
 
@@ -61,14 +61,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 			Collection<? extends RoleGrantSource> additionalSources,
 			Collection<? extends PermissionGrantSource> permissionSources) {
 		this.registry = Objects.requireNonNull(registry, "registry must not be null");
-		Objects.requireNonNull(additionalSources, "additionalSources must not be null");
+		this.grantResolver = new RoleGrantResolver(additionalSources);
 		Objects.requireNonNull(permissionSources, "permissionSources must not be null");
-		List<RoleGrantSource> configuredSources = new ArrayList<>(additionalSources.size() + 1);
-		configuredSources.add(new DefaultRoleGrantSource());
-		for (RoleGrantSource source : additionalSources) {
-			configuredSources.add(Objects.requireNonNull(source, "role grant source must not be null"));
-		}
-		this.sources = List.copyOf(configuredSources);
 		List<PermissionGrantSource> configuredPermissionSources = new ArrayList<>(permissionSources.size());
 		for (PermissionGrantSource source : permissionSources) {
 			configuredPermissionSources
@@ -88,7 +82,7 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 			}
 
 			RoleMappingSnapshot snapshot = this.registry.snapshot();
-			Set<RoleGrant> grants = resolveGrants(request);
+			Set<RoleGrant> grants = this.grantResolver.resolve(request);
 			var requestTenant = request.tenant();
 			Set<Role> effectiveRoles = snapshot.effectiveRoles(grants, requestTenant);
 
@@ -100,8 +94,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 				allowReasons.add(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED);
 			}
 			if (!requiredPermissions.isEmpty()) {
-				Set<Permission> effectivePermissions = new LinkedHashSet<>(
-						snapshot.permissionsFor(effectiveRoles, requestTenant));
+				Set<Permission> effectivePermissions = new LinkedHashSet<>(snapshot.permissionsFor(effectiveRoles,
+						requestTenant, request.applicationId()));
 				effectivePermissions.addAll(resolvePermissionSources(request));
 				if (!effectivePermissions.containsAll(requiredPermissions)) {
 					return AuthorizationDecision.deny(RbacReasonCodes.ROLE_PERMISSION_MISSING);
@@ -113,38 +107,12 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 		catch (PermissionSourceFailure failure) {
 			return AuthorizationDecision.deny(RbacReasonCodes.PERMISSION_SOURCE_FAILED);
 		}
-		catch (RoleSourceFailure failure) {
+		catch (RoleGrantSourceFailure failure) {
 			return AuthorizationDecision.deny(RbacReasonCodes.ROLE_SOURCE_FAILED);
 		}
 		catch (RuntimeException failure) {
 			return AuthorizationDecision.deny(RbacReasonCodes.ROLE_EVALUATION_FAILED);
 		}
-	}
-
-	private Set<RoleGrant> resolveGrants(AuthorizationRequest request) {
-		Set<RoleGrant> grants = new LinkedHashSet<>();
-		for (RoleGrantSource source : this.sources) {
-			Collection<RoleGrant> resolved;
-			try {
-				resolved = source.resolve(request);
-				if (resolved == null) {
-					throw new RoleSourceFailure();
-				}
-				for (RoleGrant grant : resolved) {
-					if (grant == null) {
-						throw new RoleSourceFailure();
-					}
-					grants.add(grant);
-				}
-			}
-			catch (RoleSourceFailure failure) {
-				throw failure;
-			}
-			catch (RuntimeException failure) {
-				throw new RoleSourceFailure();
-			}
-		}
-		return grants;
 	}
 
 	private Set<Permission> resolvePermissionSources(AuthorizationRequest request) {
@@ -171,13 +139,6 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 			}
 		}
 		return permissions;
-	}
-
-	private static final class RoleSourceFailure extends RuntimeException {
-
-		private RoleSourceFailure() {
-			super(null, null, false, false);
-		}
 	}
 
 	private static final class PermissionSourceFailure extends RuntimeException {
