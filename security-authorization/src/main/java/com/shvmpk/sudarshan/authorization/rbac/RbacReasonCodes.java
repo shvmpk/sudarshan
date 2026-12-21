@@ -26,6 +26,9 @@ public final class RbacReasonCodes {
 	/** A trusted role source returned an invalid result or failed. */
 	public static final String ROLE_SOURCE_FAILED = "ROLE_SOURCE_FAILED";
 
+	/** A trusted permission source returned an invalid result or failed. */
+	public static final String PERMISSION_SOURCE_FAILED = "PERMISSION_SOURCE_FAILED";
+
 	/** RBAC evaluation failed unexpectedly. */
 	public static final String ROLE_EVALUATION_FAILED = "ROLE_EVALUATION_FAILED";
 

@@ -1,10 +1,20 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
+import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
+import com.shvmpk.sudarshan.authorization.groups.DefaultGroupMappingRegistry;
+import com.shvmpk.sudarshan.authorization.groups.EndpointGroupRule;
+import com.shvmpk.sudarshan.authorization.groups.GroupAuthorizationContributor;
+import com.shvmpk.sudarshan.authorization.groups.GroupAuthorizationGuard;
+import com.shvmpk.sudarshan.authorization.groups.GroupMappingRegistry;
+import com.shvmpk.sudarshan.authorization.groups.GroupMembershipSource;
+import com.shvmpk.sudarshan.authorization.groups.GroupPermissionGrantSource;
+import com.shvmpk.sudarshan.authorization.groups.GroupRoleGrantSource;
 import com.shvmpk.sudarshan.authorization.rbac.DefaultRoleMappingRegistry;
 import com.shvmpk.sudarshan.authorization.rbac.EndpointRoleRule;
+import com.shvmpk.sudarshan.authorization.rbac.PermissionGrantSource;
 import com.shvmpk.sudarshan.authorization.rbac.RbacAuthorizationContributor;
 import com.shvmpk.sudarshan.authorization.rbac.RoleAuthorizationGuard;
 import com.shvmpk.sudarshan.authorization.rbac.RoleGrantSource;
@@ -68,9 +78,11 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 		@Bean
 		@ConditionalOnMissingBean(RbacAuthorizationContributor.class)
 		RbacAuthorizationContributor rbacAuthorizationContributor(RoleMappingRegistry roleMappingRegistry,
-				ObjectProvider<RoleGrantSource> roleGrantSources) {
+				ObjectProvider<RoleGrantSource> roleGrantSources,
+				ObjectProvider<PermissionGrantSource> permissionGrantSources) {
 			return new RbacAuthorizationContributor(roleMappingRegistry,
-					roleGrantSources.orderedStream().toList());
+					roleGrantSources.orderedStream().toList(),
+					permissionGrantSources.orderedStream().toList());
 		}
 
 		@Bean
@@ -103,6 +115,50 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 			havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
 	static class GroupsConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(GroupMappingRegistry.class)
+		GroupMappingRegistry groupMappingRegistry() {
+			return new DefaultGroupMappingRegistry();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(GroupAuthorizationContributor.class)
+		GroupAuthorizationContributor groupAuthorizationContributor(GroupMappingRegistry groupMappingRegistry,
+				ObjectProvider<GroupMembershipSource> membershipSources) {
+			return new GroupAuthorizationContributor(groupMappingRegistry,
+					membershipSources.orderedStream().toList());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(GroupAuthorizationGuard.class)
+		GroupAuthorizationGuard groupAuthorizationGuard(AuthorizationCoordinator authorizationCoordinator) {
+			return new GroupAuthorizationGuard(authorizationCoordinator);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(GroupRoleGrantSource.class)
+		GroupRoleGrantSource groupRoleGrantSource(GroupMappingRegistry groupMappingRegistry,
+				ObjectProvider<GroupMembershipSource> membershipSources) {
+			return new GroupRoleGrantSource(groupMappingRegistry, membershipSources.orderedStream().toList());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(GroupPermissionGrantSource.class)
+		GroupPermissionGrantSource groupPermissionGrantSource(GroupMappingRegistry groupMappingRegistry,
+				ObjectProvider<GroupMembershipSource> membershipSources) {
+			return new GroupPermissionGrantSource(groupMappingRegistry,
+					membershipSources.orderedStream().toList());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(GroupEndpointAuthorizationCustomizer.class)
+		GroupEndpointAuthorizationCustomizer groupEndpointAuthorizationCustomizer(
+				AuthorizationCoordinator authorizationCoordinator, ObjectProvider<EndpointGroupRule> endpointGroupRules) {
+			return new GroupEndpointAuthorizationCustomizer(authorizationCoordinator,
+					endpointGroupRules.orderedStream().toList());
+		}
+
 	}
 
 	/** Container for permission-management beans from {@code security-authorization}. */
