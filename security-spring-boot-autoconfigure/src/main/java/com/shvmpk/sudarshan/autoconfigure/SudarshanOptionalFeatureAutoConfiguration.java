@@ -2,11 +2,23 @@ package com.shvmpk.sudarshan.autoconfigure;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
+import com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationToken;
 import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
+import com.shvmpk.sudarshan.authorization.annotations.AnnotationAuthorizationManager;
+import com.shvmpk.sudarshan.authorization.annotations.DefaultMethodAuthorizationEvaluator;
+import com.shvmpk.sudarshan.authorization.annotations.DefaultMethodAuthorizationRequestResolver;
+import com.shvmpk.sudarshan.authorization.annotations.MethodAuthorizationEvaluator;
+import com.shvmpk.sudarshan.authorization.annotations.MethodAuthorizationRequestResolver;
+import com.shvmpk.sudarshan.authorization.annotations.MethodPrincipalResolver;
+import com.shvmpk.sudarshan.authorization.annotations.RequireAnyRole;
+import com.shvmpk.sudarshan.authorization.annotations.RequireGroup;
+import com.shvmpk.sudarshan.authorization.annotations.RequireOwnership;
+import com.shvmpk.sudarshan.authorization.annotations.RequirePermission;
 import com.shvmpk.sudarshan.authorization.groups.DefaultGroupMappingRegistry;
 import com.shvmpk.sudarshan.authorization.groups.EndpointGroupRule;
 import com.shvmpk.sudarshan.authorization.groups.GroupAuthorizationContributor;
@@ -15,6 +27,7 @@ import com.shvmpk.sudarshan.authorization.groups.GroupMappingRegistry;
 import com.shvmpk.sudarshan.authorization.groups.GroupMembershipSource;
 import com.shvmpk.sudarshan.authorization.groups.GroupPermissionGrantSource;
 import com.shvmpk.sudarshan.authorization.groups.GroupRoleGrantSource;
+import com.shvmpk.sudarshan.authorization.ownership.OwnershipAuthorizationContributor;
 import com.shvmpk.sudarshan.authorization.permissions.DefaultPermissionRegistry;
 import com.shvmpk.sudarshan.authorization.permissions.PermissionAuthorizationContributor;
 import com.shvmpk.sudarshan.authorization.permissions.PermissionAuthorizationGuard;
@@ -30,7 +43,12 @@ import com.shvmpk.sudarshan.authorization.rbac.RolePermissionGrantSource;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
+import com.shvmpk.sudarshan.core.authorization.OwnershipResolver;
 
+import org.springframework.aop.Pointcut;
+import org.springframework.aop.support.ComposablePointcut;
+import org.springframework.aop.support.annotation.AnnotationMatchingPointcut;
+import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -38,6 +56,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Role;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
+import org.springframework.security.authorization.method.AuthorizationInterceptorsOrder;
+import org.springframework.security.authorization.method.AuthorizationManagerBeforeMethodInterceptor;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.core.Authentication;
 
 /**
  * Optional feature auto-configuration containers.
@@ -220,7 +244,79 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 	@ConditionalOnProperty(prefix = "enterprise.security.authorization.annotations", name = "enabled",
 			havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.authorization.AuthorizationModule")
+	@EnableMethodSecurity(prePostEnabled = false, securedEnabled = false, jsr250Enabled = false,
+			proxyTargetClass = true)
 	static class AnnotationsConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(MethodPrincipalResolver.class)
+		MethodPrincipalResolver methodPrincipalResolver() {
+			return authentication -> {
+				if (authentication == null || !authentication.isAuthenticated()
+						|| authentication instanceof AnonymousAuthenticationToken) {
+					return Optional.empty();
+				}
+				if (authentication instanceof SudarshanJwtAuthenticationToken token) {
+					return Optional.of(token.authenticationContext());
+				}
+				return Optional.empty();
+			};
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(MethodAuthorizationRequestResolver.class)
+		MethodAuthorizationRequestResolver methodAuthorizationRequestResolver() {
+			return new DefaultMethodAuthorizationRequestResolver();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(MethodAuthorizationEvaluator.class)
+		MethodAuthorizationEvaluator methodAuthorizationEvaluator(AuthorizationCoordinator authorizationCoordinator,
+				MethodAuthorizationRequestResolver methodAuthorizationRequestResolver) {
+			return new DefaultMethodAuthorizationEvaluator(authorizationCoordinator,
+					methodAuthorizationRequestResolver);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(OwnershipAuthorizationContributor.class)
+		OwnershipAuthorizationContributor ownershipAuthorizationContributor(
+				ObjectProvider<OwnershipResolver> ownershipResolvers) {
+			OwnershipResolver resolver = ownershipResolvers.getIfAvailable();
+			return (resolver != null) ? new OwnershipAuthorizationContributor(resolver)
+					: new OwnershipAuthorizationContributor();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(AnnotationAuthorizationManager.class)
+		AnnotationAuthorizationManager annotationAuthorizationManager(MethodPrincipalResolver methodPrincipalResolver,
+				MethodAuthorizationEvaluator methodAuthorizationEvaluator) {
+			return new AnnotationAuthorizationManager(methodPrincipalResolver, methodAuthorizationEvaluator);
+		}
+
+		@Bean
+		@Role(BeanDefinition.ROLE_INFRASTRUCTURE)
+		@ConditionalOnMissingBean(name = "authorizationAnnotationMethodInterceptor")
+		AuthorizationManagerBeforeMethodInterceptor authorizationAnnotationMethodInterceptor(
+				AnnotationAuthorizationManager annotationAuthorizationManager) {
+			AuthorizationManagerBeforeMethodInterceptor interceptor = new AuthorizationManagerBeforeMethodInterceptor(
+					annotationPointcut(), annotationAuthorizationManager);
+			interceptor.setOrder(AuthorizationInterceptorsOrder.PRE_AUTHORIZE.getOrder());
+			return interceptor;
+		}
+
+		private static Pointcut annotationPointcut() {
+			ComposablePointcut pointcut = new ComposablePointcut(
+					new AnnotationMatchingPointcut(RequirePermission.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(null, RequirePermission.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(RequireGroup.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(null, RequireGroup.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(RequireAnyRole.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(null, RequireAnyRole.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(RequireOwnership.class, true));
+			pointcut.union(new AnnotationMatchingPointcut(null, RequireOwnership.class, true));
+			return pointcut;
+		}
+
 	}
 
 	/** Container for ABAC beans from {@code security-abac}. */

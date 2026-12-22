@@ -3,10 +3,10 @@ package com.shvmpk.sudarshan.autoconfigure.validation;
 /**
  * Builds sanitized authorization-annotation requirement messages.
  *
- * <p>The annotation scanner will use these messages when framework
- * authorization annotations are added. Annotation names, feature names, and
- * backing properties are framework identifiers; no user data or secrets are
- * interpolated.</p>
+ * <p>The annotation scanner uses these messages when framework authorization
+ * annotations are misconfigured. Annotation names, feature names, backing
+ * properties, and method identifiers are framework/application identifiers; no
+ * user data or secrets are interpolated.</p>
  */
 public final class AuthorizationAnnotationRequirements {
 

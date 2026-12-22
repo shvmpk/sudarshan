@@ -5,12 +5,14 @@ import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationDecision;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 import com.shvmpk.sudarshan.core.authorization.Permission;
+import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
  * RBAC {@link AuthorizationContributor} evaluating required roles and
@@ -76,8 +78,9 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 		Objects.requireNonNull(request, "request must not be null");
 		try {
 			List<RoleRequirement> requiredRoles = RbacAuthorizationAttributes.requiredRoles(request);
+			List<RoleRequirement> requiredAnyRoles = RbacAuthorizationAttributes.requiredAnyRoles(request);
 			Set<Permission> requiredPermissions = request.requiredPermissions();
-			if (requiredRoles.isEmpty() && requiredPermissions.isEmpty()) {
+			if (requiredRoles.isEmpty() && requiredAnyRoles.isEmpty() && requiredPermissions.isEmpty()) {
 				return AuthorizationDecision.abstain(RbacReasonCodes.ROLE_REQUIREMENT_NOT_APPLICABLE);
 			}
 
@@ -86,10 +89,16 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 			var requestTenant = request.tenant();
 			Set<Role> effectiveRoles = snapshot.effectiveRoles(grants, requestTenant);
 
-			List<String> allowReasons = new ArrayList<>(2);
+			List<String> allowReasons = new ArrayList<>(3);
 			if (!requiredRoles.isEmpty()) {
 				if (!snapshot.satisfiesRoles(effectiveRoles, requiredRoles, requestTenant)) {
 					return AuthorizationDecision.deny(RbacReasonCodes.ROLE_REQUIRED_MISSING);
+				}
+				allowReasons.add(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED);
+			}
+			if (!requiredAnyRoles.isEmpty()) {
+				if (!satisfiesAnyRole(snapshot, effectiveRoles, requiredAnyRoles, requestTenant)) {
+					return AuthorizationDecision.deny(RbacReasonCodes.ROLE_ANY_REQUIRED_MISSING);
 				}
 				allowReasons.add(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED);
 			}
@@ -113,6 +122,16 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 		catch (RuntimeException failure) {
 			return AuthorizationDecision.deny(RbacReasonCodes.ROLE_EVALUATION_FAILED);
 		}
+	}
+
+	private static boolean satisfiesAnyRole(RoleMappingSnapshot snapshot, Set<Role> effectiveRoles,
+			List<RoleRequirement> requirements, Optional<TenantContext> requestTenant) {
+		for (RoleRequirement requirement : requirements) {
+			if (snapshot.satisfiesRoles(effectiveRoles, List.of(requirement), requestTenant)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private Set<Permission> resolvePermissionSources(AuthorizationRequest request) {

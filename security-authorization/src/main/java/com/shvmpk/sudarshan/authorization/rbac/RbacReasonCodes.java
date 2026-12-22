@@ -14,6 +14,9 @@ public final class RbacReasonCodes {
 	/** At least one required role was not satisfied. */
 	public static final String ROLE_REQUIRED_MISSING = "ROLE_REQUIRED_MISSING";
 
+	/** None of the any-of required roles were satisfied. */
+	public static final String ROLE_ANY_REQUIRED_MISSING = "ROLE_ANY_REQUIRED_MISSING";
+
 	/** All required permissions were satisfied through role mappings. */
 	public static final String ROLE_PERMISSION_SATISFIED = "ROLE_PERMISSION_SATISFIED";
 

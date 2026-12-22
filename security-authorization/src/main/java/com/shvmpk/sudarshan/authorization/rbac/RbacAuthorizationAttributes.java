@@ -26,6 +26,9 @@ public final class RbacAuthorizationAttributes {
 	/** Attribute key for required roles. */
 	public static final String REQUIRED_ROLES = "com.shvmpk.sudarshan.authorization.rbac.requiredRoles";
 
+	/** Attribute key for any-of required roles. */
+	public static final String REQUIRED_ANY_ROLES = "com.shvmpk.sudarshan.authorization.rbac.requiredAnyRoles";
+
 	private RbacAuthorizationAttributes() {
 	}
 
@@ -58,6 +61,20 @@ public final class RbacAuthorizationAttributes {
 	}
 
 	/**
+	 * Sets any-of required roles on a request builder, replacing any previously
+	 * set value.
+	 * @param builder request builder
+	 * @param roles roles of which at least one must be satisfied
+	 * @return the same builder
+	 */
+	public static AuthorizationRequest.Builder requiredAnyRoles(AuthorizationRequest.Builder builder,
+			Collection<RoleRequirement> roles) {
+		Objects.requireNonNull(builder, "builder must not be null");
+		builder.attribute(REQUIRED_ANY_ROLES, copyRequirements(roles));
+		return builder;
+	}
+
+	/**
 	 * Returns a copy of the request with trusted role grants set.
 	 * @param request source request
 	 * @param grants role grants
@@ -81,6 +98,20 @@ public final class RbacAuthorizationAttributes {
 		Objects.requireNonNull(request, "request must not be null");
 		AuthorizationRequest.Builder builder = copyBuilder(request);
 		requiredRoles(builder, roles);
+		return builder.build();
+	}
+
+	/**
+	 * Returns a copy of the request with any-of required roles set.
+	 * @param request source request
+	 * @param roles roles of which at least one must be satisfied
+	 * @return new request carrying the requirements
+	 */
+	public static AuthorizationRequest withRequiredAnyRoles(AuthorizationRequest request,
+			Collection<RoleRequirement> roles) {
+		Objects.requireNonNull(request, "request must not be null");
+		AuthorizationRequest.Builder builder = copyBuilder(request);
+		requiredAnyRoles(builder, roles);
 		return builder.build();
 	}
 
@@ -114,18 +145,33 @@ public final class RbacAuthorizationAttributes {
 	 * @return required roles; empty when none are set
 	 */
 	public static List<RoleRequirement> requiredRoles(AuthorizationRequest request) {
+		return readRequirements(request, REQUIRED_ROLES, "required roles");
+	}
+
+	/**
+	 * Reads any-of required roles from the request.
+	 * @param request authorization request
+	 * @return roles of which at least one must be satisfied; empty when none
+	 * are set
+	 */
+	public static List<RoleRequirement> requiredAnyRoles(AuthorizationRequest request) {
+		return readRequirements(request, REQUIRED_ANY_ROLES, "required any-roles");
+	}
+
+	private static List<RoleRequirement> readRequirements(AuthorizationRequest request, String key,
+			String label) {
 		Objects.requireNonNull(request, "request must not be null");
-		Object value = request.attributes().get(REQUIRED_ROLES);
+		Object value = request.attributes().get(key);
 		if (value == null) {
 			return List.of();
 		}
 		if (!(value instanceof List<?> list)) {
-			throw new IllegalArgumentException("required roles attribute is invalid");
+			throw new IllegalArgumentException(label + " attribute is invalid");
 		}
 		List<RoleRequirement> roles = new ArrayList<>(list.size());
 		for (Object item : list) {
 			if (!(item instanceof RoleRequirement requirement)) {
-				throw new IllegalArgumentException("required roles attribute is invalid");
+				throw new IllegalArgumentException(label + " attribute is invalid");
 			}
 			roles.add(requirement);
 		}

@@ -1,5 +1,6 @@
 package com.shvmpk.sudarshan.autoconfigure.startup;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import com.shvmpk.sudarshan.autoconfigure.SudarshanConfigurationException;
@@ -58,8 +59,9 @@ public class SudarshanStartupValidationBeanFactoryPostProcessor
 		SudarshanConfigurationValidator activeValidator = (this.validator != null) ? this.validator
 				: new SudarshanConfigurationValidator(
 						name -> ClassUtils.isPresent(name, beanFactory.getBeanClassLoader()));
-		List<String> errors = activeValidator.validate(configuration, this.environment,
-				type -> beanFactory.getBeanNamesForType(type, true, false).length > 0);
+		List<String> errors = new ArrayList<>(activeValidator.validate(configuration, this.environment,
+				type -> beanFactory.getBeanNamesForType(type, true, false).length > 0));
+		errors.addAll(new AuthorizationAnnotationScanner().scan(beanFactory, configuration));
 		if (!errors.isEmpty()) {
 			throw new SudarshanConfigurationException(errors);
 		}

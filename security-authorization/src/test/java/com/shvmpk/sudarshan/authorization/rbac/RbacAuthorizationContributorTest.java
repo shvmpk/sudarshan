@@ -68,6 +68,57 @@ class RbacAuthorizationContributorTest {
 	}
 
 	@Test
+	void evaluatesAnyOfRolesAndFailsWhenNoneMatch() {
+		DefaultRoleMappingRegistry registry = new DefaultRoleMappingRegistry();
+		registry.addHierarchy(Role.realm("ADMIN"), Role.realm("VIEWER"));
+		RbacAuthorizationContributor contributor = new RbacAuthorizationContributor(registry);
+		AuthenticationContext alice = AuthenticationContext.builder("alice").build();
+
+		AuthorizationRequest.Builder satisfied = AuthorizationRequest.builder(alice, REPORT, READ);
+		RbacAuthorizationAttributes.roleGrants(satisfied, List.of(RoleGrant.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredAnyRoles(satisfied,
+				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("VIEWER")));
+		AuthorizationDecision anyAllowed = contributor.evaluate(satisfied.build());
+		assertTrue(anyAllowed.isAllowed());
+		assertEquals(List.of(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED), anyAllowed.reasonCodes());
+
+		AuthorizationRequest.Builder noneSatisfied = AuthorizationRequest.builder(alice, REPORT, READ);
+		RbacAuthorizationAttributes.roleGrants(noneSatisfied, List.of(RoleGrant.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredAnyRoles(noneSatisfied,
+				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("MANAGER")));
+		AuthorizationDecision anyDenied = contributor.evaluate(noneSatisfied.build());
+		assertTrue(anyDenied.isDenied());
+		assertEquals(List.of(RbacReasonCodes.ROLE_ANY_REQUIRED_MISSING), anyDenied.reasonCodes());
+
+		AuthorizationRequest.Builder combinedMissing = AuthorizationRequest.builder(alice, REPORT, READ);
+		RbacAuthorizationAttributes.roleGrants(combinedMissing, List.of(RoleGrant.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredRoles(combinedMissing,
+				List.of(RoleRequirement.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredAnyRoles(combinedMissing,
+				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("MANAGER")));
+		AuthorizationDecision missingAny = contributor.evaluate(combinedMissing.build());
+		assertTrue(missingAny.isDenied());
+		assertEquals(List.of(RbacReasonCodes.ROLE_ANY_REQUIRED_MISSING), missingAny.reasonCodes());
+
+		AuthorizationRequest.Builder combinedSatisfied = AuthorizationRequest.builder(alice, REPORT, READ);
+		RbacAuthorizationAttributes.roleGrants(combinedSatisfied, List.of(RoleGrant.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredRoles(combinedSatisfied,
+				List.of(RoleRequirement.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredAnyRoles(combinedSatisfied,
+				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("VIEWER")));
+		AuthorizationDecision combinedAllowed = contributor.evaluate(combinedSatisfied.build());
+		assertTrue(combinedAllowed.isAllowed());
+		assertEquals(List.of(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED), combinedAllowed.reasonCodes());
+
+		AuthorizationRequest malformed = AuthorizationRequest.builder(alice, REPORT, READ)
+			.attribute(RbacAuthorizationAttributes.REQUIRED_ANY_ROLES, "not-a-list")
+			.build();
+		AuthorizationDecision malformedDecision = contributor.evaluate(malformed);
+		assertTrue(malformedDecision.isDenied());
+		assertEquals(List.of(RbacReasonCodes.ROLE_EVALUATION_FAILED), malformedDecision.reasonCodes());
+	}
+
+	@Test
 	void distinguishesRealmClientAndConfiguredRoleProvenance() {
 		DefaultRoleMappingRegistry registry = new DefaultRoleMappingRegistry();
 		registry.mapPermission(Role.client("customer-api", "ADMIN"), Permission.of("CLIENT_ADMIN_READ"));

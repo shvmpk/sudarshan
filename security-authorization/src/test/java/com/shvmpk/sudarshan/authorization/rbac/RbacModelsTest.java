@@ -148,8 +148,10 @@ class RbacModelsTest {
 			.build();
 
 		AuthorizationRequest enriched = RbacAuthorizationAttributes.withRoleGrants(
-				RbacAuthorizationAttributes.withRequiredRoles(request,
-						List.of(RoleRequirement.realm("ADMIN"))),
+				RbacAuthorizationAttributes.withRequiredAnyRoles(
+						RbacAuthorizationAttributes.withRequiredRoles(request,
+								List.of(RoleRequirement.realm("ADMIN"))),
+						List.of(RoleRequirement.realm("MANAGER"), RoleRequirement.realm("VIEWER"))),
 				List.of(RoleGrant.realm("ADMIN")));
 
 		assertEquals(principal, enriched.principal());
@@ -162,6 +164,8 @@ class RbacModelsTest {
 		assertEquals("validated", enriched.attributes().get("resourceTenant"));
 		assertEquals(List.of(RoleRequirement.realm("ADMIN")),
 				RbacAuthorizationAttributes.requiredRoles(enriched));
+		assertEquals(List.of(RoleRequirement.realm("MANAGER"), RoleRequirement.realm("VIEWER")),
+				RbacAuthorizationAttributes.requiredAnyRoles(enriched));
 		assertEquals(List.of(RoleGrant.realm("ADMIN")), RbacAuthorizationAttributes.roleGrants(enriched)
 			.orElseThrow());
 		assertTrue(RbacAuthorizationAttributes.roleGrants(request).isEmpty());
@@ -171,6 +175,9 @@ class RbacModelsTest {
 			.add(RoleGrant.realm("OTHER")));
 		assertThrows(UnsupportedOperationException.class,
 				() -> RbacAuthorizationAttributes.requiredRoles(enriched).add(RoleRequirement.realm("OTHER")));
+		assertThrows(UnsupportedOperationException.class,
+				() -> RbacAuthorizationAttributes.requiredAnyRoles(enriched)
+					.add(RoleRequirement.realm("OTHER")));
 	}
 
 	@Test
@@ -181,8 +188,12 @@ class RbacModelsTest {
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.roleGrants(null, List.of()));
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredRoles(null, List.of()));
 		assertThrows(NullPointerException.class,
+				() -> RbacAuthorizationAttributes.requiredAnyRoles(null, List.of()));
+		assertThrows(NullPointerException.class,
 				() -> RbacAuthorizationAttributes.roleGrants(builder, java.util.Arrays.asList((RoleGrant) null)));
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredRoles(builder,
+				java.util.Arrays.asList((RoleRequirement) null)));
+		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredAnyRoles(builder,
 				java.util.Arrays.asList((RoleRequirement) null)));
 
 		AuthorizationRequest malformedGrants = builder
@@ -196,8 +207,16 @@ class RbacModelsTest {
 			.build();
 		assertThrows(IllegalArgumentException.class,
 				() -> RbacAuthorizationAttributes.requiredRoles(malformedRoles));
+		AuthorizationRequest malformedAnyRoles = AuthorizationRequest.builder(principal, Resource.of("report"),
+				Action.of("READ"))
+			.attribute(RbacAuthorizationAttributes.REQUIRED_ANY_ROLES, "not-a-list")
+			.build();
+		assertThrows(IllegalArgumentException.class,
+				() -> RbacAuthorizationAttributes.requiredAnyRoles(malformedAnyRoles));
 		assertThrows(NullPointerException.class,
 				() -> RbacAuthorizationAttributes.withRequiredRoles(null, List.of()));
+		assertThrows(NullPointerException.class,
+				() -> RbacAuthorizationAttributes.withRequiredAnyRoles(null, List.of()));
 	}
 
 	@Test
