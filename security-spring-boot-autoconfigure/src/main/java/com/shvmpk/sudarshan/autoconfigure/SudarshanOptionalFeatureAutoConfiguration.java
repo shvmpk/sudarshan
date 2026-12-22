@@ -8,6 +8,7 @@ import com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationToken;
 import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
+import com.shvmpk.sudarshan.autoconfigure.config.KeycloakAdminProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
 import com.shvmpk.sudarshan.authorization.annotations.AnnotationAuthorizationManager;
 import com.shvmpk.sudarshan.authorization.annotations.DefaultMethodAuthorizationEvaluator;
@@ -44,6 +45,8 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.OwnershipResolver;
+import com.shvmpk.sudarshan.core.identity.IdentityManagementClient;
+import com.shvmpk.sudarshan.keycloak.identity.KeycloakIdentityManagementClient;
 
 import org.springframework.aop.Pointcut;
 import org.springframework.aop.support.ComposablePointcut;
@@ -331,6 +334,15 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 	@ConditionalOnProperty(prefix = "enterprise.security.identity-management", name = "enabled", havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.keycloak.KeycloakModule")
 	static class IdentityManagementConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(IdentityManagementClient.class)
+		IdentityManagementClient identityManagementClient(KeycloakAdminProperties admin,
+				KeycloakProperties keycloak) {
+			return new KeycloakIdentityManagementClient(admin.getBaseUrl(), keycloak.getServerUrl(),
+					keycloak.getRealm(), admin.getClientId(), admin.getClientSecret());
+		}
+
 	}
 
 	/** Container for audit beans from {@code security-audit}. */
