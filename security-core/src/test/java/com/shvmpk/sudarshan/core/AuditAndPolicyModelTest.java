@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.shvmpk.sudarshan.core.attribute.AttributeProvider;
 import com.shvmpk.sudarshan.core.audit.AuditCategory;
 import com.shvmpk.sudarshan.core.audit.AuditEvent;
+import com.shvmpk.sudarshan.core.audit.AuditPublisher;
 import com.shvmpk.sudarshan.core.audit.AuditOutcome;
 import com.shvmpk.sudarshan.core.audit.AuditSink;
 import com.shvmpk.sudarshan.core.authorization.Action;
@@ -122,6 +123,23 @@ class AuditAndPolicyModelTest {
 			throw new IllegalStateException("database unavailable");
 		};
 		assertThrows(IllegalStateException.class, () -> failingSink.write(event));
+	}
+
+	@Test
+	void auditPublisherPropagatesEventsAndValidatesRequiredEvents() {
+		AtomicReference<AuditEvent> captured = new AtomicReference<>();
+		AuditPublisher publisher = captured::set;
+		AuditEvent event = AuditEvent.of(AuditCategory.ADMINISTRATIVE, "IDENTITY_USER_CREATE",
+				AuditOutcome.SUCCESS);
+
+		publisher.publish(event);
+		assertEquals(event, captured.get());
+		assertThrows(NullPointerException.class, () -> publisher.publishRequired(null));
+
+		AuditPublisher failingPublisher = ignored -> {
+			throw new IllegalStateException("audit unavailable");
+		};
+		assertThrows(IllegalStateException.class, () -> failingPublisher.publish(event));
 	}
 
 	@Test

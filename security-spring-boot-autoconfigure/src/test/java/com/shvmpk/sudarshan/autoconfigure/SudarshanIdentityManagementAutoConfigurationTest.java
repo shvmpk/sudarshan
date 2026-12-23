@@ -1,10 +1,19 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import com.shvmpk.sudarshan.autoconfigure.preset.PresetDefaultsEnvironmentPostProcessor;
 import com.shvmpk.sudarshan.autoconfigure.validation.ValidationMessages;
+import com.shvmpk.sudarshan.core.audit.AuditCategory;
+import com.shvmpk.sudarshan.core.audit.AuditEvent;
+import com.shvmpk.sudarshan.core.audit.AuditOutcome;
+import com.shvmpk.sudarshan.core.audit.AuditPublisher;
+import com.shvmpk.sudarshan.core.audit.AuditSink;
+import com.shvmpk.sudarshan.core.error.SecurityErrorCode;
+import com.shvmpk.sudarshan.core.error.SudarshanException;
 import com.shvmpk.sudarshan.core.identity.IdentityManagementClient;
 import com.shvmpk.sudarshan.keycloak.identity.KeycloakIdentityManagementClient;
 
@@ -17,6 +26,7 @@ import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -24,6 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
@@ -82,6 +93,41 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 				assertSame(CUSTOM_CLIENT, context.getBean(IdentityManagementClient.class));
 				assertFalse(context.containsBean("identityManagementClient"));
 				assertEquals(1, context.getBeansOfType(IdentityManagementClient.class).size());
+			});
+	}
+
+	@Test
+	void defaultAuditPublisherFansOutToOrderedSinksWhenIdentityManagementEnabled() {
+		OrderedAuditSinkConfiguration.CALLS.clear();
+		this.contextRunner.withPropertyValues(
+				"enterprise.security.identity-management.enabled=true",
+				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+				"enterprise.security.keycloak.admin.client-id=identity-admin",
+				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+			.withUserConfiguration(OrderedAuditSinkConfiguration.class)
+			.run(context -> {
+				assertNull(context.getStartupFailure());
+				context.getBean(AuditPublisher.class)
+					.publish(AuditEvent.of(AuditCategory.USER, "IDENTITY_USER_REGISTER", AuditOutcome.SUCCESS));
+				assertEquals(List.of("first", "second"), OrderedAuditSinkConfiguration.CALLS);
+			});
+	}
+
+	@Test
+	void defaultAuditPublisherPropagatesSinkFailureAsAuditFailure() {
+		this.contextRunner.withPropertyValues(
+				"enterprise.security.identity-management.enabled=true",
+				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+				"enterprise.security.keycloak.admin.client-id=identity-admin",
+				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+			.withUserConfiguration(FailingAuditSinkConfiguration.class)
+			.run(context -> {
+				assertNull(context.getStartupFailure());
+				SudarshanException failure = assertThrows(SudarshanException.class,
+						() -> context.getBean(AuditPublisher.class)
+							.publish(AuditEvent.of(AuditCategory.USER, "IDENTITY_USER_DELETE",
+									AuditOutcome.SUCCESS)));
+				assertEquals(SecurityErrorCode.AUDIT_FAILURE, failure.errorCode());
 			});
 	}
 
@@ -150,6 +196,37 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 			}
 		}
 		return null;
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class OrderedAuditSinkConfiguration {
+
+		static final List<String> CALLS = new CopyOnWriteArrayList<>();
+
+		@Bean
+		@Order(2)
+		AuditSink secondAuditSink() {
+			return event -> CALLS.add("second");
+		}
+
+		@Bean
+		@Order(1)
+		AuditSink firstAuditSink() {
+			return event -> CALLS.add("first");
+		}
+
+	}
+
+	@Configuration(proxyBeanMethods = false)
+	static class FailingAuditSinkConfiguration {
+
+		@Bean
+		AuditSink failingAuditSink() {
+			return event -> {
+				throw new IllegalStateException("audit-store-secret");
+			};
+		}
+
 	}
 
 	@Configuration(proxyBeanMethods = false)

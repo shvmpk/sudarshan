@@ -8,8 +8,13 @@ import com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationToken;
 import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
+import com.shvmpk.sudarshan.autoconfigure.config.AuditProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakAdminProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
+import com.shvmpk.sudarshan.autoconfigure.identity.IdentityAdministrationExecutor;
+import com.shvmpk.sudarshan.autoconfigure.identity.web.IdentityGroupAdminController;
+import com.shvmpk.sudarshan.autoconfigure.identity.web.IdentityRoleAdminController;
+import com.shvmpk.sudarshan.autoconfigure.identity.web.IdentityUserAdminController;
 import com.shvmpk.sudarshan.authorization.annotations.AnnotationAuthorizationManager;
 import com.shvmpk.sudarshan.authorization.annotations.DefaultMethodAuthorizationEvaluator;
 import com.shvmpk.sudarshan.authorization.annotations.DefaultMethodAuthorizationRequestResolver;
@@ -44,10 +49,17 @@ import com.shvmpk.sudarshan.authorization.rbac.RolePermissionGrantSource;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationContributor;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationCoordinator;
 import com.shvmpk.sudarshan.core.authorization.DefaultAuthorizationCoordinator;
+import com.shvmpk.sudarshan.core.audit.AuditPublisher;
+import com.shvmpk.sudarshan.core.audit.AuditSink;
 import com.shvmpk.sudarshan.core.authorization.OwnershipResolver;
+import com.shvmpk.sudarshan.core.error.SecurityErrorCode;
+import com.shvmpk.sudarshan.core.error.SudarshanException;
+import com.shvmpk.sudarshan.core.identity.IdentityAdministrationPermissionResolver;
 import com.shvmpk.sudarshan.core.identity.IdentityManagementClient;
 import com.shvmpk.sudarshan.keycloak.identity.KeycloakIdentityManagementClient;
 
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.springframework.aop.Pointcut;
 import org.springframework.aop.support.ComposablePointcut;
 import org.springframework.aop.support.annotation.AnnotationMatchingPointcut;
@@ -57,6 +69,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Role;
@@ -79,6 +92,8 @@ import org.springframework.security.core.Authentication;
  */
 @AutoConfiguration(after = SudarshanAutoConfiguration.class)
 public class SudarshanOptionalFeatureAutoConfiguration {
+
+	private static final Log logger = LogFactory.getLog(SudarshanOptionalFeatureAutoConfiguration.class);
 
 	/**
 	 * Container for the central authorization coordinator. Active whenever
@@ -341,6 +356,61 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 				KeycloakProperties keycloak) {
 			return new KeycloakIdentityManagementClient(admin.getBaseUrl(), keycloak.getServerUrl(),
 					keycloak.getRealm(), admin.getClientId(), admin.getClientSecret());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(AuditPublisher.class)
+		AuditPublisher identityAdministrationAuditPublisher(ObjectProvider<AuditSink> auditSinks,
+				AuditProperties auditProperties) {
+			List<AuditSink> sinks = auditSinks.orderedStream().toList();
+			return event -> {
+				if (!sinks.isEmpty()) {
+					for (AuditSink sink : sinks) {
+						try {
+							sink.write(event);
+						}
+						catch (RuntimeException failure) {
+							throw new SudarshanException(SecurityErrorCode.AUDIT_FAILURE, failure);
+						}
+					}
+					return;
+				}
+				if (auditProperties.isEnabled()) {
+					throw new SudarshanException(SecurityErrorCode.AUDIT_FAILURE);
+				}
+				logger.info("Sudarshan security audit event " + event);
+			};
+		}
+
+		@Bean
+		@ConditionalOnMissingBean
+		IdentityAdministrationExecutor identityAdministrationExecutor(IdentityManagementClient client,
+				ObjectProvider<AuthorizationCoordinator> authorizationCoordinator,
+				ObjectProvider<IdentityAdministrationPermissionResolver> permissionResolver,
+				ObjectProvider<AuditPublisher> auditPublisher) {
+			return new IdentityAdministrationExecutor(client, authorizationCoordinator.getIfAvailable(),
+					permissionResolver.getIfAvailable(), auditPublisher.getIfAvailable());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean
+		@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+		IdentityUserAdminController identityUserAdminController(IdentityAdministrationExecutor executor) {
+			return new IdentityUserAdminController(executor);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean
+		@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+		IdentityRoleAdminController identityRoleAdminController(IdentityAdministrationExecutor executor) {
+			return new IdentityRoleAdminController(executor);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean
+		@ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
+		IdentityGroupAdminController identityGroupAdminController(IdentityAdministrationExecutor executor) {
+			return new IdentityGroupAdminController(executor);
 		}
 
 	}
