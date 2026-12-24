@@ -65,7 +65,12 @@ import com.shvmpk.sudarshan.core.error.SecurityErrorCode;
 import com.shvmpk.sudarshan.core.error.SudarshanException;
 import com.shvmpk.sudarshan.core.identity.IdentityAdministrationPermissionResolver;
 import com.shvmpk.sudarshan.core.identity.IdentityManagementClient;
+import com.shvmpk.sudarshan.core.policy.PolicyEngine;
+import com.shvmpk.sudarshan.core.policy.PolicyStorage;
 import com.shvmpk.sudarshan.keycloak.identity.KeycloakIdentityManagementClient;
+import com.shvmpk.sudarshan.policy.DefaultPolicyEngine;
+import com.shvmpk.sudarshan.policy.PolicyAuthorizationContributor;
+import com.shvmpk.sudarshan.policy.PolicyManager;
 
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -75,6 +80,7 @@ import org.springframework.aop.support.annotation.AnnotationMatchingPointcut;
 import org.springframework.beans.factory.config.BeanDefinition;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -468,6 +474,34 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 	@ConditionalOnProperty(prefix = "enterprise.security.policy", name = "enabled", havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.policy.PolicyModule")
 	static class PolicyConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(PolicyManager.class)
+		@ConditionalOnBean(PolicyStorage.class)
+		PolicyManager policyManager(PolicyStorage storage, ObjectProvider<Clock> clocks) {
+			Clock clock = clocks.getIfAvailable();
+			return new PolicyManager(storage, (clock != null) ? clock : Clock.systemUTC());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(PolicyEngine.class)
+		@ConditionalOnBean(PolicyStorage.class)
+		@ConditionalOnProperty(prefix = "enterprise.security.policy", name = "provider",
+				havingValue = "internal", matchIfMissing = true)
+		PolicyEngine policyEngine(PolicyStorage storage, ObjectProvider<Clock> clocks) {
+			Clock clock = clocks.getIfAvailable();
+			return new DefaultPolicyEngine(storage, (clock != null) ? clock : Clock.systemUTC());
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(PolicyAuthorizationContributor.class)
+		PolicyAuthorizationContributor policyAuthorizationContributor(
+				ObjectProvider<PolicyEngine> policyEngines) {
+			PolicyEngine engine = policyEngines.getIfAvailable();
+			return (engine != null) ? new PolicyAuthorizationContributor(engine)
+					: new PolicyAuthorizationContributor();
+		}
+
 	}
 
 	/** Container for multi-tenancy beans from {@code security-multitenancy}. */
