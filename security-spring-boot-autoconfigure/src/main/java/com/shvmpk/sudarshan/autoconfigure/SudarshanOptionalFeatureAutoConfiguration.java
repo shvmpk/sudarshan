@@ -1,10 +1,19 @@
 package com.shvmpk.sudarshan.autoconfigure;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.shvmpk.sudarshan.abac.AbacAuthorizationContributor;
+import com.shvmpk.sudarshan.abac.AbacConditionEvaluator;
+import com.shvmpk.sudarshan.abac.AbacEnvironment;
+import com.shvmpk.sudarshan.abac.attribute.AbacAttributeRegistry;
+import com.shvmpk.sudarshan.abac.attribute.AbacAttributeResolver;
+import com.shvmpk.sudarshan.abac.attribute.DefaultAbacAttributeRegistry;
+import com.shvmpk.sudarshan.abac.attribute.DefaultAbacAttributeResolver;
 import com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationToken;
+import com.shvmpk.sudarshan.core.attribute.AttributeProvider;
 import com.shvmpk.sudarshan.autoconfigure.authorization.GroupEndpointAuthorizationCustomizer;
 import com.shvmpk.sudarshan.autoconfigure.authorization.KeycloakRoleGrantExtractor;
 import com.shvmpk.sudarshan.autoconfigure.authorization.RbacEndpointAuthorizationCustomizer;
@@ -342,6 +351,38 @@ public class SudarshanOptionalFeatureAutoConfiguration {
 	@ConditionalOnProperty(prefix = "enterprise.security.authorization.abac", name = "enabled", havingValue = "true")
 	@ConditionalOnClass(name = "com.shvmpk.sudarshan.abac.AbacModule")
 	static class AbacConfiguration {
+
+		@Bean
+		@ConditionalOnMissingBean(AbacEnvironment.class)
+		AbacEnvironment abacEnvironment() {
+			return AbacEnvironment.empty();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(AbacAttributeRegistry.class)
+		AbacAttributeRegistry abacAttributeRegistry() {
+			return new DefaultAbacAttributeRegistry();
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(AbacAttributeResolver.class)
+		AbacAttributeResolver abacAttributeResolver(AbacAttributeRegistry registry,
+				ObjectProvider<AttributeProvider> attributeProviders,
+				ObjectProvider<OwnershipResolver> ownershipResolvers, ObjectProvider<Clock> clocks,
+				AbacEnvironment environment) {
+			Clock clock = clocks.getIfAvailable();
+			return new DefaultAbacAttributeResolver(registry, attributeProviders.orderedStream().toList(),
+					ownershipResolvers.getIfAvailable(), (clock != null) ? clock : Clock.systemUTC(),
+					environment);
+		}
+
+		@Bean
+		@ConditionalOnMissingBean(AbacAuthorizationContributor.class)
+		AbacAuthorizationContributor abacAuthorizationContributor(AbacAttributeResolver resolver,
+				ObjectProvider<AbacConditionEvaluator> evaluators) {
+			return new AbacAuthorizationContributor(resolver, evaluators.orderedStream().toList());
+		}
+
 	}
 
 	/** Container for Keycloak identity-management beans. */
