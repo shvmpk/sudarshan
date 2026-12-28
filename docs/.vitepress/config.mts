@@ -1,17 +1,20 @@
 import { defineConfig } from 'vitepress';
 import { withMermaid } from 'vitepress-plugin-mermaid';
 
+const base = '/sudarshan/';
+
 export default withMermaid(
   defineConfig({
     title: 'Sudarshan',
     description: 'Enterprise Security Framework for Java 21, Spring Boot 4.2.1, and Keycloak',
     lang: 'en-US',
+    base,
     cleanUrls: true,
     lastUpdated: true,
     srcExclude: ['**/Overview.md', '**/Development-Plan.md'],
     head: [
-      ['link', { rel: 'icon', href: '/favicon.ico', sizes: 'any' }],
-      ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' }],
+      ['link', { rel: 'icon', href: `${base}favicon.ico`, sizes: 'any' }],
+      ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}logo.svg` }],
       ['meta', { name: 'theme-color', content: '#0f766e' }],
     ],
     vite: {
@@ -20,7 +23,7 @@ export default withMermaid(
       },
     },
     themeConfig: {
-      logo: '/logo.svg',
+      logo: `${base}logo.svg`,
       siteTitle: 'Sudarshan ESF',
       search: {
         provider: 'local',

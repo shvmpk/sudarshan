@@ -3,8 +3,8 @@
 Explore the complete OpenAPI 3.1 specification for Sudarshan's conditional administrative REST APIs and reference sample application endpoints.
 
 <div style="margin: 12px 0 18px 0; display: flex; gap: 12px; flex-wrap: wrap;">
-  <a href="/swagger.html" target="_blank" rel="noopener noreferrer" style="padding: 8px 14px; border-radius: 8px; background: var(--vp-c-brand-1); color: white; text-decoration: none; font-weight: 600;">Open Full-Screen Swagger UI ↗</a>
-  <a href="/openapi.yaml" download style="padding: 8px 14px; border-radius: 8px; border: 1px solid var(--vp-c-divider); text-decoration: none; font-weight: 600;">Download openapi.yaml</a>
+  <a href="./swagger.html" target="_blank" rel="noopener noreferrer" style="padding: 8px 14px; border-radius: 8px; background: var(--vp-c-brand-1); color: white; text-decoration: none; font-weight: 600;">Open Full-Screen Swagger UI ↗</a>
+  <a href="./openapi.yaml" download style="padding: 8px 14px; border-radius: 8px; border: 1px solid var(--vp-c-divider); text-decoration: none; font-weight: 600;">Download openapi.yaml</a>
 </div>
 
 ::: warning Runtime Security Default
@@ -13,7 +13,7 @@ In consuming Spring Boot applications, OpenAPI / Swagger UI stays **disabled by 
 
 ## Interactive Swagger UI
 
-<iframe class="swagger-frame" src="/swagger.html" title="Sudarshan OpenAPI 3.1 Swagger UI" loading="lazy"></iframe>
+<iframe class="swagger-frame" src="./swagger.html" title="Sudarshan OpenAPI 3.1 Swagger UI" loading="lazy"></iframe>
 
 ## API Surface Summary
 
