@@ -1,0 +1,65 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release (e.g. v1.0.0)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.event.inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build SBOM & Publish Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref_name }}
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build project and generate CycloneDX SBOM
+        run: ./mvnw --batch-mode -DskipTests package
+
+      - name: Prepare SBOM assets
+        run: |
+          version="${TAG#v}"
+          cp target/bom.xml "sudarshan-${version}-sbom.cdx.xml"
+          cp target/bom.json "sudarshan-${version}-sbom.cdx.json"
+
+      - name: Resolve release notes
+        id: notes
+        run: |
+          if [ -f ".github/release-notes/${TAG}.md" ]; then
+            echo "body_path=.github/release-notes/${TAG}.md" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Sudarshan ${{ env.TAG }}
+          body_path: ${{ steps.notes.outputs.body_path }}
+          generate_release_notes: ${{ steps.notes.outputs.body_path == '' }}
+          files: |
+            sudarshan-*-sbom.cdx.xml
+            sudarshan-*-sbom.cdx.json
+          fail_on_unmatched_files: true
