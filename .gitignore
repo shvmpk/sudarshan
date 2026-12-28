@@ -38,7 +38,6 @@ build/
 ### Docs ###
 docs/Overview.md
 docs/Development-Plan.md
-AGENTS.md
 
 ### Local Secrets & Generated Runtime Config ###
 .env
