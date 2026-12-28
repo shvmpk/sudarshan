@@ -23,7 +23,7 @@ export default withMermaid(
       },
     },
     themeConfig: {
-      logo: `${base}logo.svg`,
+      logo: '/logo.svg',
       siteTitle: 'Sudarshan ESF',
       search: {
         provider: 'local',
