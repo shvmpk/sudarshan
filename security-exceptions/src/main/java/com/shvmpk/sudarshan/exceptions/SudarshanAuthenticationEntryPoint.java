@@ -14,8 +14,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 
 /**
- * Spring Security authentication entry point that emits the standardized safe
- * error response for unauthenticated and invalidly authenticated requests.
+ * Spring Security authentication entry point that emits the standardized safe error
+ * response for unauthenticated and invalidly authenticated requests.
  */
 public class SudarshanAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
@@ -37,8 +37,7 @@ public class SudarshanAuthenticationEntryPoint implements AuthenticationEntryPoi
 	}
 
 	private static boolean requiresBearerChallenge(HttpServletRequest request, SecurityErrorCode errorCode) {
-		if (errorCode == SecurityErrorCode.AUTHENTICATION_REQUIRED
-				|| errorCode == SecurityErrorCode.INVALID_TOKEN
+		if (errorCode == SecurityErrorCode.AUTHENTICATION_REQUIRED || errorCode == SecurityErrorCode.INVALID_TOKEN
 				|| errorCode == SecurityErrorCode.TOKEN_EXPIRED) {
 			return true;
 		}

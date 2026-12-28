@@ -32,10 +32,10 @@ class KeycloakRoleGrantExtractorTest {
 			.header("alg", "RS256")
 			.subject("alice")
 			.claim("realm_access", Map.of("roles", List.of("ADMIN", "SHARED", "unaccepted-realm-role")))
-			.claim("resource_access", Map.of(
-					"customer-api", Map.of("roles", List.of("AUDITOR", "SHARED")),
-					"billing-api", Map.of("roles", List.of("SHARED")),
-					"unconfigured-client", Map.of("roles", List.of("WRITER", "unaccepted-client-role"))))
+			.claim("resource_access",
+					Map.of("customer-api", Map.of("roles", List.of("AUDITOR", "SHARED")), "billing-api",
+							Map.of("roles", List.of("SHARED")), "unconfigured-client",
+							Map.of("roles", List.of("WRITER", "unaccepted-client-role"))))
 			.build();
 
 		Set<RoleGrant> grants = extractor.resolve(principal, jwt);
@@ -58,9 +58,9 @@ class KeycloakRoleGrantExtractorTest {
 		Jwt jwt = Jwt.withTokenValue("token")
 			.header("alg", "RS256")
 			.subject("service-1")
-			.claim("resource_access", Map.of(
-					"unconfigured-client", Map.of("roles", List.of("AUDITOR")),
-					"customer-api", Map.of("roles", List.of("ignored-accepted-role"))))
+			.claim("resource_access",
+					Map.of("unconfigured-client", Map.of("roles", List.of("AUDITOR")), "customer-api",
+							Map.of("roles", List.of("ignored-accepted-role"))))
 			.build();
 
 		Set<RoleGrant> grants = extractor.resolve(principal, jwt);
@@ -72,37 +72,35 @@ class KeycloakRoleGrantExtractorTest {
 	@Test
 	void ignoresMalformedClaimsSafely() {
 		KeycloakRoleGrantExtractor extractor = new KeycloakRoleGrantExtractor(List.of("customer-api"));
-		AuthenticationContext principal = AuthenticationContext.builder("alice")
-			.role("ACCEPTED")
-			.build();
+		AuthenticationContext principal = AuthenticationContext.builder("alice").role("ACCEPTED").build();
 
-		Set<RoleGrant> malformedShapes = extractor.resolve(principal, Jwt.withTokenValue("token-1")
-			.header("alg", "RS256")
-			.subject("alice")
-			.claim("realm_access", "not-a-map")
-			.claim("resource_access", List.of("not-a-map"))
-			.build());
+		Set<RoleGrant> malformedShapes = extractor.resolve(principal,
+				Jwt.withTokenValue("token-1")
+					.header("alg", "RS256")
+					.subject("alice")
+					.claim("realm_access", "not-a-map")
+					.claim("resource_access", List.of("not-a-map"))
+					.build());
 		assertEquals(Set.of(RoleGrant.configured("ACCEPTED")), malformedShapes);
 
-		Set<RoleGrant> malformedEntries = extractor.resolve(principal, Jwt.withTokenValue("token-2")
-			.header("alg", "RS256")
-			.subject("alice")
-			.claim("realm_access", Map.of("roles", Arrays.asList("ACCEPTED", null, " ", 42,
-					Map.of("role", "ACCEPTED"))))
-			.claim("resource_access", Map.of(
-					"customer-api", Map.of("roles", "not-a-collection"),
-					"another-client", "not-a-map"))
-			.build());
+		Set<RoleGrant> malformedEntries = extractor.resolve(principal,
+				Jwt.withTokenValue("token-2")
+					.header("alg", "RS256")
+					.subject("alice")
+					.claim("realm_access",
+							Map.of("roles", Arrays.asList("ACCEPTED", null, " ", 42, Map.of("role", "ACCEPTED"))))
+					.claim("resource_access",
+							Map.of("customer-api", Map.of("roles", "not-a-collection"), "another-client", "not-a-map"))
+					.build());
 		assertEquals(Set.of(RoleGrant.realm("ACCEPTED")), malformedEntries);
 
-		Set<RoleGrant> trimmedClaims = extractor.resolve(AuthenticationContext.builder("alice")
-			.role("ADMIN")
-			.build(), Jwt.withTokenValue("token-3")
-			.header("alg", "RS256")
-			.subject("alice")
-			.claim("realm_access", Map.of("roles", List.of(" ADMIN ")))
-			.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of("  "))))
-			.build());
+		Set<RoleGrant> trimmedClaims = extractor.resolve(AuthenticationContext.builder("alice").role("ADMIN").build(),
+				Jwt.withTokenValue("token-3")
+					.header("alg", "RS256")
+					.subject("alice")
+					.claim("realm_access", Map.of("roles", List.of(" ADMIN ")))
+					.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of("  "))))
+					.build());
 		assertEquals(Set.of(RoleGrant.realm("ADMIN")), trimmedClaims);
 	}
 
@@ -114,13 +112,9 @@ class KeycloakRoleGrantExtractorTest {
 				() -> new KeycloakRoleGrantExtractor(Arrays.asList(" ", null)));
 
 		KeycloakRoleGrantExtractor extractor = new KeycloakRoleGrantExtractor(List.of("customer-api"));
-		Jwt jwt = Jwt.withTokenValue("token")
-			.header("alg", "RS256")
-			.subject("alice")
-			.build();
+		Jwt jwt = Jwt.withTokenValue("token").header("alg", "RS256").subject("alice").build();
 		assertThrows(NullPointerException.class, () -> extractor.resolve(null, jwt));
-		assertThrows(NullPointerException.class,
-				() -> extractor.resolve(AuthenticationContext.of("alice"), null));
+		assertThrows(NullPointerException.class, () -> extractor.resolve(AuthenticationContext.of("alice"), null));
 	}
 
 }

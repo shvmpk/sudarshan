@@ -8,8 +8,8 @@ import org.springframework.security.authentication.InsufficientAuthenticationExc
 import org.springframework.security.core.AuthenticationException;
 
 /**
- * Maps Spring Security and Sudarshan exceptions to safe error codes without
- * ever using exception messages or causes as client-facing output.
+ * Maps Spring Security and Sudarshan exceptions to safe error codes without ever using
+ * exception messages or causes as client-facing output.
  */
 final class SecurityErrorCodeResolver {
 

@@ -1,2 +1,47 @@
 spring:
-  application.name=sudarshan
+  application:
+    name: sudarshan-example-app
+  profiles:
+    default: basic
+  main:
+    banner-mode: "off"
+
+server:
+  port: ${SERVER_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  structured:
+    format:
+      console: ecs
+  level:
+    root: INFO
+    com.shvmpk.sudarshan: INFO
+
+enterprise:
+  security:
+    enabled: true
+    provider:
+      type: keycloak
+    keycloak:
+      server-url: ${KEYCLOAK_URL}
+      realm: ${KEYCLOAK_REALM}
+      client-id: ${KEYCLOAK_CLIENT_ID}
+      issuer-uri: ${KEYCLOAK_ISSUER_URI}
+    api:
+      public-paths:
+        - /api/public/info
+        - /actuator/health
+    cors:
+      enabled: true
+      allowed-origins:
+        - ${CORS_ALLOWED_ORIGIN:http://localhost:3000}
+      allow-credentials: false

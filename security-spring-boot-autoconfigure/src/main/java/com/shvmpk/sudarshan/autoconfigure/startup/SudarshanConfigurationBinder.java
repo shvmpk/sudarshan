@@ -37,9 +37,11 @@ import org.springframework.core.env.Environment;
 /**
  * Binds every typed configuration class before feature beans are instantiated.
  *
- * <p>Binding failures are translated into sanitized messages. The original
- * {@link BindException} is deliberately not attached because it can contain the
- * rejected user-supplied value.</p>
+ * <p>
+ * Binding failures are translated into sanitized messages. The original
+ * {@link BindException} is deliberately not attached because it can contain the rejected
+ * user-supplied value.
+ * </p>
  */
 public final class SudarshanConfigurationBinder {
 

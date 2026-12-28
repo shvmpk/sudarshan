@@ -14,8 +14,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
  * Converts a validated {@link Jwt} into a {@link SudarshanJwtAuthenticationToken}
  * carrying the immutable {@link AuthenticationContext}.
  *
- * <p>In the Basic tier, granted authorities stay empty because RBAC, group,
- * and permission authorization modules are optional and disabled by default.</p>
+ * <p>
+ * In the Basic tier, granted authorities stay empty because RBAC, group, and permission
+ * authorization modules are optional and disabled by default.
+ * </p>
  */
 public class SudarshanJwtAuthenticationConverter implements Converter<Jwt, AbstractAuthenticationToken> {
 

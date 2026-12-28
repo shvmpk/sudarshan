@@ -27,10 +27,7 @@ public record PolicyVersion(PolicyDefinition definition, long version, boolean a
 
 	@Override
 	public String toString() {
-		return "PolicyVersion[policyId=" + policyId()
-				+ ", version=" + version
-				+ ", active=" + active
-				+ ", createdAt=" + createdAt
-				+ ", definition=" + definition + "]";
+		return "PolicyVersion[policyId=" + policyId() + ", version=" + version + ", active=" + active + ", createdAt="
+				+ createdAt + ", definition=" + definition + "]";
 	}
 }

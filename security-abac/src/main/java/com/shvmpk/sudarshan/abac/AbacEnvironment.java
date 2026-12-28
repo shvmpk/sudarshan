@@ -9,12 +9,14 @@ import java.util.Optional;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable, trusted framework/application environment attributes available to
- * ABAC evaluation.
+ * Immutable, trusted framework/application environment attributes available to ABAC
+ * evaluation.
  *
- * <p>Environment attributes are supplied by application configuration, never
- * derived from raw request or client input. Applications may override the
- * default empty environment bean when environment conditions are needed.</p>
+ * <p>
+ * Environment attributes are supplied by application configuration, never derived from
+ * raw request or client input. Applications may override the default empty environment
+ * bean when environment conditions are needed.
+ * </p>
  */
 public final class AbacEnvironment {
 

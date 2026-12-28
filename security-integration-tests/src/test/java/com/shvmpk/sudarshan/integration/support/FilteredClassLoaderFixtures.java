@@ -7,42 +7,33 @@ import java.util.function.Predicate;
 import org.springframework.boot.test.context.FilteredClassLoader;
 
 /**
- * Shared {@link FilteredClassLoader} fixtures that simulate excluded optional
- * modules and optional heavy libraries without changing Maven coordinates.
+ * Shared {@link FilteredClassLoader} fixtures that simulate excluded optional modules and
+ * optional heavy libraries without changing Maven coordinates.
  */
 public final class FilteredClassLoaderFixtures {
 
 	/**
 	 * Optional functional module packages that may be excluded by a consumer.
 	 */
-	public static final List<String> OPTIONAL_MODULE_PACKAGES = List.of(
-			"com.shvmpk.sudarshan.authorization.",
-			"com.shvmpk.sudarshan.abac.",
-			"com.shvmpk.sudarshan.policy.",
-			"com.shvmpk.sudarshan.multitenancy.",
+	public static final List<String> OPTIONAL_MODULE_PACKAGES = List.of("com.shvmpk.sudarshan.authorization.",
+			"com.shvmpk.sudarshan.abac.", "com.shvmpk.sudarshan.policy.", "com.shvmpk.sudarshan.multitenancy.",
 			"com.shvmpk.sudarshan.audit.");
 
 	/**
-	 * Optional third-party library packages used only by enabled optional
-	 * features. Hibernate ORM is handled separately because Hibernate Validator
-	 * remains required for Basic configuration validation.
+	 * Optional third-party library packages used only by enabled optional features.
+	 * Hibernate ORM is handled separately because Hibernate Validator remains required
+	 * for Basic configuration validation.
 	 */
-	public static final List<String> OPTIONAL_LIBRARY_PACKAGES = List.of(
-			"io.micrometer.",
-			"org.springframework.data.redis.",
-			"org.flywaydb.",
-			"jakarta.persistence.",
-			"org.springdoc.",
+	public static final List<String> OPTIONAL_LIBRARY_PACKAGES = List.of("io.micrometer.",
+			"org.springframework.data.redis.", "org.flywaydb.", "jakarta.persistence.", "org.springdoc.",
 			"io.swagger.");
 
 	/**
 	 * Optional module marker classes checked by startup validation by name.
 	 */
 	public static final List<String> OPTIONAL_MODULE_MARKER_CLASSES = List.of(
-			"com.shvmpk.sudarshan.authorization.AuthorizationModule",
-			"com.shvmpk.sudarshan.abac.AbacModule",
-			"com.shvmpk.sudarshan.policy.PolicyModule",
-			"com.shvmpk.sudarshan.multitenancy.MultitenancyModule",
+			"com.shvmpk.sudarshan.authorization.AuthorizationModule", "com.shvmpk.sudarshan.abac.AbacModule",
+			"com.shvmpk.sudarshan.policy.PolicyModule", "com.shvmpk.sudarshan.multitenancy.MultitenancyModule",
 			"com.shvmpk.sudarshan.audit.AuditModule");
 
 	private static final String HIBERNATE_PACKAGE_PREFIX = "org.hibernate.";
@@ -53,10 +44,9 @@ public final class FilteredClassLoaderFixtures {
 	}
 
 	/**
-	 * Creates a class loader hiding all optional functional modules and optional
-	 * heavy libraries while leaving Basic modules, Jakarta Validation, and
-	 * Hibernate Validator available.
-	 *
+	 * Creates a class loader hiding all optional functional modules and optional heavy
+	 * libraries while leaving Basic modules, Jakarta Validation, and Hibernate Validator
+	 * available.
 	 * @return filtered class loader
 	 */
 	public static FilteredClassLoader withoutOptionalModules() {
@@ -66,7 +56,6 @@ public final class FilteredClassLoaderFixtures {
 
 	/**
 	 * Creates a class loader hiding the given exact classes.
-	 *
 	 * @param classes classes to hide
 	 * @return filtered class loader
 	 */
@@ -75,9 +64,8 @@ public final class FilteredClassLoaderFixtures {
 	}
 
 	/**
-	 * Creates a class loader hiding classes whose names start with any supplied
-	 * package prefix.
-	 *
+	 * Creates a class loader hiding classes whose names start with any supplied package
+	 * prefix.
 	 * @param packagePrefixes package name prefixes (include the trailing dot)
 	 * @return filtered class loader
 	 */
@@ -86,9 +74,8 @@ public final class FilteredClassLoaderFixtures {
 	}
 
 	/**
-	 * Returns every hidden package prefix, including the Hibernate ORM packages
-	 * that exclude Hibernate Validator.
-	 *
+	 * Returns every hidden package prefix, including the Hibernate ORM packages that
+	 * exclude Hibernate Validator.
 	 * @return immutable package prefix list
 	 */
 	public static List<String> hiddenPackagePrefixes() {
@@ -99,8 +86,11 @@ public final class FilteredClassLoaderFixtures {
 	}
 
 	private static boolean isOptionalClass(String className) {
-		if (isPrefixMatch(className, OPTIONAL_MODULE_PACKAGES)
-				|| isPrefixMatch(className, OPTIONAL_LIBRARY_PACKAGES)) {
+		if (className.startsWith("io.micrometer.context.")
+				|| className.startsWith("io.micrometer.observation.contextpropagation.")) {
+			return false;
+		}
+		if (isPrefixMatch(className, OPTIONAL_MODULE_PACKAGES) || isPrefixMatch(className, OPTIONAL_LIBRARY_PACKAGES)) {
 			return true;
 		}
 		return className.startsWith(HIBERNATE_PACKAGE_PREFIX)

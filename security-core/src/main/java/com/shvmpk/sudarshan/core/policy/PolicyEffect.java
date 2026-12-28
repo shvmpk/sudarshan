@@ -10,4 +10,5 @@ public enum PolicyEffect {
 
 	/** The matching policy denies access. */
 	DENY
+
 }

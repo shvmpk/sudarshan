@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies validated lifecycle operations, version history, activation and
- * deactivation, deletion, and sanitized storage failures.
+ * Verifies validated lifecycle operations, version history, activation and deactivation,
+ * deletion, and sanitized storage failures.
  */
 class PolicyManagerTest {
 
@@ -98,12 +98,12 @@ class PolicyManagerTest {
 		PolicyLifecycleException missingUpdate = assertThrows(PolicyLifecycleException.class,
 				() -> this.manager.update(policy("missing", PolicyScope.global(), 1, PolicyEffect.ALLOW)));
 		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND, missingUpdate.reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND, assertThrows(PolicyLifecycleException.class,
-				() -> this.manager.activate("missing", 1)).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND, assertThrows(PolicyLifecycleException.class,
-				() -> this.manager.activate("policy-1", 1)).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND, assertThrows(PolicyLifecycleException.class,
-				() -> this.manager.activate("policy-1", 0)).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND,
+				assertThrows(PolicyLifecycleException.class, () -> this.manager.activate("missing", 1)).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND,
+				assertThrows(PolicyLifecycleException.class, () -> this.manager.activate("policy-1", 1)).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_NOT_FOUND,
+				assertThrows(PolicyLifecycleException.class, () -> this.manager.activate("policy-1", 0)).reasonCode());
 		assertTrue(this.manager.findVersion("policy-1", 0).isEmpty());
 		assertTrue(this.manager.findVersion("policy-1", 1).isEmpty());
 	}
@@ -170,29 +170,33 @@ class PolicyManagerTest {
 		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, createFailure.reasonCode());
 		assertEquals("policy storage operation failed", createFailure.getMessage());
 		assertFalse(createFailure.getMessage().contains("secret"));
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.findActive("policy-1")).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.activate("policy-1", 1)).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.deactivate("policy-1")).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.delete("policy-1")).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.history("policy-1")).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.findVersion("policy-1", 1)).reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> failingManager.update(policy("policy-1", PolicyScope.global(), 1,
-						PolicyEffect.ALLOW))).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.findActive("policy-1")).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.activate("policy-1", 1))
+					.reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.deactivate("policy-1")).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.delete("policy-1")).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.history("policy-1")).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> failingManager.findVersion("policy-1", 1))
+					.reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class,
+						() -> failingManager.update(policy("policy-1", PolicyScope.global(), 1, PolicyEffect.ALLOW)))
+					.reasonCode());
 
 		PolicyStorage nullStorage = new FailingNullStorage();
 		PolicyManager nullManager = new PolicyManager(nullStorage, PolicyFixtures.fixedClock());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> nullManager.create(policy("policy-1", PolicyScope.global(), 1, PolicyEffect.ALLOW)))
-			.reasonCode());
-		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED, assertThrows(PolicyLifecycleException.class,
-				() -> nullManager.deactivate("policy-1")).reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class,
+						() -> nullManager.create(policy("policy-1", PolicyScope.global(), 1, PolicyEffect.ALLOW)))
+					.reasonCode());
+		assertEquals(PolicyReasonCodes.POLICY_STORAGE_FAILED,
+				assertThrows(PolicyLifecycleException.class, () -> nullManager.deactivate("policy-1")).reasonCode());
 		assertThrows(NullPointerException.class, () -> new PolicyManager(null));
 		assertThrows(NullPointerException.class, () -> new PolicyManager(failing, null));
 		assertThrows(IllegalArgumentException.class, () -> this.manager.activate(" ", 1));

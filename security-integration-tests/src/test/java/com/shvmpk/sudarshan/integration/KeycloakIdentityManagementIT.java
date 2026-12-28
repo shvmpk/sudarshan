@@ -46,9 +46,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * End-to-end lifecycle verification of {@link KeycloakIdentityManagementClient}
- * against Keycloak 26.8.3 using a dedicated realm fixture and service-account
- * admin client, including optional SMTP delivery for invitation emails.
+ * End-to-end lifecycle verification of {@link KeycloakIdentityManagementClient} against
+ * Keycloak 26.8.3 using a dedicated realm fixture and service-account admin client,
+ * including optional SMTP delivery for invitation emails.
  */
 @Tag("integration")
 @Testcontainers
@@ -69,8 +69,7 @@ class KeycloakIdentityManagementIT {
 	private static final String RENDERED_REALM_FIXTURE = renderRealmFixture();
 
 	@Container
-	static final KeycloakContainer KEYCLOAK = new KeycloakContainer(PinnedImages.KEYCLOAK)
-		.withAccessToHost(true)
+	static final KeycloakContainer KEYCLOAK = new KeycloakContainer(PinnedImages.KEYCLOAK).withAccessToHost(true)
 		.withCopyToContainer(Transferable.of(RENDERED_REALM_FIXTURE, 0644),
 				"/opt/keycloak/data/import/identity-management-realm-realm.json")
 		.withStartupTimeout(Duration.ofMinutes(3));
@@ -87,11 +86,10 @@ class KeycloakIdentityManagementIT {
 		UserProfile initialProfile = new UserProfile(username, Optional.of("charlie@example.test"),
 				Optional.of("Charlie"), Optional.of("Lifecycle"), false);
 		UserMetadata initialMetadata = new UserMetadata(
-				Map.of("department", List.of("platform"), "region", List.of("eu", "us")),
-				Set.of("UPDATE_PASSWORD"));
+				Map.of("department", List.of("platform"), "region", List.of("eu", "us")), Set.of("UPDATE_PASSWORD"));
 
-		IdentityUser registered = client.registerUser(
-				new UserRegistrationRequest(initialProfile, true, initialMetadata));
+		IdentityUser registered = client
+			.registerUser(new UserRegistrationRequest(initialProfile, true, initialMetadata));
 		assertFalse(registered.id().isBlank());
 		assertEquals(initialProfile, registered.profile());
 		assertTrue(registered.enabled());
@@ -115,8 +113,7 @@ class KeycloakIdentityManagementIT {
 		assertEquals(initialMetadata, afterProfileUpdate.metadata());
 
 		UserMetadata updatedMetadata = new UserMetadata(
-				Map.of("department", List.of("identity"), "tier", List.of("gold")),
-				Set.of("VERIFY_EMAIL"));
+				Map.of("department", List.of("identity"), "tier", List.of("gold")), Set.of("VERIFY_EMAIL"));
 		assertEquals(updatedMetadata, client.updateUserMetadata(registered.id(), updatedMetadata));
 		IdentityUser afterMetadataUpdate = client.findUserById(registered.id()).orElseThrow();
 		assertEquals(updatedProfile, afterMetadataUpdate.profile());
@@ -138,8 +135,7 @@ class KeycloakIdentityManagementIT {
 
 		SudarshanException conflict = assertThrows(SudarshanException.class,
 				() -> client.registerUser(new UserRegistrationRequest(
-						new UserProfile(username, Optional.empty(), Optional.empty(), Optional.empty(), false),
-						true)));
+						new UserProfile(username, Optional.empty(), Optional.empty(), Optional.empty(), false), true)));
 		assertEquals(SecurityErrorCode.CONFLICT, conflict.errorCode());
 
 		client.deleteUser(registered.id());
@@ -156,15 +152,12 @@ class KeycloakIdentityManagementIT {
 	void invitationSendsRequiredActionsEmailThroughConfiguredSmtp() throws Exception {
 		IdentityManagementClient client = adminClient();
 		String username = "dana-invite";
-		IdentityUser user = client.registerUser(new UserRegistrationRequest(
-				new UserProfile(username, Optional.of("dana@example.test"), Optional.of("Dana"),
-						Optional.of("Invite"), true),
-				true));
+		IdentityUser user = client.registerUser(new UserRegistrationRequest(new UserProfile(username,
+				Optional.of("dana@example.test"), Optional.of("Dana"), Optional.of("Invite"), true), true));
 		try {
 			SMTP.clear();
-			client.inviteUser(user.id(), new UserInviteRequest(
-					Set.of("UPDATE_PASSWORD", "VERIFY_EMAIL"), Optional.of(REDIRECT_URI),
-					Optional.of(API_CLIENT_ID)));
+			client.inviteUser(user.id(), new UserInviteRequest(Set.of("UPDATE_PASSWORD", "VERIFY_EMAIL"),
+					Optional.of(REDIRECT_URI), Optional.of(API_CLIENT_ID)));
 			CapturedMail mail = SMTP.awaitMessage(Duration.ofSeconds(30));
 			assertEquals("noreply@identity.example.test", mail.sender());
 			assertEquals(List.of("dana@example.test"), mail.recipients());
@@ -184,18 +177,15 @@ class KeycloakIdentityManagementIT {
 		IdentityUser fixtureUser = client.findUserByUsername("alice").orElseThrow();
 		assertEquals(Optional.of("alice@example.test"), fixtureUser.profile().email());
 		assertEquals(List.of("platform"), fixtureUser.metadata().attributes().get("department"));
-		assertTrue(client.getUserGroups(fixtureUser.id()).stream()
-			.anyMatch(group -> "/platform".equals(group.path())));
+		assertTrue(client.getUserGroups(fixtureUser.id()).stream().anyMatch(group -> "/platform".equals(group.path())));
 
 		String username = "erin-roles";
-		IdentityUser user = client.registerUser(new UserRegistrationRequest(
-				new UserProfile(username, Optional.of("erin@example.test"), Optional.of("Erin"),
-						Optional.of("Roles"), true),
-				true));
+		IdentityUser user = client.registerUser(new UserRegistrationRequest(new UserProfile(username,
+				Optional.of("erin@example.test"), Optional.of("Erin"), Optional.of("Roles"), true), true));
 		try {
 			String realmRoleName = "it-realm-role";
-			IdentityRole realmRole = client.createRealmRole(
-					new RoleDefinition(realmRoleName, Optional.of("Integration realm role")));
+			IdentityRole realmRole = client
+				.createRealmRole(new RoleDefinition(realmRoleName, Optional.of("Integration realm role")));
 			assertFalse(realmRole.id().isBlank());
 			assertEquals(realmRoleName, realmRole.name());
 			assertTrue(realmRole.clientId().isEmpty());
@@ -269,10 +259,9 @@ class KeycloakIdentityManagementIT {
 	void synchronizationCreatesAndUpdatesUsersIdempotently() {
 		IdentityManagementClient client = adminClient();
 		String username = "frank-sync";
-		UserProfile initialProfile = new UserProfile(username, Optional.of("frank@example.test"),
-				Optional.of("Frank"), Optional.of("Sync"), false);
-		UserMetadata initialMetadata = new UserMetadata(Map.of("source", List.of("hr")),
-				Set.of("VERIFY_EMAIL"));
+		UserProfile initialProfile = new UserProfile(username, Optional.of("frank@example.test"), Optional.of("Frank"),
+				Optional.of("Sync"), false);
+		UserMetadata initialMetadata = new UserMetadata(Map.of("source", List.of("hr")), Set.of("VERIFY_EMAIL"));
 		IdentityUser created = client.syncUser(new IdentitySyncRequest(initialProfile, true, initialMetadata));
 		try {
 			assertEquals(initialProfile, created.profile());
@@ -281,22 +270,21 @@ class KeycloakIdentityManagementIT {
 
 			UserProfile updatedProfile = new UserProfile(username, Optional.of("frank.updated@example.test"),
 					Optional.of("Franklin"), Optional.empty(), true);
-			UserMetadata updatedMetadata = new UserMetadata(
-					Map.of("source", List.of("hr"), "sync", List.of("v2")), Set.of());
-			IdentityUser updated = client.syncUser(
-					new IdentitySyncRequest(updatedProfile, false, updatedMetadata));
+			UserMetadata updatedMetadata = new UserMetadata(Map.of("source", List.of("hr"), "sync", List.of("v2")),
+					Set.of());
+			IdentityUser updated = client.syncUser(new IdentitySyncRequest(updatedProfile, false, updatedMetadata));
 			assertEquals(created.id(), updated.id());
 			assertEquals(updatedProfile, updated.profile());
 			assertFalse(updated.enabled());
 			assertEquals(updatedMetadata, updated.metadata());
 			assertEquals(Optional.of(updated), client.findUserByUsername(username));
-			assertEquals(List.of(updated), client.searchUsers(
-					UserSearchQuery.builder().username(username).exact(true).build()));
+			assertEquals(List.of(updated),
+					client.searchUsers(UserSearchQuery.builder().username(username).exact(true).build()));
 
 			client.syncUser(new IdentitySyncRequest(updatedProfile, true, updatedMetadata));
 			assertTrue(client.getAccountStatus(created.id()).enabled());
-			assertEquals(1, client.searchUsers(
-					UserSearchQuery.builder().username(username).exact(true).build()).size());
+			assertEquals(1,
+					client.searchUsers(UserSearchQuery.builder().username(username).exact(true).build()).size());
 		}
 		finally {
 			client.deleteUser(created.id());
@@ -306,11 +294,9 @@ class KeycloakIdentityManagementIT {
 	@Test
 	void authenticationFailureFailsClosedWithoutExposingSecretsOrTokens() {
 		String wrongSecret = "wrong-test-only-admin-secret";
-		IdentityManagementClient client = new KeycloakIdentityManagementClient(
-				KEYCLOAK.getAuthServerUrl() + "/admin", KEYCLOAK.getAuthServerUrl(), REALM,
-				ADMIN_CLIENT_ID, wrongSecret);
-		SudarshanException failure = assertThrows(SudarshanException.class,
-				() -> client.findUserById("any-user"));
+		IdentityManagementClient client = new KeycloakIdentityManagementClient(KEYCLOAK.getAuthServerUrl() + "/admin",
+				KEYCLOAK.getAuthServerUrl(), REALM, ADMIN_CLIENT_ID, wrongSecret);
+		SudarshanException failure = assertThrows(SudarshanException.class, () -> client.findUserById("any-user"));
 		assertEquals(SecurityErrorCode.INTEGRATION_UNAVAILABLE, failure.errorCode());
 		assertFalse(String.valueOf(failure.getMessage()).contains(wrongSecret));
 		for (Throwable current = failure; current != null; current = current.getCause()) {
@@ -325,8 +311,8 @@ class KeycloakIdentityManagementIT {
 
 	private static IdentityManagementClient adminClient() {
 		String authServerUrl = KEYCLOAK.getAuthServerUrl();
-		return new KeycloakIdentityManagementClient(authServerUrl + "/admin", authServerUrl, REALM,
-				ADMIN_CLIENT_ID, ADMIN_CLIENT_SECRET);
+		return new KeycloakIdentityManagementClient(authServerUrl + "/admin", authServerUrl, REALM, ADMIN_CLIENT_ID,
+				ADMIN_CLIENT_SECRET);
 	}
 
 	private static Set<String> paths(List<IdentityGroup> groups) {

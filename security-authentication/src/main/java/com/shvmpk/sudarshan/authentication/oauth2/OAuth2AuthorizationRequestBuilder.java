@@ -14,8 +14,10 @@ import java.util.StringJoiner;
  * Builds RFC 6749 + RFC 7636 Authorization Code requests with mandatory PKCE
  * ({@code S256}), cryptographic {@code state}, and OIDC {@code nonce}.
  *
- * <p>Implicit ({@code response_type=token}) and legacy password grants are
- * intentionally unsupported.</p>
+ * <p>
+ * Implicit ({@code response_type=token}) and legacy password grants are intentionally
+ * unsupported.
+ * </p>
  */
 public final class OAuth2AuthorizationRequestBuilder {
 
@@ -34,8 +36,8 @@ public final class OAuth2AuthorizationRequestBuilder {
 		return build(registration, redirectUri, PkceParameters.generate(), randomToken(), randomToken());
 	}
 
-	static OAuth2AuthorizationRequest build(OAuth2ClientRegistration registration, URI redirectUri,
-			PkceParameters pkce, String state, String nonce) {
+	static OAuth2AuthorizationRequest build(OAuth2ClientRegistration registration, URI redirectUri, PkceParameters pkce,
+			String state, String nonce) {
 		Objects.requireNonNull(registration, "registration must not be null");
 		if (registration.authorizationEndpoint() == null) {
 			throw new IllegalArgumentException("registration must configure authorizationEndpoint");
@@ -45,7 +47,8 @@ public final class OAuth2AuthorizationRequestBuilder {
 		if (!redirectUri.isAbsolute() || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))
 				|| redirectUri.getHost() == null || redirectUri.getRawUserInfo() != null
 				|| redirectUri.getRawFragment() != null) {
-			throw new IllegalArgumentException("redirectUri must be an absolute http(s) URI without credentials or fragment");
+			throw new IllegalArgumentException(
+					"redirectUri must be an absolute http(s) URI without credentials or fragment");
 		}
 		Objects.requireNonNull(pkce, "pkce must not be null");
 		if (state == null || state.isBlank() || nonce == null || nonce.isBlank()) {

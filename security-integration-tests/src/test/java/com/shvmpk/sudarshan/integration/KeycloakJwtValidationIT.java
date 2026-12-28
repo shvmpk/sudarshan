@@ -56,9 +56,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * End-to-end JWT validation tests against a real Keycloak container and real
- * tokens issued by Keycloak. Realm fixtures are test-only and contain only
- * synthetic users and test credentials.
+ * End-to-end JWT validation tests against a real Keycloak container and real tokens
+ * issued by Keycloak. Realm fixtures are test-only and contain only synthetic users and
+ * test credentials.
  */
 @Tag("integration")
 @Testcontainers
@@ -80,15 +80,11 @@ class KeycloakJwtValidationIT {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
-	private static final HttpClient HTTP = HttpClient.newBuilder()
-		.connectTimeout(Duration.ofSeconds(5))
-		.build();
+	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
 	@Container
 	static final KeycloakContainer KEYCLOAK = new KeycloakContainer(PinnedImages.KEYCLOAK)
-		.withRealmImportFiles(
-				"keycloak/customer-realm-realm.json",
-				"keycloak/partner-realm-realm.json",
+		.withRealmImportFiles("keycloak/customer-realm-realm.json", "keycloak/partner-realm-realm.json",
 				"keycloak/expiring-realm-realm.json")
 		.withStartupTimeout(Duration.ofMinutes(3));
 
@@ -118,7 +114,7 @@ class KeycloakJwtValidationIT {
 		assertTrue(viaDiscovery.getAudience().contains(CUSTOMER_CLIENT));
 		assertFalse(viaDiscovery.getSubject().isBlank());
 		assertEquals(viaDiscovery.getSubject(), viaExplicitJwks.getSubject());
-		}
+	}
 
 	@Test
 	void extractsTrustedKeycloakRolesGroupsAndClaimsFromRealToken() {
@@ -126,8 +122,7 @@ class KeycloakJwtValidationIT {
 		Jwt jwt = decoder(CUSTOMER_REALM, CUSTOMER_CLIENT).decode(tokens.accessToken());
 
 		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(
-				List.of(new KeycloakRoleConverter(List.of(CUSTOMER_CLIENT))),
-				List.of(new KeycloakGroupConverter()),
+				List.of(new KeycloakRoleConverter(List.of(CUSTOMER_CLIENT))), List.of(new KeycloakGroupConverter()),
 				List.of(new KeycloakAttributeConverter()));
 		AuthenticationContext context = factory.convert(jwt);
 
@@ -136,8 +131,7 @@ class KeycloakJwtValidationIT {
 		assertEquals(CUSTOMER_CLIENT, context.clientId().orElseThrow());
 		assertTrue(context.roles().containsAll(Set.of("customer-user", "customer-reader")),
 				() -> "expected configured realm and client roles but got " + context.roles());
-		assertFalse(context.roles().contains("unrelated-admin"),
-				"roles for unconfigured clients must never be mapped");
+		assertFalse(context.roles().contains("unrelated-admin"), "roles for unconfigured clients must never be mapped");
 		assertTrue(context.groups().contains("customer-group"),
 				() -> "expected group claim but got " + context.groups());
 		assertTrue(context.attributes().keySet().stream().allMatch(Set.of("acr", "amr", "scope")::contains),
@@ -162,9 +156,8 @@ class KeycloakJwtValidationIT {
 			.issuer(KEYCLOAK.getIssuerUrl(PARTNER_REALM))
 			.audience(PARTNER_CLIENT)
 			.build());
-		IssuerRoutingJwtDecoder routing = new IssuerRoutingJwtDecoder(Map.of(
-				KEYCLOAK.getIssuerUrl(CUSTOMER_REALM), customerDecoder,
-				KEYCLOAK.getIssuerUrl(PARTNER_REALM), partnerDecoder));
+		IssuerRoutingJwtDecoder routing = new IssuerRoutingJwtDecoder(Map.of(KEYCLOAK.getIssuerUrl(CUSTOMER_REALM),
+				customerDecoder, KEYCLOAK.getIssuerUrl(PARTNER_REALM), partnerDecoder));
 
 		assertEquals(Set.of(KEYCLOAK.getIssuerUrl(CUSTOMER_REALM), KEYCLOAK.getIssuerUrl(PARTNER_REALM)),
 				routing.issuers());
@@ -190,11 +183,8 @@ class KeycloakJwtValidationIT {
 			.build());
 		assertRejected(wrongIssuer, tokens.accessToken());
 
-		JwtDecoder wrongAudience = SudarshanJwtDecoderFactory.create(JwtValidationSettings.builder()
-			.issuer(issuer)
-			.jwkSetUri(jwksUri)
-			.audience("other-api")
-			.build());
+		JwtDecoder wrongAudience = SudarshanJwtDecoderFactory
+			.create(JwtValidationSettings.builder().issuer(issuer).jwkSetUri(jwksUri).audience("other-api").build());
 		assertRejected(wrongAudience, tokens.accessToken());
 
 		JwtDecoder missingRequiredClaim = SudarshanJwtDecoderFactory.create(JwtValidationSettings.builder()
@@ -261,12 +251,11 @@ class KeycloakJwtValidationIT {
 	@Test
 	void autoConfiguredContextValidatesRealTokensFromMultipleRealms() {
 		new ApplicationContextRunner()
-			.withConfiguration(AutoConfigurations.of(SudarshanAutoConfiguration.class,
-					SudarshanJwtAutoConfiguration.class))
+			.withConfiguration(
+					AutoConfigurations.of(SudarshanAutoConfiguration.class, SudarshanJwtAutoConfiguration.class))
 			.withInitializer(context -> new PresetDefaultsEnvironmentPostProcessor()
 				.postProcessEnvironment(context.getEnvironment(), new SpringApplication()))
-			.withPropertyValues(
-					"enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
+			.withPropertyValues("enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
 					"enterprise.security.keycloak.realm=" + CUSTOMER_REALM,
 					"enterprise.security.keycloak.client-id=" + CUSTOMER_CLIENT,
 					"enterprise.security.keycloak.issuer-uri=" + KEYCLOAK.getIssuerUrl(CUSTOMER_REALM),
@@ -277,8 +266,8 @@ class KeycloakJwtValidationIT {
 				assertNull(context.getStartupFailure());
 				JwtDecoder decoder = context.getBean(JwtDecoder.class);
 				IssuerRoutingJwtDecoder routing = assertInstanceOf(IssuerRoutingJwtDecoder.class, decoder);
-				assertEquals(Set.of(KEYCLOAK.getIssuerUrl(CUSTOMER_REALM),
-						KEYCLOAK.getIssuerUrl(PARTNER_REALM)), routing.issuers());
+				assertEquals(Set.of(KEYCLOAK.getIssuerUrl(CUSTOMER_REALM), KEYCLOAK.getIssuerUrl(PARTNER_REALM)),
+						routing.issuers());
 
 				Jwt customerJwt = routing.decode(tokens(CUSTOMER_REALM, CUSTOMER_CLIENT, "alice").accessToken());
 				Jwt partnerJwt = routing.decode(tokens(PARTNER_REALM, PARTNER_CLIENT, "bob").accessToken());
@@ -347,8 +336,8 @@ class KeycloakJwtValidationIT {
 			throw new AssertionError("Interrupted while calling Keycloak token endpoint");
 		}
 		if (response.statusCode() != 200) {
-			throw new AssertionError("Keycloak token endpoint returned HTTP " + response.statusCode()
-					+ " for realm " + realm + " and client " + clientId);
+			throw new AssertionError("Keycloak token endpoint returned HTTP " + response.statusCode() + " for realm "
+					+ realm + " and client " + clientId);
 		}
 		try {
 			JsonNode json = JSON.readTree(response.body());

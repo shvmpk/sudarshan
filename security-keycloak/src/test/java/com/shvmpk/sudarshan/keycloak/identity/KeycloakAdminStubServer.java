@@ -16,8 +16,7 @@ import com.sun.net.httpserver.HttpServer;
 import org.springframework.web.util.UriUtils;
 
 /**
- * Embedded HTTP stub emulating Keycloak's token and Admin REST endpoints for
- * unit tests.
+ * Embedded HTTP stub emulating Keycloak's token and Admin REST endpoints for unit tests.
  */
 final class KeycloakAdminStubServer implements AutoCloseable {
 
@@ -164,8 +163,7 @@ final class KeycloakAdminStubServer implements AutoCloseable {
 
 	}
 
-	record Req(String method, String rawPath, String rawQuery, String body, String authorization,
-			String contentType) {
+	record Req(String method, String rawPath, String rawQuery, String body, String authorization, String contentType) {
 
 		String decodedPath() {
 			return UriUtils.decode(this.rawPath, StandardCharsets.UTF_8);

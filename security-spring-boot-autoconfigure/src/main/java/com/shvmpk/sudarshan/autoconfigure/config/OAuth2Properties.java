@@ -15,8 +15,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class OAuth2Properties {
 
 	/**
-	 * Enables OAuth2 bearer-token processing and validation. This is a locked
-	 * Basic protection and cannot be disabled.
+	 * Enables OAuth2 bearer-token processing and validation. This is a locked Basic
+	 * protection and cannot be disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.OAUTH2_ENABLED_LOCKED)
 	private boolean enabled = true;
@@ -33,4 +33,5 @@ public class OAuth2Properties {
 	public String toString() {
 		return "OAuth2Properties[enabled=" + enabled + "]";
 	}
+
 }

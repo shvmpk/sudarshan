@@ -14,15 +14,19 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable, framework-agnostic input supplied to a {@link TenantResolver}.
  *
- * <p>Host, header, and attribute values are untrusted request data until a
- * resolver validates them against the authenticated identity and authorized
- * tenant membership.</p>
+ * <p>
+ * Host, header, and attribute values are untrusted request data until a resolver
+ * validates them against the authenticated identity and authorized tenant membership.
+ * </p>
  */
 public final class TenantResolutionRequest {
 
 	private final Optional<AuthenticationContext> authentication;
+
 	private final Optional<String> host;
+
 	private final Map<String, List<String>> headers;
+
 	private final Map<String, Object> attributes;
 
 	private TenantResolutionRequest(Builder builder) {
@@ -46,7 +50,6 @@ public final class TenantResolutionRequest {
 
 	/**
 	 * Returns request headers with case-insensitive, lower-case names.
-	 *
 	 * @return immutable header map
 	 */
 	public Map<String, List<String>> headers() {
@@ -55,7 +58,6 @@ public final class TenantResolutionRequest {
 
 	/**
 	 * Returns the values for a header name using case-insensitive lookup.
-	 *
 	 * @param name header name
 	 * @return immutable list of header values, or an empty list
 	 */
@@ -76,9 +78,7 @@ public final class TenantResolutionRequest {
 		if (!(other instanceof TenantResolutionRequest that)) {
 			return false;
 		}
-		return authentication.equals(that.authentication)
-				&& host.equals(that.host)
-				&& headers.equals(that.headers)
+		return authentication.equals(that.authentication) && host.equals(that.host) && headers.equals(that.headers)
 				&& attributes.equals(that.attributes);
 	}
 
@@ -89,17 +89,18 @@ public final class TenantResolutionRequest {
 
 	@Override
 	public String toString() {
-		return "TenantResolutionRequest[authenticated=" + authentication.isPresent()
-				+ ", hostPresent=" + host.isPresent()
-				+ ", headers=" + headers.size()
-				+ ", attributes=" + attributes.size() + "]";
+		return "TenantResolutionRequest[authenticated=" + authentication.isPresent() + ", hostPresent="
+				+ host.isPresent() + ", headers=" + headers.size() + ", attributes=" + attributes.size() + "]";
 	}
 
 	public static final class Builder {
 
 		private AuthenticationContext authentication;
+
 		private String host;
+
 		private final Map<String, List<String>> headers = new LinkedHashMap<>();
+
 		private final Map<String, Object> attributes = new LinkedHashMap<>();
 
 		private Builder() {
@@ -147,5 +148,7 @@ public final class TenantResolutionRequest {
 		public TenantResolutionRequest build() {
 			return new TenantResolutionRequest(this);
 		}
+
 	}
+
 }

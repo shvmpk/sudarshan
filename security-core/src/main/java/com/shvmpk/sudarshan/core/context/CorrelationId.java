@@ -5,8 +5,8 @@ import java.util.UUID;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Safe, non-empty correlation identifier used to connect logs, audit events,
- * and error responses for a single request or operation.
+ * Safe, non-empty correlation identifier used to connect logs, audit events, and error
+ * responses for a single request or operation.
  *
  * @param value correlation identifier value
  */
@@ -21,7 +21,6 @@ public record CorrelationId(String value) {
 
 	/**
 	 * Generates a new random correlation identifier.
-	 *
 	 * @return a new correlation identifier
 	 */
 	public static CorrelationId generate() {

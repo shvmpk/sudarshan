@@ -13,4 +13,5 @@ public enum TenantIsolationMode {
 
 	/** Separate database per tenant. */
 	DATABASE_PER_TENANT
+
 }

@@ -19,15 +19,16 @@ import org.springframework.core.ResolvableType;
 import org.springframework.util.ClassUtils;
 
 /**
- * Scans registered bean definitions for framework authorization annotations
- * whose enabling feature or backing capability is disabled.
+ * Scans registered bean definitions for framework authorization annotations whose
+ * enabling feature or backing capability is disabled.
  *
- * <p>The scanner works from annotation class names and bean-definition type
- * metadata only, so it does not link optional authorization annotation classes
- * when the {@code security-authorization} module is absent. It inspects bean
- * types, their supertypes, and declared methods, reporting sanitized startup
- * messages that name the annotation, method or type, feature, and enabling
- * property.</p>
+ * <p>
+ * The scanner works from annotation class names and bean-definition type metadata only,
+ * so it does not link optional authorization annotation classes when the
+ * {@code security-authorization} module is absent. It inspects bean types, their
+ * supertypes, and declared methods, reporting sanitized startup messages that name the
+ * annotation, method or type, feature, and enabling property.
+ * </p>
  */
 public final class AuthorizationAnnotationScanner {
 
@@ -48,8 +49,8 @@ public final class AuthorizationAnnotationScanner {
 	private static final String ABAC_PROPERTY = "enterprise.security.authorization.abac.enabled";
 
 	/**
-	 * Scans registered bean definitions for misconfigured framework
-	 * authorization annotations.
+	 * Scans registered bean definitions for misconfigured framework authorization
+	 * annotations.
 	 * @param beanFactory current bean factory with application bean definitions
 	 * @param configuration bound Sudarshan configuration
 	 * @return sanitized startup errors; empty when annotations are safe
@@ -155,8 +156,9 @@ public final class AuthorizationAnnotationScanner {
 				continue;
 			}
 			if (!context.annotationsEnabled() || !context.authorizationEnabled() || !requirement.backingEnabled()) {
-				context.errors().add(AuthorizationAnnotationRequirements.requiredMessage(requirement.annotation(),
-						methodOrClass, requirement.feature(), requirement.backingProperty()));
+				context.errors()
+					.add(AuthorizationAnnotationRequirements.requiredMessage(requirement.annotation(), methodOrClass,
+							requirement.feature(), requirement.backingProperty()));
 			}
 		}
 	}
@@ -167,8 +169,8 @@ public final class AuthorizationAnnotationScanner {
 					context.configuration().permissions().isEnabled());
 			case REQUIRE_GROUP -> new Requirement("RequireGroup", "groups", GROUPS_PROPERTY,
 					context.configuration().groups().isEnabled());
-			case REQUIRE_ANY_ROLE -> new Requirement("RequireAnyRole", "rbac", RBAC_PROPERTY,
-					context.configuration().rbac().isEnabled());
+			case REQUIRE_ANY_ROLE ->
+				new Requirement("RequireAnyRole", "rbac", RBAC_PROPERTY, context.configuration().rbac().isEnabled());
 			case REQUIRE_OWNERSHIP -> new Requirement("RequireOwnership", "abac", ABAC_PROPERTY,
 					context.configuration().abac().isEnabled() || context.ownershipResolverPresent());
 			default -> null;

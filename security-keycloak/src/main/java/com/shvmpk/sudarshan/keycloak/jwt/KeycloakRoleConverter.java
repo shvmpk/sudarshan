@@ -14,12 +14,12 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
  * Extracts realm roles from {@code realm_access.roles} and client roles from
- * {@code resource_access.<configured-client-id>.roles} of a validated Keycloak
- * JWT.
+ * {@code resource_access.<configured-client-id>.roles} of a validated Keycloak JWT.
  *
- * <p>Only roles for configured client identifiers are accepted from
- * {@code resource_access}; roles for other clients never enter the identity
- * context.</p>
+ * <p>
+ * Only roles for configured client identifiers are accepted from {@code resource_access};
+ * roles for other clients never enter the identity context.
+ * </p>
  */
 public final class KeycloakRoleConverter implements JwtRoleConverter {
 
@@ -68,4 +68,5 @@ public final class KeycloakRoleConverter implements JwtRoleConverter {
 			}
 		}
 	}
+
 }

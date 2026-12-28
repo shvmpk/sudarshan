@@ -7,14 +7,14 @@ import com.shvmpk.sudarshan.authorization.rbac.Role;
 import com.shvmpk.sudarshan.core.authorization.Permission;
 
 /**
- * Mutable registry of application-defined group hierarchy links,
- * group-to-role mappings, and group-to-permission mappings backed by immutable
- * versioned snapshots.
+ * Mutable registry of application-defined group hierarchy links, group-to-role mappings,
+ * and group-to-permission mappings backed by immutable versioned snapshots.
  *
- * <p>Implementations must apply updates atomically, increment
- * {@link #revision()} on every change, and never expose partially updated
- * mappings. Framework and application group/role/permission identifiers are
- * supplied by callers; none are predefined.</p>
+ * <p>
+ * Implementations must apply updates atomically, increment {@link #revision()} on every
+ * change, and never expose partially updated mappings. Framework and application
+ * group/role/permission identifiers are supplied by callers; none are predefined.
+ * </p>
  */
 public interface GroupMappingRegistry {
 
@@ -98,8 +98,7 @@ public interface GroupMappingRegistry {
 	boolean unmapPermission(GroupPermissionMapping mapping);
 
 	/**
-	 * Atomically replaces all hierarchy links, role mappings, and permission
-	 * mappings.
+	 * Atomically replaces all hierarchy links, role mappings, and permission mappings.
 	 * @param hierarchy hierarchy links
 	 * @param roleMappings group-to-role mappings
 	 * @param permissionMappings group-to-permission mappings
@@ -113,4 +112,5 @@ public interface GroupMappingRegistry {
 	default void clear() {
 		replaceMappings(List.of(), List.of(), List.of());
 	}
+
 }

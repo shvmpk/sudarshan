@@ -6,12 +6,14 @@ import java.util.List;
 import com.shvmpk.sudarshan.core.authorization.Permission;
 
 /**
- * Mutable registry of application-defined role hierarchy links and
- * role-to-permission mappings backed by immutable versioned snapshots.
+ * Mutable registry of application-defined role hierarchy links and role-to-permission
+ * mappings backed by immutable versioned snapshots.
  *
- * <p>Implementations must apply updates atomically, increment {@link #revision()}
- * on every change, and never expose partially updated mappings. Framework and
- * application role identifiers are supplied by callers; none are predefined.</p>
+ * <p>
+ * Implementations must apply updates atomically, increment {@link #revision()} on every
+ * change, and never expose partially updated mappings. Framework and application role
+ * identifiers are supplied by callers; none are predefined.
+ * </p>
  */
 public interface RoleMappingRegistry {
 
@@ -34,8 +36,8 @@ public interface RoleMappingRegistry {
 	void addHierarchy(RoleHierarchyLink link);
 
 	/**
-	 * Adds a hierarchy implication where holding {@code role} grants
-	 * {@code impliedRole}. Duplicate links are idempotent.
+	 * Adds a hierarchy implication where holding {@code role} grants {@code impliedRole}.
+	 * Duplicate links are idempotent.
 	 * @param role implying role
 	 * @param impliedRole implied role
 	 */
@@ -85,4 +87,5 @@ public interface RoleMappingRegistry {
 	default void clear() {
 		replaceMappings(List.of(), List.of());
 	}
+
 }

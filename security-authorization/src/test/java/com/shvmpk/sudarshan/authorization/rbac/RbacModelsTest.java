@@ -138,8 +138,8 @@ class RbacModelsTest {
 		TenantContext tenant = TenantContext.of("tenant-a");
 		Map<String, Object> attributes = new LinkedHashMap<>();
 		attributes.put("resourceTenant", "validated");
-		AuthorizationRequest request = AuthorizationRequest.builder(principal,
-				Resource.of("report", "annual-2026"), Action.of("READ"))
+		AuthorizationRequest request = AuthorizationRequest
+			.builder(principal, Resource.of("report", "annual-2026"), Action.of("READ"))
 			.tenant(tenant)
 			.applicationId("customer-app")
 			.correlationId(new CorrelationId("corr-1"))
@@ -147,12 +147,13 @@ class RbacModelsTest {
 			.attributes(attributes)
 			.build();
 
-		AuthorizationRequest enriched = RbacAuthorizationAttributes.withRoleGrants(
-				RbacAuthorizationAttributes.withRequiredAnyRoles(
-						RbacAuthorizationAttributes.withRequiredRoles(request,
-								List.of(RoleRequirement.realm("ADMIN"))),
-						List.of(RoleRequirement.realm("MANAGER"), RoleRequirement.realm("VIEWER"))),
-				List.of(RoleGrant.realm("ADMIN")));
+		AuthorizationRequest enriched = RbacAuthorizationAttributes
+			.withRoleGrants(
+					RbacAuthorizationAttributes.withRequiredAnyRoles(
+							RbacAuthorizationAttributes.withRequiredRoles(request,
+									List.of(RoleRequirement.realm("ADMIN"))),
+							List.of(RoleRequirement.realm("MANAGER"), RoleRequirement.realm("VIEWER"))),
+					List.of(RoleGrant.realm("ADMIN")));
 
 		assertEquals(principal, enriched.principal());
 		assertEquals(request.resource(), enriched.resource());
@@ -162,22 +163,17 @@ class RbacModelsTest {
 		assertEquals(request.correlationId(), enriched.correlationId());
 		assertEquals(Set.of(Permission.of("REPORT_READ")), enriched.requiredPermissions());
 		assertEquals("validated", enriched.attributes().get("resourceTenant"));
-		assertEquals(List.of(RoleRequirement.realm("ADMIN")),
-				RbacAuthorizationAttributes.requiredRoles(enriched));
+		assertEquals(List.of(RoleRequirement.realm("ADMIN")), RbacAuthorizationAttributes.requiredRoles(enriched));
 		assertEquals(List.of(RoleRequirement.realm("MANAGER"), RoleRequirement.realm("VIEWER")),
 				RbacAuthorizationAttributes.requiredAnyRoles(enriched));
-		assertEquals(List.of(RoleGrant.realm("ADMIN")), RbacAuthorizationAttributes.roleGrants(enriched)
-			.orElseThrow());
+		assertEquals(List.of(RoleGrant.realm("ADMIN")), RbacAuthorizationAttributes.roleGrants(enriched).orElseThrow());
 		assertTrue(RbacAuthorizationAttributes.roleGrants(request).isEmpty());
-		assertThrows(UnsupportedOperationException.class, () -> RbacAuthorizationAttributes
-			.roleGrants(enriched)
-			.orElseThrow()
-			.add(RoleGrant.realm("OTHER")));
+		assertThrows(UnsupportedOperationException.class,
+				() -> RbacAuthorizationAttributes.roleGrants(enriched).orElseThrow().add(RoleGrant.realm("OTHER")));
 		assertThrows(UnsupportedOperationException.class,
 				() -> RbacAuthorizationAttributes.requiredRoles(enriched).add(RoleRequirement.realm("OTHER")));
 		assertThrows(UnsupportedOperationException.class,
-				() -> RbacAuthorizationAttributes.requiredAnyRoles(enriched)
-					.add(RoleRequirement.realm("OTHER")));
+				() -> RbacAuthorizationAttributes.requiredAnyRoles(enriched).add(RoleRequirement.realm("OTHER")));
 	}
 
 	@Test
@@ -187,8 +183,7 @@ class RbacModelsTest {
 				Action.of("READ"));
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.roleGrants(null, List.of()));
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredRoles(null, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> RbacAuthorizationAttributes.requiredAnyRoles(null, List.of()));
+		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredAnyRoles(null, List.of()));
 		assertThrows(NullPointerException.class,
 				() -> RbacAuthorizationAttributes.roleGrants(builder, java.util.Arrays.asList((RoleGrant) null)));
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredRoles(builder,
@@ -196,25 +191,21 @@ class RbacModelsTest {
 		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.requiredAnyRoles(builder,
 				java.util.Arrays.asList((RoleRequirement) null)));
 
-		AuthorizationRequest malformedGrants = builder
-			.attribute(RbacAuthorizationAttributes.ROLE_GRANTS, "not-a-list")
+		AuthorizationRequest malformedGrants = builder.attribute(RbacAuthorizationAttributes.ROLE_GRANTS, "not-a-list")
 			.build();
-		assertThrows(IllegalArgumentException.class,
-				() -> RbacAuthorizationAttributes.roleGrants(malformedGrants));
-		AuthorizationRequest malformedRoles = AuthorizationRequest.builder(principal, Resource.of("report"),
-				Action.of("READ"))
+		assertThrows(IllegalArgumentException.class, () -> RbacAuthorizationAttributes.roleGrants(malformedGrants));
+		AuthorizationRequest malformedRoles = AuthorizationRequest
+			.builder(principal, Resource.of("report"), Action.of("READ"))
 			.attribute(RbacAuthorizationAttributes.REQUIRED_ROLES, List.of("bad"))
 			.build();
-		assertThrows(IllegalArgumentException.class,
-				() -> RbacAuthorizationAttributes.requiredRoles(malformedRoles));
-		AuthorizationRequest malformedAnyRoles = AuthorizationRequest.builder(principal, Resource.of("report"),
-				Action.of("READ"))
+		assertThrows(IllegalArgumentException.class, () -> RbacAuthorizationAttributes.requiredRoles(malformedRoles));
+		AuthorizationRequest malformedAnyRoles = AuthorizationRequest
+			.builder(principal, Resource.of("report"), Action.of("READ"))
 			.attribute(RbacAuthorizationAttributes.REQUIRED_ANY_ROLES, "not-a-list")
 			.build();
 		assertThrows(IllegalArgumentException.class,
 				() -> RbacAuthorizationAttributes.requiredAnyRoles(malformedAnyRoles));
-		assertThrows(NullPointerException.class,
-				() -> RbacAuthorizationAttributes.withRequiredRoles(null, List.of()));
+		assertThrows(NullPointerException.class, () -> RbacAuthorizationAttributes.withRequiredRoles(null, List.of()));
 		assertThrows(NullPointerException.class,
 				() -> RbacAuthorizationAttributes.withRequiredAnyRoles(null, List.of()));
 	}
@@ -229,14 +220,13 @@ class RbacModelsTest {
 		AuthorizationRequest fallback = AuthorizationRequest.builder(principal, resource, action).build();
 		assertEquals(List.of(RoleGrant.configured("ADMIN")), List.copyOf(source.resolve(fallback)));
 
-		AuthorizationRequest explicit = RbacAuthorizationAttributes.roleGrants(
-				AuthorizationRequest.builder(principal, resource, action),
-				List.of(RoleGrant.realm("ADMIN")))
+		AuthorizationRequest explicit = RbacAuthorizationAttributes
+			.roleGrants(AuthorizationRequest.builder(principal, resource, action), List.of(RoleGrant.realm("ADMIN")))
 			.build();
 		assertEquals(List.of(RoleGrant.realm("ADMIN")), List.copyOf(source.resolve(explicit)));
 
-		AuthorizationRequest explicitEmpty = RbacAuthorizationAttributes.roleGrants(
-				AuthorizationRequest.builder(principal, resource, action), List.of())
+		AuthorizationRequest explicitEmpty = RbacAuthorizationAttributes
+			.roleGrants(AuthorizationRequest.builder(principal, resource, action), List.of())
 			.build();
 		assertTrue(source.resolve(explicitEmpty).isEmpty());
 		assertThrows(NullPointerException.class, () -> source.resolve(null));
@@ -253,22 +243,33 @@ class RbacModelsTest {
 
 		assertEquals("/api/admin/**", rule.pathPattern());
 		assertEquals(List.of("GET", "POST"), new ArrayList<>(rule.httpMethods()));
-		assertEquals(Set.of(RoleRequirement.realm("ADMIN"),
-				RoleRequirement.client("customer-api", "AUDITOR")), rule.requiredRoles());
-		assertThrows(UnsupportedOperationException.class, () -> rule.requiredRoles()
-			.add(RoleRequirement.realm("OTHER")));
+		assertEquals(Set.of(RoleRequirement.realm("ADMIN"), RoleRequirement.client("customer-api", "AUDITOR")),
+				rule.requiredRoles());
+		assertThrows(UnsupportedOperationException.class,
+				() -> rule.requiredRoles().add(RoleRequirement.realm("OTHER")));
 		assertThrows(UnsupportedOperationException.class, () -> rule.httpMethods().add("DELETE"));
 		assertEquals(EndpointRoleRule.of("/api/reports", RoleRequirement.realm("VIEWER")),
 				EndpointRoleRule.builder("/api/reports").requiredRole(RoleRequirement.realm("VIEWER")).build());
 
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("api/admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("/api/admin?x=1").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("/api//admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("/api/../admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("/api/admin").method("INVALID").requiredRole(RoleRequirement.realm("ADMIN")).build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointRoleRule.builder("/api/admin").requiredRoles(List.of()).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("").requiredRole(RoleRequirement.realm("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("api/admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("/api/admin?x=1").requiredRole(RoleRequirement.realm("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("/api//admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("/api/../admin").requiredRole(RoleRequirement.realm("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("/api/admin")
+					.method("INVALID")
+					.requiredRole(RoleRequirement.realm("ADMIN"))
+					.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointRoleRule.builder("/api/admin").requiredRoles(List.of()).build());
 		assertThrows(NullPointerException.class, () -> EndpointRoleRule.builder("/api/admin").requiredRole(null));
 		assertThrows(NullPointerException.class, () -> EndpointRoleRule.builder("/api/admin").method(null));
 	}
+
 }

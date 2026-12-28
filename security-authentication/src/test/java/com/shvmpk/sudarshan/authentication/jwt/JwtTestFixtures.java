@@ -25,8 +25,8 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 
 /**
- * Shared test-only token signing helpers. Keys are generated in memory for
- * tests and never loaded from production configuration.
+ * Shared test-only token signing helpers. Keys are generated in memory for tests and
+ * never loaded from production configuration.
  */
 final class JwtTestFixtures {
 
@@ -38,7 +38,8 @@ final class JwtTestFixtures {
 
 	static final ECKey EC_KEY = generateEc("kid-ec");
 
-	private static final byte[] HMAC_SECRET = "test-only-hmac-secret-at-least-32-bytes".getBytes(StandardCharsets.UTF_8);
+	private static final byte[] HMAC_SECRET = "test-only-hmac-secret-at-least-32-bytes"
+		.getBytes(StandardCharsets.UTF_8);
 
 	private JwtTestFixtures() {
 	}
@@ -48,8 +49,7 @@ final class JwtTestFixtures {
 	}
 
 	static JWTClaimsSet.Builder claims(String issuer, String audience) {
-		return new JWTClaimsSet.Builder()
-			.issuer(issuer)
+		return new JWTClaimsSet.Builder().issuer(issuer)
 			.subject("alice")
 			.audience(audience)
 			.issueTime(Date.from(NOW))
@@ -65,8 +65,7 @@ final class JwtTestFixtures {
 	}
 
 	static JWTClaimsSet.Builder claimsWithoutAudience(String issuer) {
-		return new JWTClaimsSet.Builder()
-			.issuer(issuer)
+		return new JWTClaimsSet.Builder().issuer(issuer)
 			.subject("alice")
 			.issueTime(Date.from(NOW))
 			.notBeforeTime(Date.from(NOW.minusSeconds(10)))
@@ -107,8 +106,7 @@ final class JwtTestFixtures {
 
 	static String ecToken(ECKey key, JWTClaimsSet claims) {
 		try {
-			JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.ES256)
-				.keyID(key.getKeyID())
+			JWSHeader header = new JWSHeader.Builder(JWSAlgorithm.ES256).keyID(key.getKeyID())
 				.type(JOSEObjectType.JWT)
 				.build();
 			SignedJWT jwt = new SignedJWT(header, claims);
@@ -123,8 +121,7 @@ final class JwtTestFixtures {
 	static String noneToken(JWTClaimsSet claims) {
 		String header = Base64URL.encode("{\"alg\":\"none\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8))
 			.toString();
-		String payload = Base64URL.encode(claims.toPayload().toString().getBytes(StandardCharsets.UTF_8))
-			.toString();
+		String payload = Base64URL.encode(claims.toPayload().toString().getBytes(StandardCharsets.UTF_8)).toString();
 		return header + "." + payload + ".";
 	}
 
@@ -167,4 +164,5 @@ final class JwtTestFixtures {
 			throw new ExceptionInInitializerError(ex);
 		}
 	}
+
 }

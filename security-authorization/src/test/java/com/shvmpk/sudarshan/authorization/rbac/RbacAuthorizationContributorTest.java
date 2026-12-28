@@ -48,8 +48,8 @@ class RbacAuthorizationContributorTest {
 		AuthorizationDecision adminDecision = contributor.evaluate(adminRequest.build());
 
 		assertTrue(adminDecision.isAllowed());
-		assertEquals(List.of(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED,
-				RbacReasonCodes.ROLE_PERMISSION_SATISFIED), adminDecision.reasonCodes());
+		assertEquals(List.of(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED, RbacReasonCodes.ROLE_PERMISSION_SATISFIED),
+				adminDecision.reasonCodes());
 
 		AuthorizationRequest.Builder multipleRoles = AuthorizationRequest.builder(alice, REPORT, READ);
 		RbacAuthorizationAttributes.roleGrants(multipleRoles,
@@ -92,8 +92,7 @@ class RbacAuthorizationContributorTest {
 
 		AuthorizationRequest.Builder combinedMissing = AuthorizationRequest.builder(alice, REPORT, READ);
 		RbacAuthorizationAttributes.roleGrants(combinedMissing, List.of(RoleGrant.realm("VIEWER")));
-		RbacAuthorizationAttributes.requiredRoles(combinedMissing,
-				List.of(RoleRequirement.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredRoles(combinedMissing, List.of(RoleRequirement.realm("VIEWER")));
 		RbacAuthorizationAttributes.requiredAnyRoles(combinedMissing,
 				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("MANAGER")));
 		AuthorizationDecision missingAny = contributor.evaluate(combinedMissing.build());
@@ -102,8 +101,7 @@ class RbacAuthorizationContributorTest {
 
 		AuthorizationRequest.Builder combinedSatisfied = AuthorizationRequest.builder(alice, REPORT, READ);
 		RbacAuthorizationAttributes.roleGrants(combinedSatisfied, List.of(RoleGrant.realm("VIEWER")));
-		RbacAuthorizationAttributes.requiredRoles(combinedSatisfied,
-				List.of(RoleRequirement.realm("VIEWER")));
+		RbacAuthorizationAttributes.requiredRoles(combinedSatisfied, List.of(RoleRequirement.realm("VIEWER")));
 		RbacAuthorizationAttributes.requiredAnyRoles(combinedSatisfied,
 				List.of(RoleRequirement.realm("ADMIN"), RoleRequirement.realm("VIEWER")));
 		AuthorizationDecision combinedAllowed = contributor.evaluate(combinedSatisfied.build());
@@ -150,8 +148,8 @@ class RbacAuthorizationContributorTest {
 				List.of(RoleRequirement.client("billing-api", "ADMIN")));
 		assertTrue(contributor.evaluate(otherClient).isDenied());
 
-		AuthorizationRequest configuredFromPrincipal = AuthorizationRequest.builder(
-				AuthenticationContext.builder("alice").role("ADMIN").build(), REPORT, READ)
+		AuthorizationRequest configuredFromPrincipal = AuthorizationRequest
+			.builder(AuthenticationContext.builder("alice").role("ADMIN").build(), REPORT, READ)
 			.requiredPermission(Permission.of("CLIENT_ADMIN_READ"))
 			.build();
 		assertTrue(contributor.evaluate(configuredFromPrincipal).isDenied(),
@@ -160,15 +158,18 @@ class RbacAuthorizationContributorTest {
 		DefaultRoleMappingRegistry configuredRegistry = new DefaultRoleMappingRegistry();
 		configuredRegistry.mapPermission(Role.configured("ADMIN"), REPORT_READ);
 		RbacAuthorizationContributor configuredContributor = new RbacAuthorizationContributor(configuredRegistry);
-		AuthorizationRequest configuredRead = AuthorizationRequest.builder(
-				AuthenticationContext.builder("alice").role("ADMIN").build(), REPORT, READ)
+		AuthorizationRequest configuredRead = AuthorizationRequest
+			.builder(AuthenticationContext.builder("alice").role("ADMIN").build(), REPORT, READ)
 			.requiredPermission(REPORT_READ)
 			.build();
 		assertTrue(configuredContributor.evaluate(configuredRead).isAllowed());
-		assertTrue(configuredContributor.evaluate(withExplicitGrants(principal,
-				List.of(RoleGrant.realm("ADMIN")), List.of(RoleRequirement.configured("ADMIN")))).isDenied());
-		assertTrue(contributor.evaluate(withExplicitGrants(principal,
-				List.of(RoleGrant.client("customer-api", "ADMIN")), List.of(RoleRequirement.role("ADMIN"))))
+		assertTrue(configuredContributor
+			.evaluate(withExplicitGrants(principal, List.of(RoleGrant.realm("ADMIN")),
+					List.of(RoleRequirement.configured("ADMIN"))))
+			.isDenied());
+		assertTrue(contributor
+			.evaluate(withExplicitGrants(principal, List.of(RoleGrant.client("customer-api", "ADMIN")),
+					List.of(RoleRequirement.role("ADMIN"))))
 			.isAllowed());
 	}
 
@@ -197,8 +198,7 @@ class RbacAuthorizationContributorTest {
 		AuthorizationRequest.Builder wrongTenant = AuthorizationRequest.builder(principal, REPORT, READ)
 			.tenant(tenantB)
 			.requiredPermission(tenantRead);
-		RbacAuthorizationAttributes.roleGrants(wrongTenant,
-				List.of(RoleGrant.realm("TENANT_ADMIN").atTenant(tenantA)));
+		RbacAuthorizationAttributes.roleGrants(wrongTenant, List.of(RoleGrant.realm("TENANT_ADMIN").atTenant(tenantA)));
 		RbacAuthorizationAttributes.requiredRoles(wrongTenant,
 				List.of(RoleRequirement.realm("TENANT_ADMIN").atTenant(tenantA)));
 		assertTrue(contributor.evaluate(wrongTenant.build()).isDenied());
@@ -269,20 +269,20 @@ class RbacAuthorizationContributorTest {
 		RbacAuthorizationContributor contributor = new RbacAuthorizationContributor(registry);
 		AuthenticationContext principal = AuthenticationContext.builder("alice").role("ADMIN").build();
 
-		AuthorizationDecision notApplicable = contributor.evaluate(
-				AuthorizationRequest.builder(principal, REPORT, READ).build());
+		AuthorizationDecision notApplicable = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).build());
 		assertFalse(notApplicable.isAllowed());
 		assertFalse(notApplicable.isDenied());
 		assertEquals(List.of(RbacReasonCodes.ROLE_REQUIREMENT_NOT_APPLICABLE), notApplicable.reasonCodes());
 
 		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(contributor));
-		AuthorizationDecision noExplicitAllow = coordinator.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).build());
+		AuthorizationDecision noExplicitAllow = coordinator
+			.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build());
 		assertTrue(noExplicitAllow.isDenied());
 		assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), noExplicitAllow.reasonCodes());
 
-		AuthorizationDecision allowed = coordinator.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
+		AuthorizationDecision allowed = coordinator
+			.authorize(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(allowed.isAllowed());
 
 		DefaultAuthorizationCoordinator denyingCoordinator = new DefaultAuthorizationCoordinator(
@@ -290,11 +290,11 @@ class RbacAuthorizationContributorTest {
 						candidate -> candidate.attributes().containsKey("blocked")
 								? AuthorizationDecision.deny("BLOCKED")
 								: AuthorizationDecision.abstain("NOT_BLOCKED")));
-		AuthorizationDecision deniedByPolicy = denyingCoordinator.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ)
-					.requiredPermission(REPORT_READ)
-					.attribute("blocked", true)
-					.build());
+		AuthorizationDecision deniedByPolicy = denyingCoordinator
+			.authorize(AuthorizationRequest.builder(principal, REPORT, READ)
+				.requiredPermission(REPORT_READ)
+				.attribute("blocked", true)
+				.build());
 		assertTrue(deniedByPolicy.isDenied());
 		assertEquals(List.of("BLOCKED"), deniedByPolicy.reasonCodes());
 	}
@@ -313,8 +313,7 @@ class RbacAuthorizationContributorTest {
 		RoleGrantSource throwing = candidate -> {
 			throw new IllegalStateException("do-not-leak-token-value");
 		};
-		RbacAuthorizationContributor failingContributor = new RbacAuthorizationContributor(registry,
-				List.of(throwing));
+		RbacAuthorizationContributor failingContributor = new RbacAuthorizationContributor(registry, List.of(throwing));
 		AuthorizationDecision failure = failingContributor.evaluate(request);
 		assertTrue(failure.isDenied());
 		assertEquals(List.of(RbacReasonCodes.ROLE_SOURCE_FAILED), failure.reasonCodes());
@@ -331,16 +330,15 @@ class RbacAuthorizationContributorTest {
 			.attribute(RbacAuthorizationAttributes.ROLE_GRANTS, "untrusted-shape")
 			.requiredPermission(REPORT_READ)
 			.build();
-		assertEquals(List.of(RbacReasonCodes.ROLE_SOURCE_FAILED),
-				contributor.evaluate(malformedGrants).reasonCodes());
+		assertEquals(List.of(RbacReasonCodes.ROLE_SOURCE_FAILED), contributor.evaluate(malformedGrants).reasonCodes());
 		assertThrows(NullPointerException.class, () -> contributor.evaluate(null));
 		assertThrows(NullPointerException.class, () -> new RbacAuthorizationContributor(null));
 		assertThrows(NullPointerException.class,
 				() -> new RbacAuthorizationContributor(registry, List.of((RoleGrantSource) null)));
 	}
 
-	private static AuthorizationRequest withExplicitGrants(AuthenticationContext principal,
-			List<RoleGrant> grants, List<RoleRequirement> requiredRoles) {
+	private static AuthorizationRequest withExplicitGrants(AuthenticationContext principal, List<RoleGrant> grants,
+			List<RoleRequirement> requiredRoles) {
 		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal, REPORT, READ);
 		RbacAuthorizationAttributes.roleGrants(builder, grants);
 		RbacAuthorizationAttributes.requiredRoles(builder, requiredRoles);

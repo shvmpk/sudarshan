@@ -12,27 +12,34 @@ import java.util.Set;
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 
 /**
- * Immutable JWT validation policy for a single issuer / resource-server
- * registration.
+ * Immutable JWT validation policy for a single issuer / resource-server registration.
  *
- * <p>All settings are validated eagerly so unsafe combinations fail before a
- * decoder can accept a token. Confidential values are never echoed in
- * exception messages.</p>
+ * <p>
+ * All settings are validated eagerly so unsafe combinations fail before a decoder can
+ * accept a token. Confidential values are never echoed in exception messages.
+ * </p>
  */
 public final class JwtValidationSettings {
 
-	private static final Set<String> ALLOWED_SIGNATURE_ALGORITHMS = Set.of(
-			"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512");
+	private static final Set<String> ALLOWED_SIGNATURE_ALGORITHMS = Set.of("RS256", "RS384", "RS512", "PS256", "PS384",
+			"PS512", "ES256", "ES384", "ES512");
 
 	private static final Duration MAX_CLOCK_SKEW = Duration.ofMinutes(5);
 
 	private final String issuer;
+
 	private final String jwkSetUri;
+
 	private final List<String> audiences;
+
 	private final List<String> allowedAlgorithms;
+
 	private final List<String> requiredClaims;
+
 	private final List<String> allowedTokenTypes;
+
 	private final String tokenType;
+
 	private final Duration clockSkew;
 
 	private JwtValidationSettings(Builder builder) {
@@ -150,21 +157,28 @@ public final class JwtValidationSettings {
 	@Override
 	public String toString() {
 		return "JwtValidationSettings[issuerConfigured=true, jwkSetUriConfigured=" + (jwkSetUri != null)
-				+ ", audiences=" + audiences.size() + ", allowedAlgorithms=" + allowedAlgorithms
-				+ ", requiredClaims=" + requiredClaims + ", allowedTokenTypes=" + allowedTokenTypes
-				+ ", tokenTypeConfigured=true, clockSkew=" + clockSkew + "]";
+				+ ", audiences=" + audiences.size() + ", allowedAlgorithms=" + allowedAlgorithms + ", requiredClaims="
+				+ requiredClaims + ", allowedTokenTypes=" + allowedTokenTypes + ", tokenTypeConfigured=true, clockSkew="
+				+ clockSkew + "]";
 	}
 
 	/** Builder with secure defaults matching the configuration defaults. */
 	public static final class Builder {
 
 		private String issuer;
+
 		private String jwkSetUri;
+
 		private List<String> audiences = new ArrayList<>();
+
 		private List<String> allowedAlgorithms = new ArrayList<>(List.of("RS256"));
+
 		private List<String> requiredClaims = new ArrayList<>(List.of("sub", "exp"));
+
 		private List<String> allowedTokenTypes = new ArrayList<>(List.of("JWT", "at+jwt"));
+
 		private String tokenType = "Bearer";
+
 		private Duration clockSkew = Duration.ofSeconds(30);
 
 		private Builder() {
@@ -220,5 +234,7 @@ public final class JwtValidationSettings {
 		public JwtValidationSettings build() {
 			return new JwtValidationSettings(this);
 		}
+
 	}
+
 }

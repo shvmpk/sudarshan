@@ -3,10 +3,11 @@ package com.shvmpk.sudarshan.abac.attribute;
 /**
  * Context source category for an ABAC attribute.
  *
- * <p>Categories identify where a resolved attribute originates so mappings
- * and providers stay explicit. Applications supply all business data; no
- * department, designation, organization, tenant, or group identifiers are
- * predefined by the framework.</p>
+ * <p>
+ * Categories identify where a resolved attribute originates so mappings and providers
+ * stay explicit. Applications supply all business data; no department, designation,
+ * organization, tenant, or group identifiers are predefined by the framework.
+ * </p>
  */
 public enum AbacAttributeCategory {
 

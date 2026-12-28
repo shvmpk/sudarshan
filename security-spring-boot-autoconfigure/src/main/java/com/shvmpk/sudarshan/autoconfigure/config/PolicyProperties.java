@@ -10,8 +10,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Dynamic policy management settings bound from
- * {@code enterprise.security.policy.*}.
+ * Dynamic policy management settings bound from {@code enterprise.security.policy.*}.
  */
 @ConfigurationProperties(prefix = "enterprise.security.policy")
 public class PolicyProperties {
@@ -32,6 +31,7 @@ public class PolicyProperties {
 
 		/** Application-provided {@code PolicyEngine} bean. */
 		CUSTOM
+
 	}
 
 	/**
@@ -44,6 +44,7 @@ public class PolicyProperties {
 
 		/** Application-provided {@code PolicyStorage} bean. */
 		CUSTOM
+
 	}
 
 	/**
@@ -52,14 +53,13 @@ public class PolicyProperties {
 	private boolean enabled = false;
 
 	/**
-	 * Policy evaluation provider. Defaults to the framework-provided internal
-	 * engine.
+	 * Policy evaluation provider. Defaults to the framework-provided internal engine.
 	 */
 	private PolicyProvider provider = PolicyProvider.INTERNAL;
 
 	/**
-	 * Policy storage provider. Has no unsafe implicit default; required when
-	 * policy management is enabled. Supported values: jpa, custom.
+	 * Policy storage provider. Has no unsafe implicit default; required when policy
+	 * management is enabled. Supported values: jpa, custom.
 	 */
 	@NotNull(groups = ValidationGroups.Policy.class, message = ValidationMessages.POLICY_STORAGE_REQUIRED)
 	private PolicyStorageType storage;
@@ -90,8 +90,7 @@ public class PolicyProperties {
 
 	@Override
 	public String toString() {
-		return "PolicyProperties[enabled=" + enabled
-				+ ", provider=" + provider
-				+ ", storage=" + storage + "]";
+		return "PolicyProperties[enabled=" + enabled + ", provider=" + provider + ", storage=" + storage + "]";
 	}
+
 }

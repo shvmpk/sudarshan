@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class SsoProperties {
 
 	/**
-	 * Enables SSO/single-logout integration managed through Keycloak. Disabled
-	 * by default.
+	 * Enables SSO/single-logout integration managed through Keycloak. Disabled by
+	 * default.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class SsoProperties {
 	public String toString() {
 		return "SsoProperties[enabled=" + enabled + "]";
 	}
+
 }

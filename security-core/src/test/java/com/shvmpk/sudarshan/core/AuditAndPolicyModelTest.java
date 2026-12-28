@@ -52,14 +52,14 @@ class AuditAndPolicyModelTest {
 		Instant before = Instant.now();
 
 		AuditEvent event = AuditEvent.builder(AuditCategory.AUTHORIZATION, "ACCESS_DENIED", AuditOutcome.DENIED)
-				.actorId("user-42")
-				.target("/api/reports")
-				.tenantId("tenant-1")
-				.applicationId("reporting")
-				.sourceIp("203.0.113.10")
-				.correlationId(CorrelationId.generate())
-				.metadata(metadata)
-				.build();
+			.actorId("user-42")
+			.target("/api/reports")
+			.tenantId("tenant-1")
+			.applicationId("reporting")
+			.sourceIp("203.0.113.10")
+			.correlationId(CorrelationId.generate())
+			.metadata(metadata)
+			.build();
 		Instant after = Instant.now();
 
 		entries.add("mutated-after-build");
@@ -89,9 +89,9 @@ class AuditAndPolicyModelTest {
 	void auditEventSupportsExplicitValuesAndRejectsUnsafeInput() {
 		Instant fixed = Instant.parse("2026-12-18T10:00:00Z");
 		AuditEvent event = AuditEvent.builder(AuditCategory.AUTHENTICATION, "LOGIN", AuditOutcome.SUCCESS)
-				.eventId("event-123")
-				.timestamp(fixed)
-				.build();
+			.eventId("event-123")
+			.timestamp(fixed)
+			.build();
 
 		assertEquals("event-123", event.eventId());
 		assertEquals(fixed, event.timestamp());
@@ -102,12 +102,13 @@ class AuditAndPolicyModelTest {
 				() -> AuditEvent.builder(AuditCategory.AUTHENTICATION, " ", AuditOutcome.SUCCESS).build());
 		assertThrows(IllegalArgumentException.class,
 				() -> AuditEvent.builder(AuditCategory.AUTHENTICATION, "LOGIN", AuditOutcome.SUCCESS)
-						.eventId("bad id").build());
+					.eventId("bad id")
+					.build());
 		assertThrows(IllegalArgumentException.class,
 				() -> AuditEvent.builder(AuditCategory.AUTHENTICATION, "LOGIN", AuditOutcome.SUCCESS)
-						.metadata(" ", "value").build());
-		assertThrows(NullPointerException.class,
-				() -> AuditEvent.builder(null, "LOGIN", AuditOutcome.SUCCESS).build());
+					.metadata(" ", "value")
+					.build());
+		assertThrows(NullPointerException.class, () -> AuditEvent.builder(null, "LOGIN", AuditOutcome.SUCCESS).build());
 	}
 
 	@Test
@@ -129,8 +130,7 @@ class AuditAndPolicyModelTest {
 	void auditPublisherPropagatesEventsAndValidatesRequiredEvents() {
 		AtomicReference<AuditEvent> captured = new AtomicReference<>();
 		AuditPublisher publisher = captured::set;
-		AuditEvent event = AuditEvent.of(AuditCategory.ADMINISTRATIVE, "IDENTITY_USER_CREATE",
-				AuditOutcome.SUCCESS);
+		AuditEvent event = AuditEvent.of(AuditCategory.ADMINISTRATIVE, "IDENTITY_USER_CREATE", AuditOutcome.SUCCESS);
 
 		publisher.publish(event);
 		assertEquals(event, captured.get());
@@ -186,11 +186,11 @@ class AuditAndPolicyModelTest {
 		attributes.put("path", "/api/reports");
 
 		TenantResolutionRequest request = TenantResolutionRequest.builder()
-				.authentication(AuthenticationContext.of("user-42"))
-				.host("tenant-one.example.test")
-				.headers(headers)
-				.attributes(attributes)
-				.build();
+			.authentication(AuthenticationContext.of("user-42"))
+			.host("tenant-one.example.test")
+			.headers(headers)
+			.attributes(attributes)
+			.build();
 
 		headerValues.add("tenant-two");
 		attributes.put("other", "value");
@@ -198,8 +198,7 @@ class AuditAndPolicyModelTest {
 		assertEquals(List.of("tenant-one"), request.headerValues("x-tenant-id"));
 		assertEquals(List.of("tenant-one"), request.headerValues("X-TENANT-ID"));
 		assertEquals(List.of("x-tenant-id"), new ArrayList<>(request.headers().keySet()));
-		assertThrows(UnsupportedOperationException.class,
-				() -> request.headers().put("x-extra", List.of("value")));
+		assertThrows(UnsupportedOperationException.class, () -> request.headers().put("x-extra", List.of("value")));
 		assertThrows(UnsupportedOperationException.class,
 				() -> ((List<String>) request.headers().get("x-tenant-id")).add("tenant-two"));
 		assertFalse(request.attributes().containsKey("other"));
@@ -212,8 +211,7 @@ class AuditAndPolicyModelTest {
 				() -> TenantResolutionRequest.builder().header("X-Bad", "line\nbreak").build());
 		assertThrows(IllegalArgumentException.class,
 				() -> TenantResolutionRequest.builder().header("X-Duplicate", "a").header("x-duplicate", "b").build());
-		assertThrows(IllegalArgumentException.class,
-				() -> TenantResolutionRequest.builder().host(" ").build());
+		assertThrows(IllegalArgumentException.class, () -> TenantResolutionRequest.builder().host(" ").build());
 		assertTrue(TenantResolutionRequest.builder().build().authentication().isEmpty());
 		assertTrue(TenantResolutionRequest.builder().build().host().isEmpty());
 	}
@@ -229,9 +227,10 @@ class AuditAndPolicyModelTest {
 		PolicyEngine engine = candidate -> AuthorizationDecision.abstain("NO_APPLICABLE_POLICY");
 
 		assertEquals("finance", provider.provideAttributes(request).get("department"));
-		assertEquals(TenantContext.of("tenant-1"), resolver.resolve(TenantResolutionRequest.builder()
-				.authentication(principal).build()).orElseThrow());
+		assertEquals(TenantContext.of("tenant-1"),
+				resolver.resolve(TenantResolutionRequest.builder().authentication(principal).build()).orElseThrow());
 		assertEquals(DecisionOutcome.ABSTAIN, engine.evaluate(request).outcome());
 		assertEquals(3, TenantIsolationMode.values().length);
 	}
+
 }

@@ -24,12 +24,14 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Minimal in-process SMTP listener for integration tests that need to verify
- * Keycloak email delivery (for example required-actions invitations) without
- * adding a mail server container or external dependency.
+ * Minimal in-process SMTP listener for integration tests that need to verify Keycloak
+ * email delivery (for example required-actions invitations) without adding a mail server
+ * container or external dependency.
  *
- * <p>Captures envelopes and message data in memory; nothing is written to
- * logs or disk so test-only recipient data and links stay out of output.</p>
+ * <p>
+ * Captures envelopes and message data in memory; nothing is written to logs or disk so
+ * test-only recipient data and links stay out of output.
+ * </p>
  */
 public final class MiniSmtpServer implements AutoCloseable {
 
@@ -197,6 +199,7 @@ public final class MiniSmtpServer implements AutoCloseable {
 
 	/**
 	 * Captured SMTP message envelope and payload.
+	 *
 	 * @param sender envelope sender address
 	 * @param recipients envelope recipient addresses
 	 * @param data raw message data without dot-stuffing or terminator

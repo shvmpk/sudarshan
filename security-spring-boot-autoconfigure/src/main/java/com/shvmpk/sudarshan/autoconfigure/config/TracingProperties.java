@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class TracingProperties {
 
 	/**
-	 * Enables framework Micrometer Tracing integration. Disabled by default;
-	 * disabled tracing registers no tracing bridges or exporters.
+	 * Enables framework Micrometer Tracing integration. Disabled by default; disabled
+	 * tracing registers no tracing bridges or exporters.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class TracingProperties {
 	public String toString() {
 		return "TracingProperties[enabled=" + enabled + "]";
 	}
+
 }

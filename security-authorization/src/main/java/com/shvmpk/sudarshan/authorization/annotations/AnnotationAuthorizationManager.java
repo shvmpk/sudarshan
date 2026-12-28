@@ -14,13 +14,15 @@ import org.springframework.security.authorization.AuthorizationResult;
 import org.springframework.security.core.Authentication;
 
 /**
- * Spring Security method-security {@link AuthorizationManager} bridging
- * framework authorization annotations to {@link MethodAuthorizationEvaluator}
- * through the central coordinator.
+ * Spring Security method-security {@link AuthorizationManager} bridging framework
+ * authorization annotations to {@link MethodAuthorizationEvaluator} through the central
+ * coordinator.
  *
- * <p>Missing, anonymous, or untrusted principals and any evaluator failure
- * return a denial result so method security throws
- * {@code AuthorizationDeniedException} rather than allowing the invocation.</p>
+ * <p>
+ * Missing, anonymous, or untrusted principals and any evaluator failure return a denial
+ * result so method security throws {@code AuthorizationDeniedException} rather than
+ * allowing the invocation.
+ * </p>
  */
 public final class AnnotationAuthorizationManager implements AuthorizationManager<MethodInvocation> {
 

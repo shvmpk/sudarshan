@@ -3,14 +3,15 @@ package com.shvmpk.sudarshan.abac.attribute;
 import java.util.Collection;
 
 /**
- * Mutable registry of application-defined ABAC attributes backed by immutable
- * versioned snapshots.
+ * Mutable registry of application-defined ABAC attributes backed by immutable versioned
+ * snapshots.
  *
- * <p>Implementations must apply registrations atomically, increment
- * {@link #revision()} on every effective change, and never expose partially
- * updated definitions. Applications supply all attribute names, categories,
- * types, and mappings; none are predefined beyond generic framework context
- * attributes.</p>
+ * <p>
+ * Implementations must apply registrations atomically, increment {@link #revision()} on
+ * every effective change, and never expose partially updated definitions. Applications
+ * supply all attribute names, categories, types, and mappings; none are predefined beyond
+ * generic framework context attributes.
+ * </p>
  */
 public interface AbacAttributeRegistry {
 
@@ -27,9 +28,8 @@ public interface AbacAttributeRegistry {
 	AbacAttributeSnapshot snapshot();
 
 	/**
-	 * Registers a definition. Registering an identical definition is
-	 * idempotent; registering a different definition for the same canonical
-	 * name replaces it.
+	 * Registers a definition. Registering an identical definition is idempotent;
+	 * registering a different definition for the same canonical name replaces it.
 	 * @param definition attribute definition
 	 */
 	void register(AbacAttributeDefinition definition);

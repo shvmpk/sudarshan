@@ -17,15 +17,16 @@ import com.shvmpk.sudarshan.core.authorization.Permission;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * Group {@link AuthorizationContributor} evaluating required group membership
- * and group-to-role/group-to-permission mappings through a versioned snapshot.
+ * Group {@link AuthorizationContributor} evaluating required group membership and
+ * group-to-role/group-to-permission mappings through a versioned snapshot.
  *
- * <p>Missing required group membership denies explicitly. Group-derived role
- * and permission grants allow only when all requirements they can satisfy are
- * met; otherwise this contributor abstains so other strategies (such as RBAC)
- * can satisfy the requirement without conflicting explicit denies. Missing,
- * invalid, or failing membership sources deny rather than abstain into an
- * allow.</p>
+ * <p>
+ * Missing required group membership denies explicitly. Group-derived role and permission
+ * grants allow only when all requirements they can satisfy are met; otherwise this
+ * contributor abstains so other strategies (such as RBAC) can satisfy the requirement
+ * without conflicting explicit denies. Missing, invalid, or failing membership sources
+ * deny rather than abstain into an allow.
+ * </p>
  */
 public final class GroupAuthorizationContributor implements AuthorizationContributor {
 
@@ -42,8 +43,8 @@ public final class GroupAuthorizationContributor implements AuthorizationContrib
 	}
 
 	/**
-	 * Creates a contributor combining the default trusted group source with
-	 * additional configured trusted sources.
+	 * Creates a contributor combining the default trusted group source with additional
+	 * configured trusted sources.
 	 * @param registry group mapping registry
 	 * @param additionalSources additional trusted group membership sources
 	 */
@@ -66,8 +67,7 @@ public final class GroupAuthorizationContributor implements AuthorizationContrib
 
 			GroupMappingSnapshot snapshot = this.registry.snapshot();
 			var requestTenant = request.tenant();
-			var effectiveGroups = snapshot.effectiveGroups(this.membershipResolver.resolve(request),
-					requestTenant);
+			var effectiveGroups = snapshot.effectiveGroups(this.membershipResolver.resolve(request), requestTenant);
 
 			if (!requiredGroups.isEmpty()
 					&& !snapshot.satisfiesGroups(effectiveGroups, requiredGroups, requestTenant)) {
@@ -79,8 +79,7 @@ public final class GroupAuthorizationContributor implements AuthorizationContrib
 				allowReasons.add(GroupReasonCodes.GROUP_REQUIREMENT_SATISFIED);
 			}
 			if (!requiredRoles.isEmpty()) {
-				if (!satisfiesRoles(snapshot.rolesFor(effectiveGroups, requestTenant), requiredRoles,
-						requestTenant)) {
+				if (!satisfiesRoles(snapshot.rolesFor(effectiveGroups, requestTenant), requiredRoles, requestTenant)) {
 					return AuthorizationDecision.abstain(GroupReasonCodes.GROUP_ROLE_NOT_GRANTED);
 				}
 				allowReasons.add(GroupReasonCodes.GROUP_ROLE_SATISFIED);
@@ -123,9 +122,8 @@ public final class GroupAuthorizationContributor implements AuthorizationContrib
 		return true;
 	}
 
-	private static boolean tenantActive(Optional<TenantContext> scopedTenant,
-			Optional<TenantContext> requestTenant) {
-		return scopedTenant.isEmpty()
-				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+	private static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
+		return scopedTenant.isEmpty() || (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
 	}
+
 }

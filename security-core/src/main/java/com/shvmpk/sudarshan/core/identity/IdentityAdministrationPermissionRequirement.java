@@ -10,12 +10,13 @@ import com.shvmpk.sudarshan.core.authorization.Resource;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable explicit authorization requirement for an administrative identity
- * operation.
+ * Immutable explicit authorization requirement for an administrative identity operation.
  *
- * <p>An application supplies every identifier here: the resource, the action,
- * and at least one required permission. The framework never embeds permission
- * or business resource catalogs.</p>
+ * <p>
+ * An application supplies every identifier here: the resource, the action, and at least
+ * one required permission. The framework never embeds permission or business resource
+ * catalogs.
+ * </p>
  *
  * @param resource application-defined resource being administered
  * @param action application-defined action

@@ -9,14 +9,15 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies secrets and service URLs are not exposed by configuration
- * {@code toString()} representations while remaining usable by the framework.
+ * Verifies secrets and service URLs are not exposed by configuration {@code toString()}
+ * representations while remaining usable by the framework.
  */
 class ConfigurationRedactionTest {
 
 	private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
 		.withUserConfiguration(ConfigurationTestSupport.AllPropertiesConfiguration.class)
-		.withPropertyValues(ConfigurationTestSupport.propertyValuesAsPairs(ConfigurationTestSupport.allPropertyValues()));
+		.withPropertyValues(
+				ConfigurationTestSupport.propertyValuesAsPairs(ConfigurationTestSupport.allPropertyValues()));
 
 	@Test
 	void secretsAndServiceUrlsAreRedactedFromToString() {
@@ -88,4 +89,5 @@ class ConfigurationRedactionTest {
 			assertTrue(context.getBean(OpenApiProperties.class).toString().contains("enabled=true"));
 		});
 	}
+
 }

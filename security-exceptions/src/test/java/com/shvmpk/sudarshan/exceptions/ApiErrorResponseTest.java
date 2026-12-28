@@ -16,8 +16,8 @@ class ApiErrorResponseTest {
 		ApiErrorResponse response = new ApiErrorResponse(timestamp, 403, "FORBIDDEN", "Insufficient permissions.",
 				"/api/reports", "request-id");
 
-		JsonNode json = ErrorContractTestSupport.JSON_MAPPER.readTree(
-				ErrorContractTestSupport.JSON_MAPPER.writeValueAsString(response));
+		JsonNode json = ErrorContractTestSupport.JSON_MAPPER
+			.readTree(ErrorContractTestSupport.JSON_MAPPER.writeValueAsString(response));
 
 		assertEquals(Instant.parse("2026-12-18T10:00:00Z"), Instant.parse(json.get("timestamp").asString()));
 		assertEquals(403, json.get("status").asInt());
@@ -31,20 +31,20 @@ class ApiErrorResponseTest {
 	@Test
 	void rejectsInvalidRequiredFields() {
 		Instant timestamp = Instant.parse("2026-12-18T10:00:00Z");
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(null, 403, "FORBIDDEN",
-				"Insufficient permissions.", "/api", "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 399, "FORBIDDEN",
-				"Insufficient permissions.", "/api", "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 600, "FORBIDDEN",
-				"Insufficient permissions.", "/api", "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 403, " ",
-				"Insufficient permissions.", "/api", "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN", " ",
-				"/api", "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN",
-				"Insufficient permissions.", null, "id"));
-		assertThrows(IllegalArgumentException.class, () -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN",
-				"Insufficient permissions.", "/api", " "));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(null, 403, "FORBIDDEN", "Insufficient permissions.", "/api", "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 399, "FORBIDDEN", "Insufficient permissions.", "/api", "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 600, "FORBIDDEN", "Insufficient permissions.", "/api", "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 403, " ", "Insufficient permissions.", "/api", "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN", " ", "/api", "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN", "Insufficient permissions.", null, "id"));
+		assertThrows(IllegalArgumentException.class,
+				() -> new ApiErrorResponse(timestamp, 403, "FORBIDDEN", "Insufficient permissions.", "/api", " "));
 	}
 
 }

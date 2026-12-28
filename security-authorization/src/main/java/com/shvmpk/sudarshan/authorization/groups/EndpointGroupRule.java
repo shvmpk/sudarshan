@@ -10,12 +10,14 @@ import java.util.Set;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Declarative endpoint group rule: an HTTP path pattern and optional HTTP
- * methods protected by one or more required groups.
+ * Declarative endpoint group rule: an HTTP path pattern and optional HTTP methods
+ * protected by one or more required groups.
  *
- * <p>The route matcher itself is applied by the web auto-configuration; this
- * model stays web-framework-neutral so applications can declare rules as
- * ordered beans without hardcoded framework groups.</p>
+ * <p>
+ * The route matcher itself is applied by the web auto-configuration; this model stays
+ * web-framework-neutral so applications can declare rules as ordered beans without
+ * hardcoded framework groups.
+ * </p>
  */
 public final class EndpointGroupRule {
 
@@ -42,8 +44,7 @@ public final class EndpointGroupRule {
 	}
 
 	/**
-	 * Creates a builder for a rule matching the path pattern on any HTTP
-	 * method.
+	 * Creates a builder for a rule matching the path pattern on any HTTP method.
 	 * @param pathPattern Ant-style path pattern starting with {@code /}
 	 * @return rule builder
 	 */
@@ -89,8 +90,7 @@ public final class EndpointGroupRule {
 		if (!value.startsWith("/")) {
 			throw new IllegalArgumentException("pathPattern must start with /");
 		}
-		if (value.indexOf('?') >= 0 || value.indexOf('#') >= 0 || value.indexOf('\\') >= 0
-				|| value.contains("//")) {
+		if (value.indexOf('?') >= 0 || value.indexOf('#') >= 0 || value.indexOf('\\') >= 0 || value.contains("//")) {
 			throw new IllegalArgumentException("pathPattern contains unsupported characters");
 		}
 		for (int index = 0; index < value.length(); index++) {
@@ -207,5 +207,7 @@ public final class EndpointGroupRule {
 		public EndpointGroupRule build() {
 			return new EndpointGroupRule(this.pathPattern, this.httpMethods, this.requiredGroups);
 		}
+
 	}
+
 }

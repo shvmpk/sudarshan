@@ -32,10 +32,11 @@ import org.springframework.util.ClassUtils;
 /**
  * Validates bound Sudarshan configuration before feature beans are created.
  *
- * <p>Already-active Jakarta validation groups are evaluated first, followed by
- * cross-property startup rules and missing-module checks. Every message is
- * sanitized: rejected values, credentials, and URLs never appear in the
- * output.</p>
+ * <p>
+ * Already-active Jakarta validation groups are evaluated first, followed by
+ * cross-property startup rules and missing-module checks. Every message is sanitized:
+ * rejected values, credentials, and URLs never appear in the output.
+ * </p>
  */
 public final class SudarshanConfigurationValidator {
 
@@ -77,8 +78,8 @@ public final class SudarshanConfigurationValidator {
 	private final Validator validator;
 
 	/**
-	 * Creates a validator that checks class presence using the thread context
-	 * class loader.
+	 * Creates a validator that checks class presence using the thread context class
+	 * loader.
 	 */
 	public SudarshanConfigurationValidator() {
 		this(name -> ClassUtils.isPresent(name, null));
@@ -282,8 +283,8 @@ public final class SudarshanConfigurationValidator {
 			URI uri = URI.create(value.trim());
 			String scheme = uri.getScheme();
 			return uri.isAbsolute() && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
-					&& uri.getHost() != null && !uri.getHost().isBlank()
-					&& uri.getRawUserInfo() == null && uri.getRawQuery() == null && uri.getRawFragment() == null;
+					&& uri.getHost() != null && !uri.getHost().isBlank() && uri.getRawUserInfo() == null
+					&& uri.getRawQuery() == null && uri.getRawFragment() == null;
 		}
 		catch (IllegalArgumentException ex) {
 			return false;
@@ -296,8 +297,7 @@ public final class SudarshanConfigurationValidator {
 						configuration.rbac().isEnabled(), AUTHORIZATION_MODULE, AUTHORIZATION_MODULE_CLASS),
 				new ModuleRequirement("group authorization", "enterprise.security.authorization.groups.enabled",
 						configuration.groups().isEnabled(), AUTHORIZATION_MODULE, AUTHORIZATION_MODULE_CLASS),
-				new ModuleRequirement("permission management",
-						"enterprise.security.authorization.permissions.enabled",
+				new ModuleRequirement("permission management", "enterprise.security.authorization.permissions.enabled",
 						configuration.permissions().isEnabled(), AUTHORIZATION_MODULE, AUTHORIZATION_MODULE_CLASS),
 				new ModuleRequirement("authorization annotations",
 						"enterprise.security.authorization.annotations.enabled",
@@ -306,8 +306,8 @@ public final class SudarshanConfigurationValidator {
 						configuration.abac().isEnabled(), ABAC_MODULE, ABAC_MODULE_CLASS),
 				new ModuleRequirement("identity management", "enterprise.security.identity-management.enabled",
 						configuration.identityManagement().isEnabled(), KEYCLOAK_MODULE, KEYCLOAK_MODULE_CLASS),
-				new ModuleRequirement("audit", "enterprise.security.audit.enabled",
-						configuration.audit().isEnabled(), AUDIT_MODULE, AUDIT_MODULE_CLASS),
+				new ModuleRequirement("audit", "enterprise.security.audit.enabled", configuration.audit().isEnabled(),
+						AUDIT_MODULE, AUDIT_MODULE_CLASS),
 				new ModuleRequirement("policy management", "enterprise.security.policy.enabled",
 						configuration.policy().isEnabled(), POLICY_MODULE, POLICY_MODULE_CLASS),
 				new ModuleRequirement("multi-tenancy", "enterprise.security.multitenancy.enabled",
@@ -346,11 +346,11 @@ public final class SudarshanConfigurationValidator {
 		return List.of(configuration.root(), configuration.provider(), configuration.keycloak(),
 				configuration.keycloakAdmin(), configuration.jwt(), configuration.oauth2(), configuration.oidc(),
 				configuration.sso(), configuration.federation(), configuration.cors(), configuration.api(),
-				configuration.openApi(), configuration.authorization(),
-				configuration.rbac(), configuration.groups(), configuration.permissions(),
-				configuration.annotations(), configuration.abac(), configuration.identityManagement(),
-				configuration.audit(), configuration.metrics(), configuration.tracing(), configuration.mfa(),
-				configuration.policy(), configuration.multitenancy(), configuration.opa(), configuration.redis());
+				configuration.openApi(), configuration.authorization(), configuration.rbac(), configuration.groups(),
+				configuration.permissions(), configuration.annotations(), configuration.abac(),
+				configuration.identityManagement(), configuration.audit(), configuration.metrics(),
+				configuration.tracing(), configuration.mfa(), configuration.policy(), configuration.multitenancy(),
+				configuration.opa(), configuration.redis());
 	}
 
 	private record ModuleRequirement(String feature, String property, boolean enabled, String module,

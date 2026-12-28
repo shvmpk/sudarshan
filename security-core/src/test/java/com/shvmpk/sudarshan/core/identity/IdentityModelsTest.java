@@ -17,15 +17,15 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies immutable identity-management models, local validation, defensive
- * copies, and redacted rendering.
+ * Verifies immutable identity-management models, local validation, defensive copies, and
+ * redacted rendering.
  */
 class IdentityModelsTest {
 
 	@Test
 	void profileAndRequestsRedactSensitiveValues() {
-		UserProfile profile = new UserProfile("alice-secret", Optional.of("alice@example.test"),
-				Optional.of("Alice"), Optional.of("Example"), true);
+		UserProfile profile = new UserProfile("alice-secret", Optional.of("alice@example.test"), Optional.of("Alice"),
+				Optional.of("Example"), true);
 		assertFalse(profile.toString().contains("alice-secret"));
 		assertFalse(profile.toString().contains("alice@example.test"));
 		assertFalse(profile.toString().contains("Alice"));
@@ -57,8 +57,7 @@ class IdentityModelsTest {
 		assertFalse(user.toString().contains("123-45-6789"));
 		assertFalse(user.toString().contains("alice@example.test"));
 
-		AccountStatus status = new AccountStatus("user-id-123", "alice-secret", true, false,
-				Set.of("UPDATE_PASSWORD"));
+		AccountStatus status = new AccountStatus("user-id-123", "alice-secret", true, false, Set.of("UPDATE_PASSWORD"));
 		assertFalse(status.toString().contains("user-id-123"));
 		assertFalse(status.toString().contains("alice-secret"));
 		assertTrue(status.toString().contains("requiredActions=1"));
@@ -101,10 +100,8 @@ class IdentityModelsTest {
 		assertEquals(List.of("alpha"), metadata.attributes().get("department"));
 		assertFalse(metadata.attributes().containsKey("injected"));
 		assertEquals(Set.of("VERIFY_EMAIL"), metadata.requiredActions());
-		assertThrows(UnsupportedOperationException.class,
-				() -> metadata.attributes().put("x", List.of("y")));
-		assertThrows(UnsupportedOperationException.class,
-				() -> metadata.attributes().get("department").add("gamma"));
+		assertThrows(UnsupportedOperationException.class, () -> metadata.attributes().put("x", List.of("y")));
+		assertThrows(UnsupportedOperationException.class, () -> metadata.attributes().get("department").add("gamma"));
 		assertThrows(UnsupportedOperationException.class, () -> metadata.requiredActions().add("x"));
 		assertTrue(UserMetadata.empty().attributes().isEmpty());
 		assertEquals(Set.of(), UserMetadata.empty().requiredActions());
@@ -112,24 +109,23 @@ class IdentityModelsTest {
 
 	@Test
 	void rejectsInvalidModelInputs() {
-		assertThrows(NullPointerException.class, () -> new UserProfile(null, Optional.empty(), Optional.empty(),
-				Optional.empty(), false));
-		assertThrows(IllegalArgumentException.class, () -> new UserProfile("   ", Optional.empty(),
-				Optional.empty(), Optional.empty(), false));
-		assertThrows(IllegalArgumentException.class, () -> new UserProfile("alice\n", Optional.empty(),
-				Optional.empty(), Optional.empty(), false));
-		assertThrows(NullPointerException.class, () -> new UserProfile("alice", null, Optional.empty(),
-				Optional.empty(), false));
-		assertThrows(IllegalArgumentException.class, () -> new UserProfile("alice", Optional.of("  "),
-				Optional.empty(), Optional.empty(), false));
-		assertThrows(NullPointerException.class, () -> new UserRegistrationRequest(null, true,
-				UserMetadata.empty()));
-		assertThrows(NullPointerException.class, () -> new UserRegistrationRequest(UserProfile.of("alice"), true,
-				null));
+		assertThrows(NullPointerException.class,
+				() -> new UserProfile(null, Optional.empty(), Optional.empty(), Optional.empty(), false));
+		assertThrows(IllegalArgumentException.class,
+				() -> new UserProfile("   ", Optional.empty(), Optional.empty(), Optional.empty(), false));
+		assertThrows(IllegalArgumentException.class,
+				() -> new UserProfile("alice\n", Optional.empty(), Optional.empty(), Optional.empty(), false));
+		assertThrows(NullPointerException.class,
+				() -> new UserProfile("alice", null, Optional.empty(), Optional.empty(), false));
+		assertThrows(IllegalArgumentException.class,
+				() -> new UserProfile("alice", Optional.of("  "), Optional.empty(), Optional.empty(), false));
+		assertThrows(NullPointerException.class, () -> new UserRegistrationRequest(null, true, UserMetadata.empty()));
+		assertThrows(NullPointerException.class,
+				() -> new UserRegistrationRequest(UserProfile.of("alice"), true, null));
 		assertThrows(NullPointerException.class, () -> new IdentityUser("id", null, true, UserMetadata.empty()));
 		assertThrows(IllegalArgumentException.class, () -> new AccountStatus("", "alice", true, true, Set.of()));
-		assertThrows(IllegalArgumentException.class, () -> new AccountStatus("id", "alice", true, true,
-				Set.of("bad action")));
+		assertThrows(IllegalArgumentException.class,
+				() -> new AccountStatus("id", "alice", true, true, Set.of("bad action")));
 		assertThrows(IllegalArgumentException.class, () -> new IdentityRole("", "role", Optional.empty()));
 		assertThrows(IllegalArgumentException.class, () -> IdentityRole.client("id", "role", " "));
 	}
@@ -170,8 +166,7 @@ class IdentityModelsTest {
 		});
 		assertThrows(IllegalArgumentException.class,
 				() -> new UserMetadata(Map.of("key", List.of("x".repeat(4097))), Set.of()));
-		assertThrows(IllegalArgumentException.class,
-				() -> new UserMetadata(Map.of(), Set.of("invalid action")));
+		assertThrows(IllegalArgumentException.class, () -> new UserMetadata(Map.of(), Set.of("invalid action")));
 	}
 
 	@Test
@@ -225,8 +220,7 @@ class IdentityModelsTest {
 		assertThrows(IllegalArgumentException.class, () -> UserSearchQuery.builder().maxResults(1001));
 		assertThrows(IllegalArgumentException.class, () -> UserSearchQuery.builder().username(" "));
 		assertThrows(IllegalArgumentException.class, () -> UserSearchQuery.builder().email("a".repeat(321)));
-		assertThrows(IllegalArgumentException.class, () -> UserSearchQuery.builder()
-			.search("line\nbreak"));
+		assertThrows(IllegalArgumentException.class, () -> UserSearchQuery.builder().search("line\nbreak"));
 	}
 
 }

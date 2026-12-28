@@ -16,13 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies PolicyEngine pluggability, decision propagation, fail-closed error
- * handling, and deny-by-default composition.
+ * Verifies PolicyEngine pluggability, decision propagation, fail-closed error handling,
+ * and deny-by-default composition.
  */
 class PolicyAuthorizationContributorTest {
 
-	private final AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"),
-			"report", "read", Permission.of("report:read"));
+	private final AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report",
+			"read", Permission.of("report:read"));
 
 	@Test
 	void delegatesToPluggableEngineAndPreservesDecisions() {
@@ -50,8 +50,7 @@ class PolicyAuthorizationContributorTest {
 		assertEquals(List.of(PolicyReasonCodes.POLICY_ENGINE_UNAVAILABLE), unavailable.reasonCodes());
 
 		PolicyEngine nullDecision = candidate -> null;
-		AuthorizationDecision nullResult = new PolicyAuthorizationContributor(nullDecision).evaluate(
-				this.request);
+		AuthorizationDecision nullResult = new PolicyAuthorizationContributor(nullDecision).evaluate(this.request);
 		assertTrue(nullResult.isDenied());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_EVALUATION_FAILED), nullResult.reasonCodes());
 

@@ -12,10 +12,11 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Declared value type of a registered ABAC attribute.
  *
- * <p>Resolved values are validated against the registered type and normalized
- * to immutable values before evaluation. Values of the wrong type are rejected
- * rather than coerced, so unvalidated client input cannot become a trusted
- * attribute.</p>
+ * <p>
+ * Resolved values are validated against the registered type and normalized to immutable
+ * values before evaluation. Values of the wrong type are rejected rather than coerced, so
+ * unvalidated client input cannot become a trusted attribute.
+ * </p>
  */
 public enum AbacValueType {
 

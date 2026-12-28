@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional registration and fail-closed behavior of the central
- * authorization coordinator.
+ * Verifies conditional registration and fail-closed behavior of the central authorization
+ * coordinator.
  */
 class SudarshanAuthorizationAutoConfigurationTest {
 
@@ -63,8 +63,7 @@ class SudarshanAuthorizationAutoConfigurationTest {
 			assertTrue(coordinator.contributors().isEmpty());
 			assertTrue(context.getBeansOfType(AuthorizationContributor.class).isEmpty());
 
-			AuthorizationDecision decision = coordinator.authorize(
-					request(Permission.of("REPORT_READ"), false));
+			AuthorizationDecision decision = coordinator.authorize(request(Permission.of("REPORT_READ"), false));
 
 			assertTrue(decision.isDenied());
 			assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), decision.reasonCodes());
@@ -81,13 +80,11 @@ class SudarshanAuthorizationAutoConfigurationTest {
 						context.getBean(AuthorizationCoordinator.class));
 				assertEquals(2, coordinator.contributors().size());
 
-				AuthorizationDecision allowed = coordinator.authorize(
-						request(Permission.of("REPORT_READ"), false));
+				AuthorizationDecision allowed = coordinator.authorize(request(Permission.of("REPORT_READ"), false));
 				assertTrue(allowed.isAllowed());
 				assertEquals(List.of("PERMISSION_MATCHED"), allowed.reasonCodes());
 
-				AuthorizationDecision denied = coordinator.authorize(
-						request(Permission.of("REPORT_READ"), true));
+				AuthorizationDecision denied = coordinator.authorize(request(Permission.of("REPORT_READ"), true));
 				assertTrue(denied.isDenied());
 				assertEquals(List.of("RESOURCE_RESTRICTED"), denied.reasonCodes());
 
@@ -104,7 +101,8 @@ class SudarshanAuthorizationAutoConfigurationTest {
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				assertEquals(1, context.getBeansOfType(AuthorizationCoordinator.class).size());
-				assertSame(context.getBean("customAuthorizationCoordinator"), context.getBean(AuthorizationCoordinator.class));
+				assertSame(context.getBean("customAuthorizationCoordinator"),
+						context.getBean(AuthorizationCoordinator.class));
 				assertFalse(context.containsBean("authorizationCoordinator"));
 
 				AuthorizationDecision decision = context.getBean(AuthorizationCoordinator.class)
@@ -128,16 +126,15 @@ class SudarshanAuthorizationAutoConfigurationTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@Configuration(proxyBeanMethods = false)

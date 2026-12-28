@@ -45,9 +45,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional group-authorization bean registration, trusted
- * membership-source combination, group mapping evaluation, independence from
- * RBAC, composition with RBAC, and application overrides.
+ * Verifies conditional group-authorization bean registration, trusted membership-source
+ * combination, group mapping evaluation, independence from RBAC, composition with RBAC,
+ * and application overrides.
  */
 class SudarshanGroupsAutoConfigurationTest {
 
@@ -75,18 +75,16 @@ class SudarshanGroupsAutoConfigurationTest {
 
 	@Test
 	void enabledGroupsRegisterBeansAndEvaluateGroupsRolesAndPermissions() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertInstanceOf(DefaultGroupMappingRegistry.class,
-						context.getBean(GroupMappingRegistry.class));
+				assertInstanceOf(DefaultGroupMappingRegistry.class, context.getBean(GroupMappingRegistry.class));
 				GroupAuthorizationContributor contributor = context.getBean(GroupAuthorizationContributor.class);
 				assertInstanceOf(GroupAuthorizationGuard.class, context.getBean(GroupAuthorizationGuard.class));
 				assertInstanceOf(GroupRoleGrantSource.class, context.getBean(GroupRoleGrantSource.class));
-				assertInstanceOf(GroupPermissionGrantSource.class,
-						context.getBean(GroupPermissionGrantSource.class));
+				assertInstanceOf(GroupPermissionGrantSource.class, context.getBean(GroupPermissionGrantSource.class));
 				GroupEndpointAuthorizationCustomizer customizer = context
 					.getBean(GroupEndpointAuthorizationCustomizer.class);
 				assertEquals(1, customizer.getOrder());
@@ -103,8 +101,8 @@ class SudarshanGroupsAutoConfigurationTest {
 				registry.mapPermission(finance, Permission.of("REPORT_READ"));
 
 				AuthenticationContext principal = AuthenticationContext.builder("alice").group("ACCOUNTS").build();
-				AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal,
-						Resource.of("report"), Action.of("READ"));
+				AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, Resource.of("report"),
+						Action.of("READ"));
 				GroupAuthorizationAttributes.requiredGroups(request, List.of(GroupRequirement.group("FINANCE")));
 				RbacAuthorizationAttributes.requiredRoles(request,
 						List.of(RoleRequirement.configured("FINANCE_VIEWER")));
@@ -117,10 +115,10 @@ class SudarshanGroupsAutoConfigurationTest {
 
 	@Test
 	void groupMappingsComposeWithRbacWhenBothFeaturesAreEnabled() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true",
-				"enterprise.security.authorization.rbac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true",
+					"enterprise.security.authorization.rbac.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				GroupMappingRegistry groupRegistry = context.getBean(GroupMappingRegistry.class);
@@ -138,16 +136,17 @@ class SudarshanGroupsAutoConfigurationTest {
 
 				assertTrue(coordinator.authorize(permissionRequest(principal, "GROUP_REPORT_EXPORT")).isAllowed());
 				assertTrue(coordinator.authorize(permissionRequest(principal, "ROLE_REPORT_READ")).isAllowed());
-				assertTrue(coordinator.authorize(permissionRequest(
-						AuthenticationContext.of("service-1"), "ROLE_REPORT_READ")).isDenied());
+				assertTrue(coordinator
+					.authorize(permissionRequest(AuthenticationContext.of("service-1"), "ROLE_REPORT_READ"))
+					.isDenied());
 			});
 	}
 
 	@Test
 	void configuredGroupMembershipSourcesAreCombinedWithDefaultSource() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true")
 			.withUserConfiguration(CustomGroupMembershipSourceConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -155,27 +154,25 @@ class SudarshanGroupsAutoConfigurationTest {
 				registry.mapPermission(Group.of("AUDITOR"), Permission.of("AUDIT_READ"));
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
-				assertTrue(coordinator.authorize(permissionRequest(
-						AuthenticationContext.of("service-1"), "AUDIT_READ")).isAllowed());
+				assertTrue(coordinator.authorize(permissionRequest(AuthenticationContext.of("service-1"), "AUDIT_READ"))
+					.isAllowed());
 			});
 	}
 
 	@Test
 	void applicationBeansReplaceFrameworkGroupDefaults() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true")
 			.withUserConfiguration(CustomGroupsBeansConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertSame(context.getBean("customGroupMappingRegistry"),
-						context.getBean(GroupMappingRegistry.class));
+				assertSame(context.getBean("customGroupMappingRegistry"), context.getBean(GroupMappingRegistry.class));
 				assertSame(context.getBean("customGroupAuthorizationContributor"),
 						context.getBean(GroupAuthorizationContributor.class));
 				assertSame(context.getBean("customGroupAuthorizationGuard"),
 						context.getBean(GroupAuthorizationGuard.class));
-				assertSame(context.getBean("customGroupRoleGrantSource"),
-						context.getBean(GroupRoleGrantSource.class));
+				assertSame(context.getBean("customGroupRoleGrantSource"), context.getBean(GroupRoleGrantSource.class));
 				assertSame(context.getBean("customGroupPermissionGrantSource"),
 						context.getBean(GroupPermissionGrantSource.class));
 				assertSame(context.getBean("customGroupEndpointAuthorizationCustomizer"),
@@ -196,16 +193,15 @@ class SudarshanGroupsAutoConfigurationTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@Configuration(proxyBeanMethods = false)

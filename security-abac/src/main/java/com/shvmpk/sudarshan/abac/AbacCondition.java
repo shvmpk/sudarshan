@@ -15,11 +15,13 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable ABAC condition evaluated against resolved attributes.
  *
- * <p>Built-in conditions compare an attribute against literals or another
- * attribute through {@link AbacOperator}. Application-specific conditions use
- * {@link #custom(String, Map)} and a matching {@link AbacConditionEvaluator}
- * bean. Missing attributes never satisfy an ordinary comparison; they cause
- * evaluation to deny so absent providers cannot silently allow access.</p>
+ * <p>
+ * Built-in conditions compare an attribute against literals or another attribute through
+ * {@link AbacOperator}. Application-specific conditions use {@link #custom(String, Map)}
+ * and a matching {@link AbacConditionEvaluator} bean. Missing attributes never satisfy an
+ * ordinary comparison; they cause evaluation to deny so absent providers cannot silently
+ * allow access.
+ * </p>
  */
 public final class AbacCondition {
 
@@ -33,8 +35,8 @@ public final class AbacCondition {
 
 	private final Map<String, Object> parameters;
 
-	private AbacCondition(AbacOperator operator, String attribute, List<AbacOperand> operands,
-			String customType, Map<String, Object> parameters) {
+	private AbacCondition(AbacOperator operator, String attribute, List<AbacOperand> operands, String customType,
+			Map<String, Object> parameters) {
 		Objects.requireNonNull(operator, "operator must not be null");
 		String normalizedAttribute = ImmutableData.requireToken(attribute, "condition attribute", 255);
 		List<AbacOperand> copy = new ArrayList<>();
@@ -104,8 +106,8 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition equalsAttribute(String attribute, Object expected) {
-		return new AbacCondition(AbacOperator.EQUALS, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.EQUALS, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
@@ -126,8 +128,8 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition notEquals(String attribute, Object expected) {
-		return new AbacCondition(AbacOperator.NOT_EQUALS, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.NOT_EQUALS, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
@@ -149,13 +151,12 @@ public final class AbacCondition {
 	 */
 	public static AbacCondition in(String attribute, Collection<?> expected) {
 		Objects.requireNonNull(expected, "expected must not be null");
-		return new AbacCondition(AbacOperator.IN, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.IN, attribute, List.of(new AbacOperand.LiteralOperand(expected)), null,
+				null);
 	}
 
 	/**
-	 * Creates a membership condition where allowed values come from another
-	 * attribute.
+	 * Creates a membership condition where allowed values come from another attribute.
 	 * @param attribute subject attribute name
 	 * @param collectionAttribute attribute holding allowed values
 	 * @return condition
@@ -173,13 +174,13 @@ public final class AbacCondition {
 	 */
 	public static AbacCondition notIn(String attribute, Collection<?> expected) {
 		Objects.requireNonNull(expected, "expected must not be null");
-		return new AbacCondition(AbacOperator.NOT_IN, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.NOT_IN, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
-	 * Creates a non-membership condition where disallowed values come from
-	 * another attribute.
+	 * Creates a non-membership condition where disallowed values come from another
+	 * attribute.
 	 * @param attribute subject attribute name
 	 * @param collectionAttribute attribute holding disallowed values
 	 * @return condition
@@ -196,13 +197,13 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition contains(String attribute, Object expected) {
-		return new AbacCondition(AbacOperator.CONTAINS, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.CONTAINS, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
-	 * Creates a containment condition where the expected element comes from
-	 * another attribute.
+	 * Creates a containment condition where the expected element comes from another
+	 * attribute.
 	 * @param attribute subject attribute name
 	 * @param elementAttribute attribute holding the expected element
 	 * @return condition
@@ -219,8 +220,8 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition startsWith(String attribute, String prefix) {
-		return new AbacCondition(AbacOperator.STARTS_WITH, attribute,
-				List.of(new AbacOperand.LiteralOperand(prefix)), null, null);
+		return new AbacCondition(AbacOperator.STARTS_WITH, attribute, List.of(new AbacOperand.LiteralOperand(prefix)),
+				null, null);
 	}
 
 	/**
@@ -230,8 +231,8 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition endsWith(String attribute, String suffix) {
-		return new AbacCondition(AbacOperator.ENDS_WITH, attribute,
-				List.of(new AbacOperand.LiteralOperand(suffix)), null, null);
+		return new AbacCondition(AbacOperator.ENDS_WITH, attribute, List.of(new AbacOperand.LiteralOperand(suffix)),
+				null, null);
 	}
 
 	/**
@@ -263,8 +264,8 @@ public final class AbacCondition {
 	 * @return condition
 	 */
 	public static AbacCondition lessThan(String attribute, Number expected) {
-		return new AbacCondition(AbacOperator.LESS_THAN, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.LESS_THAN, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
@@ -279,20 +280,19 @@ public final class AbacCondition {
 	}
 
 	/**
-	 * Creates a condition requiring an instant attribute to be before the
-	 * expected instant.
+	 * Creates a condition requiring an instant attribute to be before the expected
+	 * instant.
 	 * @param attribute subject attribute name
 	 * @param expected instant bound
 	 * @return condition
 	 */
 	public static AbacCondition before(String attribute, Instant expected) {
-		return new AbacCondition(AbacOperator.BEFORE, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.BEFORE, attribute, List.of(new AbacOperand.LiteralOperand(expected)),
+				null, null);
 	}
 
 	/**
-	 * Creates a condition requiring an instant attribute to be before another
-	 * attribute.
+	 * Creates a condition requiring an instant attribute to be before another attribute.
 	 * @param attribute subject attribute name
 	 * @param otherAttribute instant bound attribute
 	 * @return condition
@@ -303,20 +303,19 @@ public final class AbacCondition {
 	}
 
 	/**
-	 * Creates a condition requiring an instant attribute to be after the
-	 * expected instant.
+	 * Creates a condition requiring an instant attribute to be after the expected
+	 * instant.
 	 * @param attribute subject attribute name
 	 * @param expected instant bound
 	 * @return condition
 	 */
 	public static AbacCondition after(String attribute, Instant expected) {
-		return new AbacCondition(AbacOperator.AFTER, attribute,
-				List.of(new AbacOperand.LiteralOperand(expected)), null, null);
+		return new AbacCondition(AbacOperator.AFTER, attribute, List.of(new AbacOperand.LiteralOperand(expected)), null,
+				null);
 	}
 
 	/**
-	 * Creates a condition requiring an instant attribute to be after another
-	 * attribute.
+	 * Creates a condition requiring an instant attribute to be after another attribute.
 	 * @param attribute subject attribute name
 	 * @param otherAttribute instant bound attribute
 	 * @return condition
@@ -415,10 +414,8 @@ public final class AbacCondition {
 		if (!(other instanceof AbacCondition that)) {
 			return false;
 		}
-		return this.operator == that.operator
-				&& Objects.equals(this.attribute, that.attribute)
-				&& this.operands.equals(that.operands)
-				&& Objects.equals(this.customType, that.customType)
+		return this.operator == that.operator && Objects.equals(this.attribute, that.attribute)
+				&& this.operands.equals(that.operands) && Objects.equals(this.customType, that.customType)
 				&& this.parameters.equals(that.parameters);
 	}
 
@@ -432,8 +429,8 @@ public final class AbacCondition {
 		if (this.customType != null) {
 			return "AbacCondition[customType=" + this.customType + ", parameters=" + this.parameters.size() + "]";
 		}
-		return "AbacCondition[operator=" + this.operator + ", attribute=" + this.attribute
-				+ ", operands=" + this.operands.size() + "]";
+		return "AbacCondition[operator=" + this.operator + ", attribute=" + this.attribute + ", operands="
+				+ this.operands.size() + "]";
 	}
 
 }

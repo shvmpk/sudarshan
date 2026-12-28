@@ -51,8 +51,9 @@ class JwtValidationSettingsTest {
 
 		assertEquals("https://keycloak.example.test/jwks", settings.jwkSetUri());
 		assertEquals(List.of("RS256", "ES384", "PS512"), settings.allowedAlgorithms());
-		assertEquals(new LinkedHashSet<>(
-				List.of(SignatureAlgorithm.RS256, SignatureAlgorithm.ES384, SignatureAlgorithm.PS512)),
+		assertEquals(
+				new LinkedHashSet<>(
+						List.of(SignatureAlgorithm.RS256, SignatureAlgorithm.ES384, SignatureAlgorithm.PS512)),
 				settings.signatureAlgorithms());
 	}
 
@@ -89,32 +90,44 @@ class JwtValidationSettingsTest {
 		invalidBuilders.add(JwtValidationSettings.builder().issuer("   ").audience("customer-api"));
 		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER));
 		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience(" "));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.allowedAlgorithms(List.of()));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders
+			.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").allowedAlgorithms(List.of()));
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.allowedAlgorithms(List.of("none")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.allowedAlgorithms(List.of("HS256")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.allowedAlgorithms(List.of("EdDSA")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.requiredClaims(List.of("sub")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.requiredClaims(List.of("exp")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders.add(
+				JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").requiredClaims(List.of("sub")));
+		invalidBuilders.add(
+				JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").requiredClaims(List.of("exp")));
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.requiredClaims(List.of("sub", "exp", " ")));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.allowedTokenTypes(List.of()));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders
+			.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").allowedTokenTypes(List.of()));
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.allowedTokenTypes(Arrays.asList("JWT", null)));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.tokenType(" "));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").tokenType(" "));
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.clockSkew(Duration.ofSeconds(-1)));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
+		invalidBuilders.add(JwtValidationSettings.builder()
+			.issuer(ISSUER)
+			.audience("customer-api")
 			.clockSkew(Duration.ofSeconds(301)));
-		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api")
-			.clockSkew(null));
+		invalidBuilders.add(JwtValidationSettings.builder().issuer(ISSUER).audience("customer-api").clockSkew(null));
 
 		for (JwtValidationSettings.Builder builder : invalidBuilders) {
 			IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
@@ -147,4 +160,5 @@ class JwtValidationSettingsTest {
 	private static void assertNotNullMessage(IllegalArgumentException ex) {
 		assertTrue(ex.getMessage() != null && !ex.getMessage().isBlank());
 	}
+
 }

@@ -17,11 +17,12 @@ public class ProviderProperties {
 
 		/** Keycloak is the centralized identity provider. */
 		KEYCLOAK
+
 	}
 
 	/**
-	 * Selected identity provider. Keycloak is the only supported provider and
-	 * the secure default.
+	 * Selected identity provider. Keycloak is the only supported provider and the secure
+	 * default.
 	 */
 	private ProviderType type = ProviderType.KEYCLOAK;
 
@@ -37,4 +38,5 @@ public class ProviderProperties {
 	public String toString() {
 		return "ProviderProperties[type=" + type + "]";
 	}
+
 }

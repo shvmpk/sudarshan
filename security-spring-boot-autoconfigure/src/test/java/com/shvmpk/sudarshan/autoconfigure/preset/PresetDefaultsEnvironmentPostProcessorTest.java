@@ -38,9 +38,9 @@ class PresetDefaultsEnvironmentPostProcessorTest {
 
 		this.postProcessor.postProcessEnvironment(environment, null);
 
-		assertTrue(environment.getPropertySources().contains(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME));
-		assertEquals(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME,
-				lastSourceName(environment));
+		assertTrue(environment.getPropertySources()
+			.contains(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME));
+		assertEquals(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME, lastSourceName(environment));
 		assertEquals("basic", environment.getProperty("enterprise.security.preset", "basic"));
 		assertEquals("true", environment.getProperty("enterprise.security.enabled"));
 		assertEquals("keycloak", environment.getProperty("enterprise.security.provider.type"));
@@ -125,21 +125,23 @@ class PresetDefaultsEnvironmentPostProcessorTest {
 	void repeatedProcessingIsIdempotentAndLeavesExplicitValuesIntact() {
 		StandardEnvironment environment = new StandardEnvironment();
 		environment.getPropertySources().addFirst(explicit("https://keycloak.example.test"));
-		environment.getPropertySources().addFirst(new MapPropertySource("explicitOverride",
-				Map.of("enterprise.security.authorization.enabled", "true")));
+		environment.getPropertySources()
+			.addFirst(new MapPropertySource("explicitOverride",
+					Map.of("enterprise.security.authorization.enabled", "true")));
 
 		this.postProcessor.postProcessEnvironment(environment, null);
 		this.postProcessor.postProcessEnvironment(environment, null);
 
-		long matchingSources = environment.getPropertySources().stream()
+		long matchingSources = environment.getPropertySources()
+			.stream()
 			.filter(source -> PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME
 				.equals(source.getName()))
 			.count();
 		assertEquals(1, matchingSources);
-		assertEquals(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME,
-				lastSourceName(environment));
+		assertEquals(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME, lastSourceName(environment));
 		assertEquals("true", environment.getProperty("enterprise.security.authorization.enabled"));
-		assertEquals("https://keycloak.example.test", environment.getProperty("enterprise.security.keycloak.server-url"));
+		assertEquals("https://keycloak.example.test",
+				environment.getProperty("enterprise.security.keycloak.server-url"));
 	}
 
 	@Test

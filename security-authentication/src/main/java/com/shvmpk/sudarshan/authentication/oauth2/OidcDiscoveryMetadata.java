@@ -6,13 +6,8 @@ import java.util.Optional;
 /**
  * Validated subset of OpenID Connect Discovery metadata.
  */
-public record OidcDiscoveryMetadata(
-		String issuer,
-		URI authorizationEndpoint,
-		URI tokenEndpoint,
-		URI jwksUri,
-		Optional<URI> revocationEndpoint,
-		Optional<URI> endSessionEndpoint) {
+public record OidcDiscoveryMetadata(String issuer, URI authorizationEndpoint, URI tokenEndpoint, URI jwksUri,
+		Optional<URI> revocationEndpoint, Optional<URI> endSessionEndpoint) {
 
 	public OidcDiscoveryMetadata {
 		if (issuer == null || issuer.isBlank()) {

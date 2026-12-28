@@ -15,9 +15,11 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Multi-tenancy settings bound from {@code enterprise.security.multitenancy.*}.
  *
- * <p>Tenant identifiers supplied by clients are never trusted directly; the
- * selected resolution strategy must validate them against the authenticated
- * identity and authorized tenant membership.</p>
+ * <p>
+ * Tenant identifiers supplied by clients are never trusted directly; the selected
+ * resolution strategy must validate them against the authenticated identity and
+ * authorized tenant membership.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.multitenancy")
 public class MultitenancyProperties {
@@ -38,6 +40,7 @@ public class MultitenancyProperties {
 
 		/** Application-provided {@code TenantResolver} bean. */
 		CUSTOM
+
 	}
 
 	/**
@@ -46,41 +49,38 @@ public class MultitenancyProperties {
 	private boolean enabled = false;
 
 	/**
-	 * Tenant resolution strategy. Has no implicit default; required when
-	 * multi-tenancy is enabled. Supported values: token-claims, subdomain,
-	 * header, custom.
+	 * Tenant resolution strategy. Has no implicit default; required when multi-tenancy is
+	 * enabled. Supported values: token-claims, subdomain, header, custom.
 	 */
-	@NotNull(groups = ValidationGroups.Multitenancy.class,
-			message = ValidationMessages.MULTITENANCY_STRATEGY_REQUIRED)
+	@NotNull(groups = ValidationGroups.Multitenancy.class, message = ValidationMessages.MULTITENANCY_STRATEGY_REQUIRED)
 	private Strategy strategy;
 
 	/**
-	 * Tenant data isolation strategy. Defaults to shared schema with a
-	 * mandatory tenant discriminator. Supported values: shared-schema,
-	 * schema-per-tenant, database-per-tenant.
+	 * Tenant data isolation strategy. Defaults to shared schema with a mandatory tenant
+	 * discriminator. Supported values: shared-schema, schema-per-tenant,
+	 * database-per-tenant.
 	 */
 	private TenantIsolationMode isolation = TenantIsolationMode.SHARED_SCHEMA;
 
 	/**
-	 * Enforces tenant isolation for framework-owned data. This value must
-	 * remain {@code true}; cross-tenant isolation cannot be disabled.
+	 * Enforces tenant isolation for framework-owned data. This value must remain
+	 * {@code true}; cross-tenant isolation cannot be disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class,
 			message = ValidationMessages.MULTITENANCY_ISOLATION_ENFORCEMENT_LOCKED)
 	private boolean enforceIsolation = true;
 
 	/**
-	 * Validated token claim carrying the tenant identifier. Required only for
-	 * the {@code token-claims} strategy.
+	 * Validated token claim carrying the tenant identifier. Required only for the
+	 * {@code token-claims} strategy.
 	 */
 	@NotBlank(groups = ValidationGroups.MultitenancyTokenClaims.class,
 			message = ValidationMessages.MULTITENANCY_CLAIM_NAME_REQUIRED)
 	private String claimName;
 
 	/**
-	 * Request header carrying the tenant identifier. Required only for the
-	 * {@code header} strategy; values are validated against authenticated
-	 * identity before use.
+	 * Request header carrying the tenant identifier. Required only for the {@code header}
+	 * strategy; values are validated against authenticated identity before use.
 	 */
 	@NotBlank(groups = ValidationGroups.MultitenancyHeader.class,
 			message = ValidationMessages.MULTITENANCY_HEADER_NAME_REQUIRED)
@@ -152,12 +152,11 @@ public class MultitenancyProperties {
 
 	@Override
 	public String toString() {
-		return "MultitenancyProperties[enabled=" + enabled
-				+ ", strategy=" + strategy
-				+ ", isolation=" + isolation
-				+ ", enforceIsolation=" + enforceIsolation
-				+ ", claimNameConfigured=" + (claimName != null && !claimName.isBlank())
-				+ ", headerNameConfigured=" + (headerName != null && !headerName.isBlank())
-				+ ", baseDomainConfigured=" + (baseDomain != null && !baseDomain.isBlank()) + "]";
+		return "MultitenancyProperties[enabled=" + enabled + ", strategy=" + strategy + ", isolation=" + isolation
+				+ ", enforceIsolation=" + enforceIsolation + ", claimNameConfigured="
+				+ (claimName != null && !claimName.isBlank()) + ", headerNameConfigured="
+				+ (headerName != null && !headerName.isBlank()) + ", baseDomainConfigured="
+				+ (baseDomain != null && !baseDomain.isBlank()) + "]";
 	}
+
 }

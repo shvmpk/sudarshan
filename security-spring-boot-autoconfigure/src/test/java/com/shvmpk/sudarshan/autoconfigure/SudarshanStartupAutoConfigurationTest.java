@@ -45,8 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Verifies root auto-configuration, property registration, startup validation
- * integration, conditional guards, override conventions, and safe feature-map
- * logging.
+ * integration, conditional guards, override conventions, and safe feature-map logging.
  */
 @ExtendWith(OutputCaptureExtension.class)
 class SudarshanStartupAutoConfigurationTest {
@@ -64,8 +63,7 @@ class SudarshanStartupAutoConfigurationTest {
 				assertNotNull(context.getBean(propertiesClass), () -> "missing properties bean " + propertiesClass);
 			}
 			assertEquals(Preset.BASIC, context.getBean(SudarshanSecurityProperties.class).getPreset());
-			assertEquals("https://keycloak.example.test",
-					context.getBean(KeycloakProperties.class).getServerUrl());
+			assertEquals("https://keycloak.example.test", context.getBean(KeycloakProperties.class).getServerUrl());
 			assertFalse(context.getBean(AuthorizationProperties.class).isEnabled());
 			assertFalse(context.getBean(RbacProperties.class).isEnabled());
 			assertTrue(context.containsBean("sudarshanStartupValidationBeanFactoryPostProcessor"));
@@ -116,8 +114,9 @@ class SudarshanStartupAutoConfigurationTest {
 
 	@Test
 	void enabledFeatureWithMissingModuleFailsWithActionableSanitizedMessage() {
-		this.contextRunner.withClassLoader(new FilteredClassLoader(
-				name -> "com.shvmpk.sudarshan.authorization.AuthorizationModule".equals(name)))
+		this.contextRunner
+			.withClassLoader(new FilteredClassLoader(
+					name -> "com.shvmpk.sudarshan.authorization.AuthorizationModule".equals(name)))
 			.withPropertyValues(baseKeycloakProperties())
 			.withPropertyValues("enterprise.security.authorization.enabled=true")
 			.withPropertyValues("enterprise.security.authorization.rbac.enabled=true")
@@ -131,10 +130,10 @@ class SudarshanStartupAutoConfigurationTest {
 					.replace("{property}", "enterprise.security.authorization.rbac.enabled")
 					.replace("{module}", "security-authorization")
 					.replace("{className}", "com.shvmpk.sudarshan.authorization.AuthorizationModule");
-				assertTrue(cause.getMessages().contains(expected),
-						() -> "unexpected messages: " + cause.getMessages());
-				assertTrue(cause.getMessages().stream().allMatch(message -> message.contains("add module")
-						|| message.contains("disable")));
+				assertTrue(cause.getMessages().contains(expected), () -> "unexpected messages: " + cause.getMessages());
+				assertTrue(cause.getMessages()
+					.stream()
+					.allMatch(message -> message.contains("add module") || message.contains("disable")));
 				Set<Throwable> seen = new HashSet<>();
 				for (Throwable current = context.getStartupFailure(); current != null
 						&& seen.add(current); current = current.getCause()) {
@@ -148,8 +147,7 @@ class SudarshanStartupAutoConfigurationTest {
 	@Test
 	void effectiveFeatureMapLogsOnlyPresetProviderAndFeatureStates(CapturedOutput output) {
 		this.contextRunner.withPropertyValues(baseKeycloakProperties())
-			.withPropertyValues(
-					"enterprise.security.keycloak.admin.base-url=https://admin-url-secret.internal",
+			.withPropertyValues("enterprise.security.keycloak.admin.base-url=https://admin-url-secret.internal",
 					"enterprise.security.keycloak.admin.client-id=admin-client-secret",
 					"enterprise.security.keycloak.admin.client-secret=super-secret-admin-password",
 					"enterprise.security.cors.allowed-origins[0]=https://origin-secret.example.test",
@@ -171,8 +169,8 @@ class SudarshanStartupAutoConfigurationTest {
 		assertTrue(logLine.contains("audit-persistent=false"));
 		assertTrue(logLine.contains("opa-integration=false"));
 		assertTrue(logLine.contains("redis-integration=false"));
-		for (String sensitive : List.of("https://", "secret", "super-secret", "password", "admin",
-				"origin-secret", "redis-url-secret", "example.test")) {
+		for (String sensitive : List.of("https://", "secret", "super-secret", "password", "admin", "origin-secret",
+				"redis-url-secret", "example.test")) {
 			assertFalse(logLine.contains(sensitive),
 					() -> "effective feature map leaked sensitive value fragment '" + sensitive + "': " + logLine);
 		}
@@ -188,11 +186,15 @@ class SudarshanStartupAutoConfigurationTest {
 			.filter(line -> !line.isEmpty() && !line.startsWith("#"))
 			.toList();
 		assertEquals(List.of(SudarshanAutoConfiguration.class.getName(),
-				SudarshanErrorHandlingAutoConfiguration.class.getName(),
-				SudarshanJwtAutoConfiguration.class.getName(),
+				SudarshanErrorHandlingAutoConfiguration.class.getName(), SudarshanJwtAutoConfiguration.class.getName(),
 				SudarshanSecurityFilterChainAutoConfiguration.class.getName(),
 				SudarshanOpenApiAutoConfiguration.class.getName(),
-				SudarshanOptionalFeatureAutoConfiguration.class.getName()), lines);
+				SudarshanPolicyPersistenceAutoConfiguration.class.getName(),
+				SudarshanMultitenancyPersistenceAutoConfiguration.class.getName(),
+				SudarshanAuditPersistenceAutoConfiguration.class.getName(),
+				SudarshanRedisAutoConfiguration.class.getName(),
+				SudarshanOptionalFeatureAutoConfiguration.class.getName(),
+				SudarshanObservabilityAutoConfiguration.class.getName()), lines);
 
 		AutoConfiguration root = SudarshanAutoConfiguration.class.getAnnotation(AutoConfiguration.class);
 		assertNotNull(root);
@@ -205,20 +207,25 @@ class SudarshanStartupAutoConfigurationTest {
 		assertNotNull(jwt);
 		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(jwt.after()));
 		assertEquals(List.of(SudarshanOptionalFeatureAutoConfiguration.class), Arrays.asList(jwt.before()));
-		assertEquals(List.of("org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration"),
+		assertEquals(List
+			.of("org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration"),
 				Arrays.asList(jwt.beforeName()));
 		AutoConfiguration optional = SudarshanOptionalFeatureAutoConfiguration.class
 			.getAnnotation(AutoConfiguration.class);
 		assertNotNull(optional);
-		assertEquals(List.of(SudarshanAutoConfiguration.class), Arrays.asList(optional.after()));
+		assertEquals(
+				List.of(SudarshanAutoConfiguration.class, SudarshanPolicyPersistenceAutoConfiguration.class,
+						SudarshanMultitenancyPersistenceAutoConfiguration.class,
+						SudarshanAuditPersistenceAutoConfiguration.class, SudarshanRedisAutoConfiguration.class),
+				Arrays.asList(optional.after()));
 
 		Class<?>[] nestedConfigurations = SudarshanOptionalFeatureAutoConfiguration.class.getDeclaredClasses();
 		assertEquals(17, nestedConfigurations.length);
 		for (Class<?> nested : nestedConfigurations) {
 			ConditionalOnProperty propertyCondition = nested.getAnnotation(ConditionalOnProperty.class);
 			assertNotNull(propertyCondition, () -> "missing property guard on " + nested.getName());
-			assertEquals("true", propertyCondition.havingValue(), () -> "guard must require enabled=true for "
-					+ nested.getName());
+			assertEquals("true", propertyCondition.havingValue(),
+					() -> "guard must require enabled=true for " + nested.getName());
 			ConditionalOnClass classCondition = nested.getAnnotation(ConditionalOnClass.class);
 			assertNotNull(classCondition, () -> "missing class guard on " + nested.getName());
 			assertTrue(classCondition.name().length > 0,
@@ -228,8 +235,8 @@ class SudarshanStartupAutoConfigurationTest {
 			assertFalse(configuration.proxyBeanMethods());
 		}
 
-		Method startupBean = SudarshanAutoConfiguration.class.getDeclaredMethod(
-				"sudarshanStartupValidationBeanFactoryPostProcessor", Environment.class);
+		Method startupBean = SudarshanAutoConfiguration.class
+			.getDeclaredMethod("sudarshanStartupValidationBeanFactoryPostProcessor", Environment.class);
 		assertNotNull(startupBean.getAnnotation(Bean.class));
 		assertNotNull(startupBean.getAnnotation(ConditionalOnMissingBean.class));
 	}
@@ -248,22 +255,21 @@ class SudarshanStartupAutoConfigurationTest {
 
 	@Test
 	void beanFactoryPostProcessorRunsBeforeInstantiationAtLowestOrder() {
-		SudarshanStartupValidationBeanFactoryPostProcessor processor =
-				new SudarshanStartupValidationBeanFactoryPostProcessor(new org.springframework.core.env.StandardEnvironment());
+		SudarshanStartupValidationBeanFactoryPostProcessor processor = new SudarshanStartupValidationBeanFactoryPostProcessor(
+				new org.springframework.core.env.StandardEnvironment());
 		assertEquals(org.springframework.core.Ordered.LOWEST_PRECEDENCE, processor.getOrder());
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	private static <T extends Throwable> T findCause(Throwable failure, Class<T> type) {

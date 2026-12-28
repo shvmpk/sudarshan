@@ -22,8 +22,7 @@ class SudarshanConfigurationBinderTest {
 
 	@Test
 	void invalidEnumValuesTranslateToSanitizedMessagesWithoutEchoingInput() {
-		assertEnumFailure("enterprise.security.preset", "bogus-preset-secret",
-				ValidationMessages.INVALID_PRESET_VALUE);
+		assertEnumFailure("enterprise.security.preset", "bogus-preset-secret", ValidationMessages.INVALID_PRESET_VALUE);
 		assertEnumFailure("enterprise.security.provider.type", "bogus-provider-secret",
 				ValidationMessages.INVALID_PROVIDER_TYPE_VALUE);
 		assertEnumFailure("enterprise.security.multitenancy.strategy", "bogus-strategy-secret",

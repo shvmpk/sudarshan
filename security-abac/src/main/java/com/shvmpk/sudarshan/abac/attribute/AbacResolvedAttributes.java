@@ -9,9 +9,10 @@ import java.util.Optional;
 /**
  * Immutable attributes resolved for a single authorization request.
  *
- * <p>Only attributes that were both registered and successfully resolved are
- * present. Missing attributes remain absent rather than defaulting to an empty
- * or false value.</p>
+ * <p>
+ * Only attributes that were both registered and successfully resolved are present.
+ * Missing attributes remain absent rather than defaulting to an empty or false value.
+ * </p>
  */
 public final class AbacResolvedAttributes {
 

@@ -8,8 +8,10 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Tenant and application scope of a policy.
  *
- * <p>An empty tenant and application identifies a global policy. Policies can
- * be scoped to a tenant, an application, or both.</p>
+ * <p>
+ * An empty tenant and application identifies a global policy. Policies can be scoped to a
+ * tenant, an application, or both.
+ * </p>
  *
  * @param tenantId optional tenant scope
  * @param applicationId optional application scope
@@ -17,8 +19,8 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 public record PolicyScope(Optional<String> tenantId, Optional<String> applicationId) {
 
 	public PolicyScope {
-		tenantId = ImmutableData.requireOptionalText(
-				Objects.requireNonNull(tenantId, "tenantId must not be null"), "tenantId", 255);
+		tenantId = ImmutableData.requireOptionalText(Objects.requireNonNull(tenantId, "tenantId must not be null"),
+				"tenantId", 255);
 		applicationId = ImmutableData.requireOptionalText(
 				Objects.requireNonNull(applicationId, "applicationId must not be null"), "applicationId", 255);
 	}

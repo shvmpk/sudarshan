@@ -33,8 +33,7 @@ class AuthorizationDecisionTest {
 	@Test
 	void rejectsMissingAndUnsafeReasonCodes() {
 		assertThrows(NullPointerException.class, () -> AuthorizationDecision.deny((String) null));
-		assertThrows(NullPointerException.class,
-				() -> AuthorizationDecision.allow("ROLE_MATCHED", (String[]) null));
+		assertThrows(NullPointerException.class, () -> AuthorizationDecision.allow("ROLE_MATCHED", (String[]) null));
 		assertThrows(IllegalArgumentException.class, () -> AuthorizationDecision.allow(List.of()));
 		assertThrows(IllegalArgumentException.class, () -> AuthorizationDecision.allow(" "));
 		assertThrows(IllegalArgumentException.class, () -> AuthorizationDecision.deny("ROLE MISSING"));
@@ -43,10 +42,8 @@ class AuthorizationDecisionTest {
 
 	@Test
 	void denyOverridesAllowAndAbstainFromMultipleContributors() {
-		List<AuthorizationDecision> decisions = List.of(
-				AuthorizationDecision.allow("PERMISSION_MATCHED"),
-				AuthorizationDecision.abstain("POLICY_NOT_APPLICABLE"),
-				AuthorizationDecision.deny("ROLE_MISSING"),
+		List<AuthorizationDecision> decisions = List.of(AuthorizationDecision.allow("PERMISSION_MATCHED"),
+				AuthorizationDecision.abstain("POLICY_NOT_APPLICABLE"), AuthorizationDecision.deny("ROLE_MISSING"),
 				AuthorizationDecision.deny("RESOURCE_NOT_OWNED"));
 
 		AuthorizationDecision combined = AuthorizationDecision.combine(decisions);
@@ -68,9 +65,9 @@ class AuthorizationDecisionTest {
 
 	@Test
 	void multipleAllowsCombineAndDeduplicateReasons() {
-		AuthorizationDecision combined = AuthorizationDecision.combine(Arrays.asList(
-				AuthorizationDecision.allow("PERMISSION_MATCHED"),
-				AuthorizationDecision.allow("OWNERSHIP_MATCHED", "PERMISSION_MATCHED")));
+		AuthorizationDecision combined = AuthorizationDecision
+			.combine(Arrays.asList(AuthorizationDecision.allow("PERMISSION_MATCHED"),
+					AuthorizationDecision.allow("OWNERSHIP_MATCHED", "PERMISSION_MATCHED")));
 
 		assertTrue(combined.isAllowed());
 		assertEquals(List.of("PERMISSION_MATCHED", "OWNERSHIP_MATCHED"), combined.reasonCodes());
@@ -91,7 +88,8 @@ class AuthorizationDecisionTest {
 
 	@Test
 	void combineRejectsNullInputsAndNullContributorDecisions() {
-		assertThrows(NullPointerException.class, () -> AuthorizationDecision.combine((List<AuthorizationDecision>) null));
+		assertThrows(NullPointerException.class,
+				() -> AuthorizationDecision.combine((List<AuthorizationDecision>) null));
 		assertThrows(NullPointerException.class, () -> AuthorizationDecision.combine((AuthorizationDecision[]) null));
 		List<AuthorizationDecision> withNull = new ArrayList<>();
 		withNull.add(AuthorizationDecision.allow("PERMISSION_MATCHED"));
@@ -103,8 +101,7 @@ class AuthorizationDecisionTest {
 	void contributorFunctionalInterfaceEvaluatesRequest() {
 		AuthorizationRequest request = AuthorizationRequest.of(
 				AuthenticationContext.builder("user-42").role("REPORT_VIEWER").build(),
-				Resource.of("report", "annual-2026"),
-				Action.of("READ"));
+				Resource.of("report", "annual-2026"), Action.of("READ"));
 
 		AuthorizationContributor contributor = candidate -> candidate.requiredPermissions().isEmpty()
 				? AuthorizationDecision.abstain(AuthorizationDecision.NOT_APPLICABLE)
@@ -113,4 +110,5 @@ class AuthorizationDecisionTest {
 		assertTrue(contributor.evaluate(request).isAbstained());
 		assertTrue(AuthorizationDecision.combine(contributor.evaluate(request)).isDenied());
 	}
+
 }

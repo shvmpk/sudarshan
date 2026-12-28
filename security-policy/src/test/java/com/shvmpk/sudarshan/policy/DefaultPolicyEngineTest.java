@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies centralized policy evaluation, version activation, priority and
- * scoped inheritance, role/group permission mappings, attribute conditions,
- * malformed policy rejection, storage failures, and deny-by-default behavior.
+ * Verifies centralized policy evaluation, version activation, priority and scoped
+ * inheritance, role/group permission mappings, attribute conditions, malformed policy
+ * rejection, storage failures, and deny-by-default behavior.
  */
 class DefaultPolicyEngineTest {
 
@@ -44,42 +44,38 @@ class DefaultPolicyEngineTest {
 				PolicyRule.builder().permission("report:read").role("REPORT_VIEWER").build()));
 		this.manager.create(PolicyFixtures.policy("group-mapping", PolicyScope.global(), 0, PolicyEffect.ALLOW,
 				PolicyRule.builder().permission("invoice:read").group("FINANCE").build()));
-		this.manager.create(PolicyFixtures.policy("combined-mapping", PolicyScope.global(), 0,
-				PolicyEffect.ALLOW,
+		this.manager.create(PolicyFixtures.policy("combined-mapping", PolicyScope.global(), 0, PolicyEffect.ALLOW,
 				PolicyRule.builder().permission("payroll:run").role("PAYROLL_OPERATOR").group("HR").build()));
 
-		AuthorizationDecision roleAllowed = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("alice").roles(List.of("REPORT_VIEWER")).build(),
-				"report", "read", Permission.of("report:read")));
+		AuthorizationDecision roleAllowed = this.engine.evaluate(
+				PolicyFixtures.request(AuthenticationContext.builder("alice").roles(List.of("REPORT_VIEWER")).build(),
+						"report", "read", Permission.of("report:read")));
 		assertTrue(roleAllowed.isAllowed());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_ALLOWED), roleAllowed.reasonCodes());
 
-		AuthorizationDecision roleMissing = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("alice").roles(List.of("OTHER")).build(),
-				"report", "read", Permission.of("report:read")));
+		AuthorizationDecision roleMissing = this.engine
+			.evaluate(PolicyFixtures.request(AuthenticationContext.builder("alice").roles(List.of("OTHER")).build(),
+					"report", "read", Permission.of("report:read")));
 		assertTrue(roleMissing.isAbstained());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_NOT_APPLICABLE), roleMissing.reasonCodes());
 
-		AuthorizationDecision groupAllowed = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("bob").groups(List.of("FINANCE")).build(),
-				"invoice", "read", Permission.of("invoice:read")));
+		AuthorizationDecision groupAllowed = this.engine
+			.evaluate(PolicyFixtures.request(AuthenticationContext.builder("bob").groups(List.of("FINANCE")).build(),
+					"invoice", "read", Permission.of("invoice:read")));
 		assertTrue(groupAllowed.isAllowed());
 
-		AuthorizationDecision wrongPermission = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("bob").groups(List.of("FINANCE")).build(),
-				"invoice", "write", Permission.of("invoice:write")));
+		AuthorizationDecision wrongPermission = this.engine
+			.evaluate(PolicyFixtures.request(AuthenticationContext.builder("bob").groups(List.of("FINANCE")).build(),
+					"invoice", "write", Permission.of("invoice:write")));
 		assertTrue(wrongPermission.isAbstained());
 
 		AuthorizationDecision missingGroup = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("carol").roles(List.of("PAYROLL_OPERATOR")).build(),
-				"payroll", "run", Permission.of("payroll:run")));
+				AuthenticationContext.builder("carol").roles(List.of("PAYROLL_OPERATOR")).build(), "payroll", "run",
+				Permission.of("payroll:run")));
 		assertTrue(missingGroup.isAbstained());
 
 		AuthorizationDecision bothPresent = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.builder("carol")
-					.roles(List.of("PAYROLL_OPERATOR"))
-					.groups(List.of("HR"))
-					.build(),
+				AuthenticationContext.builder("carol").roles(List.of("PAYROLL_OPERATOR")).groups(List.of("HR")).build(),
 				"payroll", "run", Permission.of("payroll:run")));
 		assertTrue(bothPresent.isAllowed());
 	}
@@ -95,8 +91,7 @@ class DefaultPolicyEngineTest {
 					.action("READ")
 					.permission("report:read")
 					.condition(PolicyAttributeCondition.equals("department", "finance"))
-					.condition(PolicyAttributeCondition.contains(PolicyAttributes.USER_ROLES,
-							"ANALYST"))
+					.condition(PolicyAttributeCondition.contains(PolicyAttributes.USER_ROLES, "ANALYST"))
 					.condition(PolicyAttributeCondition.startsWith(PolicyAttributes.USER_SUBJECT, "alice"))
 					.condition(PolicyAttributeCondition.exists(PolicyAttributes.TENANT_ID))
 					.condition(PolicyAttributeCondition.greaterThan("risk.score", 5))
@@ -122,58 +117,52 @@ class DefaultPolicyEngineTest {
 		assertTrue(noMatch.isAbstained());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_NOT_APPLICABLE), noMatch.reasonCodes());
 
-		AuthorizationDecision wrongResource = this.engine.evaluate(PolicyFixtures.request(spoofedPrincipal,
-				"report", "report-2", "READ", "tenant-1", null, List.of(Permission.of("report:read")),
-				attributes));
+		AuthorizationDecision wrongResource = this.engine.evaluate(PolicyFixtures.request(spoofedPrincipal, "report",
+				"report-2", "READ", "tenant-1", null, List.of(Permission.of("report:read")), attributes));
 		assertTrue(wrongResource.isAbstained());
 
-		AuthorizationDecision wrongAction = this.engine.evaluate(PolicyFixtures.request(spoofedPrincipal,
-				"report", "report-1", "WRITE", "tenant-1", null, List.of(Permission.of("report:read")),
-				attributes));
+		AuthorizationDecision wrongAction = this.engine.evaluate(PolicyFixtures.request(spoofedPrincipal, "report",
+				"report-1", "WRITE", "tenant-1", null, List.of(Permission.of("report:read")), attributes));
 		assertTrue(wrongAction.isAbstained());
 	}
 
 	@Test
 	void missingOrInvalidAttributeConditionDeniesFailClosed() {
-		this.manager.create(PolicyFixtures.policy("missing-attribute", PolicyScope.global(), 0,
-				PolicyEffect.ALLOW,
+		this.manager.create(PolicyFixtures.policy("missing-attribute", PolicyScope.global(), 0, PolicyEffect.ALLOW,
 				PolicyRule.builder()
 					.permission("report:read")
 					.condition(PolicyAttributeCondition.equals("missing.attribute", "value"))
 					.build()));
-		AuthorizationDecision missing = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision missing = this.engine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
+				"report", "read", Permission.of("report:read")));
 		assertTrue(missing.isDenied());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_ATTRIBUTE_MISSING), missing.reasonCodes());
 
 		this.storage.delete("missing-attribute");
-		this.manager.create(PolicyFixtures.policy("missing-not-equals", PolicyScope.global(), 0,
-				PolicyEffect.ALLOW,
+		this.manager.create(PolicyFixtures.policy("missing-not-equals", PolicyScope.global(), 0, PolicyEffect.ALLOW,
 				PolicyRule.builder()
 					.permission("report:read")
 					.condition(PolicyAttributeCondition.notEquals("missing.attribute", "value"))
 					.build()));
-		AuthorizationDecision missingNotEquals = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision missingNotEquals = this.engine.evaluate(PolicyFixtures
+			.request(AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
 		assertTrue(missingNotEquals.isDenied());
-		assertEquals(List.of(PolicyReasonCodes.POLICY_ATTRIBUTE_MISSING),
-				missingNotEquals.reasonCodes());
+		assertEquals(List.of(PolicyReasonCodes.POLICY_ATTRIBUTE_MISSING), missingNotEquals.reasonCodes());
 
 		this.storage.delete("missing-not-equals");
-		this.manager.create(PolicyFixtures.policy("invalid-attribute", PolicyScope.global(), 0,
-				PolicyEffect.ALLOW,
+		this.manager.create(PolicyFixtures.policy("invalid-attribute", PolicyScope.global(), 0, PolicyEffect.ALLOW,
 				PolicyRule.builder()
 					.permission("report:read")
 					.condition(PolicyAttributeCondition.greaterThan("risk.score", 5))
 					.build()));
-		AuthorizationDecision invalid = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision invalid = this.engine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
+				"report", "read", Permission.of("report:read")));
 		assertTrue(invalid.isDenied());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_ATTRIBUTE_MISSING), invalid.reasonCodes());
 
-		AuthorizationDecision invalidType = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", null, "read", null, null,
-				List.of(Permission.of("report:read")), Map.of("risk.score", "high")));
+		AuthorizationDecision invalidType = this.engine
+			.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"), "report", null, "read", null, null,
+					List.of(Permission.of("report:read")), Map.of("risk.score", "high")));
 		assertTrue(invalidType.isDenied());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_ATTRIBUTE_INVALID), invalidType.reasonCodes());
 
@@ -183,22 +172,22 @@ class DefaultPolicyEngineTest {
 					.permission("report:read")
 					.condition(PolicyAttributeCondition.exists("absent.attribute"))
 					.build()));
-		AuthorizationDecision existsMissing = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision existsMissing = this.engine.evaluate(PolicyFixtures
+			.request(AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
 		assertTrue(existsMissing.isAbstained());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_NOT_APPLICABLE), existsMissing.reasonCodes());
 	}
 
 	@Test
 	void scopedInheritanceResolvesGlobalTenantApplicationAndCombinedScopes() {
-		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report",
-				"read", Permission.of("report:read"));
+		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report", "read",
+				Permission.of("report:read"));
 		this.manager.create(PolicyFixtures.policy("global-deny", PolicyScope.global(), 0, PolicyEffect.DENY,
 				PolicyFixtures.permissionRule("report:read")));
 		assertDenied(this.engine.evaluate(request), PolicyReasonCodes.POLICY_DENIED);
 
-		this.manager.create(PolicyFixtures.policy("tenant-allow", PolicyScope.tenant("tenant-1"), 0,
-				PolicyEffect.ALLOW, PolicyFixtures.permissionRule("report:read")));
+		this.manager.create(PolicyFixtures.policy("tenant-allow", PolicyScope.tenant("tenant-1"), 0, PolicyEffect.ALLOW,
+				PolicyFixtures.permissionRule("report:read")));
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE)));
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)));
 		assertDenied(this.engine.evaluate(request(Path.TENANT_TWO)), PolicyReasonCodes.POLICY_DENIED);
@@ -208,11 +197,9 @@ class DefaultPolicyEngineTest {
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)));
 		assertAllowed(this.engine.evaluate(request(Path.APP_ONE)));
 
-		this.manager.create(PolicyFixtures.policy("tenant-app-deny",
-				PolicyScope.tenantApplication("tenant-1", "app-1"), 0, PolicyEffect.DENY,
-				PolicyFixtures.permissionRule("report:read")));
-		assertDenied(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)),
-				PolicyReasonCodes.POLICY_DENIED);
+		this.manager.create(PolicyFixtures.policy("tenant-app-deny", PolicyScope.tenantApplication("tenant-1", "app-1"),
+				0, PolicyEffect.DENY, PolicyFixtures.permissionRule("report:read")));
+		assertDenied(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)), PolicyReasonCodes.POLICY_DENIED);
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE)));
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE_APP_TWO)));
 		assertDenied(this.engine.evaluate(request(Path.TENANT_TWO)), PolicyReasonCodes.POLICY_DENIED);
@@ -220,8 +207,8 @@ class DefaultPolicyEngineTest {
 
 	@Test
 	void priorityWinsAcrossScopesAndEqualPrecedenceDenyOverrides() {
-		this.manager.create(PolicyFixtures.policy("global-deny-high", PolicyScope.global(), 10,
-				PolicyEffect.DENY, PolicyFixtures.permissionRule("report:read")));
+		this.manager.create(PolicyFixtures.policy("global-deny-high", PolicyScope.global(), 10, PolicyEffect.DENY,
+				PolicyFixtures.permissionRule("report:read")));
 		this.manager.create(PolicyFixtures.policy("tenant-allow-low", PolicyScope.tenant("tenant-1"), 5,
 				PolicyEffect.ALLOW, PolicyFixtures.permissionRule("report:read")));
 		assertDenied(this.engine.evaluate(request(Path.TENANT_ONE)), PolicyReasonCodes.POLICY_DENIED);
@@ -230,10 +217,9 @@ class DefaultPolicyEngineTest {
 				PolicyEffect.ALLOW, PolicyFixtures.permissionRule("report:read")));
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE)));
 
-		this.manager.create(PolicyFixtures.policy("application-deny-equal", PolicyScope.application("app-1"),
-				20, PolicyEffect.DENY, PolicyFixtures.permissionRule("report:read")));
-		assertDenied(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)),
-				PolicyReasonCodes.POLICY_DENIED);
+		this.manager.create(PolicyFixtures.policy("application-deny-equal", PolicyScope.application("app-1"), 20,
+				PolicyEffect.DENY, PolicyFixtures.permissionRule("report:read")));
+		assertDenied(this.engine.evaluate(request(Path.TENANT_ONE_APP_ONE)), PolicyReasonCodes.POLICY_DENIED);
 		assertAllowed(this.engine.evaluate(request(Path.TENANT_ONE)));
 		assertDenied(this.engine.evaluate(request(Path.APP_ONE)), PolicyReasonCodes.POLICY_DENIED);
 	}
@@ -242,8 +228,8 @@ class DefaultPolicyEngineTest {
 	void versionActivationChangesLiveDecisions() {
 		PolicyVersion v1 = this.manager.create(PolicyFixtures.policy("versioned", PolicyScope.global(), 0,
 				PolicyEffect.ALLOW, PolicyFixtures.permissionRule("report:read")));
-		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report",
-				"read", Permission.of("report:read"));
+		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report", "read",
+				Permission.of("report:read"));
 		assertAllowed(this.engine.evaluate(request));
 
 		this.manager.update(PolicyFixtures.policy("versioned", PolicyScope.global(), 0, PolicyEffect.DENY,
@@ -268,20 +254,23 @@ class DefaultPolicyEngineTest {
 	void malformedStoredPoliciesDenyWithSafeReasonCode() {
 		this.storage.saveVersion(new PolicyDefinition("malformed", "Malformed", PolicyScope.global(), 0,
 				PolicyEffect.ALLOW, Map.of("rules", "broken")), true);
-		AuthorizationDecision decision = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision decision = this.engine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
+				"report", "read", Permission.of("report:read")));
 		assertDenied(decision, PolicyReasonCodes.POLICY_INVALID);
 		assertEquals(List.of(PolicyReasonCodes.POLICY_INVALID), decision.reasonCodes());
 		assertFalse(decision.reasonCodes().toString().contains("broken"));
 
 		this.storage.delete("malformed");
-		this.storage.saveVersion(new PolicyDefinition("malformed-condition", "Malformed", PolicyScope.global(),
-				0, PolicyEffect.ALLOW,
-				Map.of("rules", List.of(Map.of("permission", "report:read", "conditions",
-						List.of(Map.of("attribute", "x", "operator", "BAD", "operands",
-								List.of("value"))))))), true);
-		AuthorizationDecision conditionDecision = this.engine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		this.storage
+			.saveVersion(
+					new PolicyDefinition("malformed-condition", "Malformed", PolicyScope.global(), 0,
+							PolicyEffect.ALLOW,
+							Map.of("rules",
+									List.of(Map.of("permission", "report:read", "conditions", List.of(Map
+										.of("attribute", "x", "operator", "BAD", "operands", List.of("value"))))))),
+					true);
+		AuthorizationDecision conditionDecision = this.engine.evaluate(PolicyFixtures
+			.request(AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
 		assertDenied(conditionDecision, PolicyReasonCodes.POLICY_INVALID);
 	}
 
@@ -289,8 +278,8 @@ class DefaultPolicyEngineTest {
 	void storageFailuresAndInvalidStorageResponsesDenySafely() {
 		PolicyStorage failing = new FailingPolicyStorage();
 		DefaultPolicyEngine failingEngine = new DefaultPolicyEngine(failing, PolicyFixtures.fixedClock());
-		AuthorizationDecision failed = failingEngine.evaluate(PolicyFixtures.request(
-				AuthenticationContext.of("alice"), "report", "read", Permission.of("report:read")));
+		AuthorizationDecision failed = failingEngine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
+				"report", "read", Permission.of("report:read")));
 		assertDenied(failed, PolicyReasonCodes.POLICY_STORAGE_FAILED);
 		assertEquals(List.of(PolicyReasonCodes.POLICY_STORAGE_FAILED), failed.reasonCodes());
 		assertFalse(failed.reasonCodes().toString().contains("secret"));
@@ -337,24 +326,23 @@ class DefaultPolicyEngineTest {
 			}
 		};
 		DefaultPolicyEngine nullListEngine = new DefaultPolicyEngine(nullList, PolicyFixtures.fixedClock());
-		assertDenied(nullListEngine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
-				"report", "read", Permission.of("report:read"))), PolicyReasonCodes.POLICY_STORAGE_FAILED);
+		assertDenied(nullListEngine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"), "report", "read",
+				Permission.of("report:read"))), PolicyReasonCodes.POLICY_STORAGE_FAILED);
 
-		PolicyStorage wrongScope = new SinglePolicyStorage(new PolicyVersion(
-				PolicyFixtures.policy("wrong-scope", PolicyScope.tenant("other"), 0, PolicyEffect.ALLOW,
-						PolicyFixtures.permissionRule("report:read")),
-				1, true, PolicyFixtures.NOW));
+		PolicyStorage wrongScope = new SinglePolicyStorage(new PolicyVersion(PolicyFixtures.policy("wrong-scope",
+				PolicyScope.tenant("other"), 0, PolicyEffect.ALLOW, PolicyFixtures.permissionRule("report:read")), 1,
+				true, PolicyFixtures.NOW));
 		DefaultPolicyEngine wrongScopeEngine = new DefaultPolicyEngine(wrongScope, PolicyFixtures.fixedClock());
-		assertDenied(wrongScopeEngine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"),
-				"report", "read", Permission.of("report:read"))), PolicyReasonCodes.POLICY_STORAGE_FAILED);
+		assertDenied(wrongScopeEngine.evaluate(PolicyFixtures.request(AuthenticationContext.of("alice"), "report",
+				"read", Permission.of("report:read"))), PolicyReasonCodes.POLICY_STORAGE_FAILED);
 	}
 
 	@Test
 	void denyByDefaultComposesWithCentralCoordinator() {
 		AuthorizationContributor contributor = new PolicyAuthorizationContributor(this.engine);
 		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(contributor));
-		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report",
-				"read", Permission.of("report:read"));
+		AuthorizationRequest request = PolicyFixtures.request(AuthenticationContext.of("alice"), "report", "read",
+				Permission.of("report:read"));
 
 		AuthorizationDecision noPolicy = coordinator.authorize(request);
 		assertTrue(noPolicy.isDenied());
@@ -372,8 +360,8 @@ class DefaultPolicyEngineTest {
 		assertTrue(denied.isDenied());
 		assertEquals(List.of(PolicyReasonCodes.POLICY_DENIED), denied.reasonCodes());
 
-		AuthorizationRequest unmatched = PolicyFixtures.request(AuthenticationContext.of("alice"), "invoice",
-				"read", Permission.of("invoice:read"));
+		AuthorizationRequest unmatched = PolicyFixtures.request(AuthenticationContext.of("alice"), "invoice", "read",
+				Permission.of("invoice:read"));
 		AuthorizationDecision noMatch = coordinator.authorize(unmatched);
 		assertTrue(noMatch.isDenied());
 		assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), noMatch.reasonCodes());
@@ -401,12 +389,14 @@ class DefaultPolicyEngineTest {
 			case TENANT_ONE_APP_TWO -> "app-2";
 			default -> null;
 		};
-		return PolicyFixtures.request(AuthenticationContext.of("alice"), "report", null, "read", tenant,
-				application, List.of(Permission.of("report:read")), Map.of());
+		return PolicyFixtures.request(AuthenticationContext.of("alice"), "report", null, "read", tenant, application,
+				List.of(Permission.of("report:read")), Map.of());
 	}
 
 	private enum Path {
+
 		GLOBAL, TENANT_ONE, TENANT_ONE_APP_ONE, TENANT_TWO, APP_ONE, TENANT_ONE_APP_TWO
+
 	}
 
 	private static class FailingPolicyStorage implements PolicyStorage {

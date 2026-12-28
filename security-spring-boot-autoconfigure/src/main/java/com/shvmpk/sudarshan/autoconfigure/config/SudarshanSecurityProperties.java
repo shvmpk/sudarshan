@@ -26,20 +26,24 @@ public class SudarshanSecurityProperties {
 		/** Basic plus standard authorization, audit, metrics, and identity management. */
 		ADVANCED,
 
-		/** Advanced plus ABAC, policy management, multi-tenancy, MFA, tracing, OPA, and Redis. */
+		/**
+		 * Advanced plus ABAC, policy management, multi-tenancy, MFA, tracing, OPA, and
+		 * Redis.
+		 */
 		ENTERPRISE
+
 	}
 
 	/**
-	 * Enables the Sudarshan framework. This is a locked Basic protection and
-	 * cannot be disabled.
+	 * Enables the Sudarshan framework. This is a locked Basic protection and cannot be
+	 * disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.FRAMEWORK_ENABLED_LOCKED)
 	private boolean enabled = true;
 
 	/**
-	 * Configuration preset supplying defaults for feature flags only. Explicit
-	 * feature properties override the preset.
+	 * Configuration preset supplying defaults for feature flags only. Explicit feature
+	 * properties override the preset.
 	 */
 	private Preset preset = Preset.BASIC;
 
@@ -63,4 +67,5 @@ public class SudarshanSecurityProperties {
 	public String toString() {
 		return "SudarshanSecurityProperties[enabled=" + enabled + ", preset=" + preset + "]";
 	}
+
 }

@@ -39,9 +39,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Verifies conditional Keycloak identity-management bean registration,
- * disabled-feature absence, application overrides, and R12 admin-credential
- * validation at startup.
+ * Verifies conditional Keycloak identity-management bean registration, disabled-feature
+ * absence, application overrides, and R12 admin-credential validation at startup.
  */
 class SudarshanIdentityManagementAutoConfigurationTest {
 
@@ -55,21 +54,20 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 
 	@Test
 	void disabledIdentityManagementRegistersNoClientBeanAndRequiresNoAdminSettings() {
-		this.contextRunner.withPropertyValues("enterprise.security.identity-management.enabled=false")
-			.run(context -> {
-				assertNull(context.getStartupFailure());
-				assertTrue(context.getBeansOfType(IdentityManagementClient.class).isEmpty());
-				assertTrue(context.getBeansOfType(KeycloakIdentityManagementClient.class).isEmpty());
-			});
+		this.contextRunner.withPropertyValues("enterprise.security.identity-management.enabled=false").run(context -> {
+			assertNull(context.getStartupFailure());
+			assertTrue(context.getBeansOfType(IdentityManagementClient.class).isEmpty());
+			assertTrue(context.getBeansOfType(KeycloakIdentityManagementClient.class).isEmpty());
+		});
 	}
 
 	@Test
 	void enabledIdentityManagementRegistersKeycloakClientWhenAdminSettingsArePresent() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.identity-management.enabled=true",
-				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
-				"enterprise.security.keycloak.admin.client-id=identity-admin",
-				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.identity-management.enabled=true",
+					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+					"enterprise.security.keycloak.admin.client-id=identity-admin",
+					"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				IdentityManagementClient client = context.getBean(IdentityManagementClient.class);
@@ -82,11 +80,11 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 
 	@Test
 	void applicationClientBeanReplacesKeycloakDefault() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.identity-management.enabled=true",
-				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
-				"enterprise.security.keycloak.admin.client-id=identity-admin",
-				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.identity-management.enabled=true",
+					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+					"enterprise.security.keycloak.admin.client-id=identity-admin",
+					"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
 			.withUserConfiguration(CustomClientConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -99,11 +97,11 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 	@Test
 	void defaultAuditPublisherFansOutToOrderedSinksWhenIdentityManagementEnabled() {
 		OrderedAuditSinkConfiguration.CALLS.clear();
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.identity-management.enabled=true",
-				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
-				"enterprise.security.keycloak.admin.client-id=identity-admin",
-				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.identity-management.enabled=true",
+					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+					"enterprise.security.keycloak.admin.client-id=identity-admin",
+					"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
 			.withUserConfiguration(OrderedAuditSinkConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -115,43 +113,41 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 
 	@Test
 	void defaultAuditPublisherPropagatesSinkFailureAsAuditFailure() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.identity-management.enabled=true",
-				"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
-				"enterprise.security.keycloak.admin.client-id=identity-admin",
-				"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.identity-management.enabled=true",
+					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
+					"enterprise.security.keycloak.admin.client-id=identity-admin",
+					"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
 			.withUserConfiguration(FailingAuditSinkConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				SudarshanException failure = assertThrows(SudarshanException.class,
 						() -> context.getBean(AuditPublisher.class)
-							.publish(AuditEvent.of(AuditCategory.USER, "IDENTITY_USER_DELETE",
-									AuditOutcome.SUCCESS)));
+							.publish(AuditEvent.of(AuditCategory.USER, "IDENTITY_USER_DELETE", AuditOutcome.SUCCESS)));
 				assertEquals(SecurityErrorCode.AUDIT_FAILURE, failure.errorCode());
 			});
 	}
 
 	@Test
 	void enabledIdentityManagementWithoutAdminSettingsFailsStartupWithR12Messages() {
-		this.contextRunner.withPropertyValues("enterprise.security.identity-management.enabled=true")
-			.run(context -> {
-				assertNotNull(context.getStartupFailure());
-				SudarshanConfigurationException cause = findCause(context.getStartupFailure(),
-						SudarshanConfigurationException.class);
-				assertNotNull(cause);
-				assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_BASE_URL_REQUIRED),
-						() -> "unexpected messages: " + cause.getMessages());
-				assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_CLIENT_ID_REQUIRED));
-				assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_CLIENT_SECRET_REQUIRED));
-			});
+		this.contextRunner.withPropertyValues("enterprise.security.identity-management.enabled=true").run(context -> {
+			assertNotNull(context.getStartupFailure());
+			SudarshanConfigurationException cause = findCause(context.getStartupFailure(),
+					SudarshanConfigurationException.class);
+			assertNotNull(cause);
+			assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_BASE_URL_REQUIRED),
+					() -> "unexpected messages: " + cause.getMessages());
+			assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_CLIENT_ID_REQUIRED));
+			assertTrue(cause.getMessages().contains(ValidationMessages.KEYCLOAK_ADMIN_CLIENT_SECRET_REQUIRED));
+		});
 	}
 
 	@Test
 	void enabledIdentityManagementWithoutKeycloakModuleFailsWithSanitizedModuleMessage() {
-		this.contextRunner.withClassLoader(new FilteredClassLoader(
-				name -> "com.shvmpk.sudarshan.keycloak.KeycloakModule".equals(name)))
-			.withPropertyValues(
-					"enterprise.security.identity-management.enabled=true",
+		this.contextRunner
+			.withClassLoader(
+					new FilteredClassLoader(name -> "com.shvmpk.sudarshan.keycloak.KeycloakModule".equals(name)))
+			.withPropertyValues("enterprise.security.identity-management.enabled=true",
 					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
 					"enterprise.security.keycloak.admin.client-id=identity-admin",
 					"enterprise.security.keycloak.admin.client-secret=test-only-admin-secret")
@@ -165,8 +161,7 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 					.replace("{property}", "enterprise.security.identity-management.enabled")
 					.replace("{module}", "security-keycloak")
 					.replace("{className}", "com.shvmpk.sudarshan.keycloak.KeycloakModule");
-				assertTrue(cause.getMessages().contains(expected),
-						() -> "unexpected messages: " + cause.getMessages());
+				assertTrue(cause.getMessages().contains(expected), () -> "unexpected messages: " + cause.getMessages());
 				Set<Throwable> seen = new HashSet<>();
 				for (Throwable current = context.getStartupFailure(); current != null
 						&& seen.add(current); current = current.getCause()) {
@@ -176,16 +171,15 @@ class SudarshanIdentityManagementAutoConfigurationTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	private static <T extends Throwable> T findCause(Throwable failure, Class<T> type) {

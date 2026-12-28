@@ -22,9 +22,8 @@ public record AccountStatus(String userId, String username, boolean enabled, boo
 
 	@Override
 	public String toString() {
-		return "AccountStatus[userId=<redacted>, username=<redacted>, enabled=" + enabled
-				+ ", emailVerified=" + emailVerified
-				+ ", requiredActions=" + requiredActions.size() + "]";
+		return "AccountStatus[userId=<redacted>, username=<redacted>, enabled=" + enabled + ", emailVerified="
+				+ emailVerified + ", requiredActions=" + requiredActions.size() + "]";
 	}
 
 }

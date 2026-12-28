@@ -70,7 +70,8 @@ class CorrelationIdContextTest {
 		CorrelationIdFilter filter = new CorrelationIdFilter();
 
 		try {
-			filter.doFilter(request, response, (req, res) -> assertEquals("inner-request", MDC.get(CorrelationId.MDC_KEY)));
+			filter.doFilter(request, response,
+					(req, res) -> assertEquals("inner-request", MDC.get(CorrelationId.MDC_KEY)));
 
 			assertEquals("outer-context", MDC.get(CorrelationId.MDC_KEY));
 			assertNull(request.getAttribute(CorrelationIdContext.REQUEST_ATTRIBUTE));
@@ -126,8 +127,9 @@ class CorrelationIdContextTest {
 	void incomingOrDefaultTrimsAndRejectsUnsafeValues() {
 		assertEquals(new CorrelationId("safe-id"), CorrelationIdContext.incomingOrDefault(" safe-id "));
 		assertNotEquals("unsafe id", CorrelationIdContext.incomingOrDefault("unsafe id").value());
-		assertTrue(CorrelationIdContext.incomingOrDefault(null).value().matches(
-				"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
+		assertTrue(CorrelationIdContext.incomingOrDefault(null)
+			.value()
+			.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"));
 	}
 
 	private static void assertGeneratedSafely(String rawHeader) throws IOException, ServletException {

@@ -27,9 +27,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies fail-fast startup validation for framework authorization
- * annotations used while the annotations feature or a backing capability is
- * disabled, including inherited, interface, and superclass annotations.
+ * Verifies fail-fast startup validation for framework authorization annotations used
+ * while the annotations feature or a backing capability is disabled, including inherited,
+ * interface, and superclass annotations.
  */
 class SudarshanAuthorizationAnnotationStartupTest {
 
@@ -42,14 +42,12 @@ class SudarshanAuthorizationAnnotationStartupTest {
 	@Test
 	void disabledAnnotationsFeatureFailsFastForEveryAnnotation() {
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
 					"enterprise.security.authorization.annotations.enabled=false",
 					"enterprise.security.authorization.permissions.enabled=true",
 					"enterprise.security.authorization.groups.enabled=true",
 					"enterprise.security.authorization.rbac.enabled=true")
-			.withUserConfiguration(OwnershipResolverConfiguration.class,
-					DisabledAnnotationsServiceConfiguration.class)
+			.withUserConfiguration(OwnershipResolverConfiguration.class, DisabledAnnotationsServiceConfiguration.class)
 			.run(context -> {
 				SudarshanConfigurationException failure = startupFailure(context.getStartupFailure());
 				Set<String> expected = new LinkedHashSet<>();
@@ -71,22 +69,18 @@ class SudarshanAuthorizationAnnotationStartupTest {
 		assertBackingFailure("PermissionServiceConfiguration", PermissionServiceConfiguration.class,
 				"RequirePermission", "PermissionService.permission", "permissions",
 				"enterprise.security.authorization.permissions.enabled");
-		assertBackingFailure("GroupServiceConfiguration", GroupServiceConfiguration.class,
-				"RequireGroup", "GroupService.group", "groups",
-				"enterprise.security.authorization.groups.enabled");
-		assertBackingFailure("AnyRoleServiceConfiguration", AnyRoleServiceConfiguration.class,
-				"RequireAnyRole", "AnyRoleService.anyRole", "rbac",
-				"enterprise.security.authorization.rbac.enabled");
-		assertBackingFailure("OwnershipServiceConfiguration", OwnershipServiceConfiguration.class,
-				"RequireOwnership", "OwnershipService.ownership", "abac",
-				"enterprise.security.authorization.abac.enabled");
+		assertBackingFailure("GroupServiceConfiguration", GroupServiceConfiguration.class, "RequireGroup",
+				"GroupService.group", "groups", "enterprise.security.authorization.groups.enabled");
+		assertBackingFailure("AnyRoleServiceConfiguration", AnyRoleServiceConfiguration.class, "RequireAnyRole",
+				"AnyRoleService.anyRole", "rbac", "enterprise.security.authorization.rbac.enabled");
+		assertBackingFailure("OwnershipServiceConfiguration", OwnershipServiceConfiguration.class, "RequireOwnership",
+				"OwnershipService.ownership", "abac", "enterprise.security.authorization.abac.enabled");
 	}
 
 	@Test
 	void ownershipAnnotationStartsWithOwnershipResolverWhileAbacIsDisabled() {
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
 					"enterprise.security.authorization.annotations.enabled=true",
 					"enterprise.security.authorization.abac.enabled=false")
 			.withUserConfiguration(OwnershipResolverConfiguration.class, OwnershipServiceConfiguration.class)
@@ -100,8 +94,7 @@ class SudarshanAuthorizationAnnotationStartupTest {
 	@Test
 	void scannerFindsAnnotationsOnClassesInterfacesAndSuperclasses() {
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
 					"enterprise.security.authorization.annotations.enabled=true")
 			.withUserConfiguration(ClassInterfaceAndSuperclassServiceConfiguration.class)
 			.run(context -> {
@@ -121,10 +114,8 @@ class SudarshanAuthorizationAnnotationStartupTest {
 	private void assertBackingFailure(String label, Class<?> configurationClass, String annotation,
 			String methodOrClass, String feature, String backingProperty) {
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
-					"enterprise.security.authorization.annotations.enabled=true",
-					backingProperty + "=false")
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.annotations.enabled=true", backingProperty + "=false")
 			.withUserConfiguration(configurationClass)
 			.run(context -> {
 				SudarshanConfigurationException failure = startupFailure(context.getStartupFailure());
@@ -135,8 +126,7 @@ class SudarshanAuthorizationAnnotationStartupTest {
 
 	private static String requiredMessage(String annotation, String methodOrClass, String feature,
 			String backingProperty) {
-		return AuthorizationAnnotationRequirements.requiredMessage(annotation, methodOrClass, feature,
-				backingProperty);
+		return AuthorizationAnnotationRequirements.requiredMessage(annotation, methodOrClass, feature, backingProperty);
 	}
 
 	private static SudarshanConfigurationException startupFailure(Throwable failure) {
@@ -151,16 +141,15 @@ class SudarshanAuthorizationAnnotationStartupTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@Configuration(proxyBeanMethods = false)

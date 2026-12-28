@@ -15,30 +15,31 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Secure CORS settings bound from {@code enterprise.security.cors.*}.
  *
- * <p>Origins are deny-by-default: no origin is allowed until explicitly
- * configured. Wildcard and non-origin values are invalid, including when
- * credentials are enabled.</p>
+ * <p>
+ * Origins are deny-by-default: no origin is allowed until explicitly configured. Wildcard
+ * and non-origin values are invalid, including when credentials are enabled.
+ * </p>
  */
 @ValidCorsConfiguration(groups = ValidationGroups.Basic.class)
 @ConfigurationProperties(prefix = "enterprise.security.cors")
 public class CorsProperties {
 
 	/**
-	 * Enables secure CORS processing. This is a locked Basic protection and
-	 * cannot be disabled.
+	 * Enables secure CORS processing. This is a locked Basic protection and cannot be
+	 * disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.CORS_ENABLED_LOCKED)
 	private boolean enabled = true;
 
 	/**
-	 * Explicit allowed origins (scheme, host, and optional port). Empty by
-	 * default, which denies all cross-origin requests. Wildcards are invalid.
+	 * Explicit allowed origins (scheme, host, and optional port). Empty by default, which
+	 * denies all cross-origin requests. Wildcards are invalid.
 	 */
 	private List<String> allowedOrigins = new ArrayList<>();
 
 	/**
-	 * Allows credentialed cross-origin requests only for explicit origins.
-	 * Defaults to {@code false} and is never combined with wildcard origins.
+	 * Allows credentialed cross-origin requests only for explicit origins. Defaults to
+	 * {@code false} and is never combined with wildcard origins.
 	 */
 	private boolean allowCredentials = false;
 
@@ -68,8 +69,8 @@ public class CorsProperties {
 
 	@Override
 	public String toString() {
-		return "CorsProperties[enabled=" + enabled
-				+ ", allowedOriginsCount=" + allowedOrigins.size()
+		return "CorsProperties[enabled=" + enabled + ", allowedOriginsCount=" + allowedOrigins.size()
 				+ ", allowCredentials=" + allowCredentials + "]";
 	}
+
 }

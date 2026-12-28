@@ -11,13 +11,14 @@ import org.aopalliance.intercept.MethodInvocation;
 import org.springframework.aop.support.AopUtils;
 
 /**
- * Default method authorization request resolver deriving a resource type from
- * the target class name and an action from the invoked method name.
+ * Default method authorization request resolver deriving a resource type from the target
+ * class name and an action from the invoked method name.
  *
- * <p>Annotations may override the resource and action explicitly. For
- * business-specific resource identifiers or tenant/application scope,
- * applications should supply a custom {@link MethodAuthorizationRequestResolver}
- * bean.</p>
+ * <p>
+ * Annotations may override the resource and action explicitly. For business-specific
+ * resource identifiers or tenant/application scope, applications should supply a custom
+ * {@link MethodAuthorizationRequestResolver} bean.
+ * </p>
  */
 public final class DefaultMethodAuthorizationRequestResolver implements MethodAuthorizationRequestResolver {
 
@@ -41,4 +42,5 @@ public final class DefaultMethodAuthorizationRequestResolver implements MethodAu
 		}
 		return invocation.getMethod().getDeclaringClass();
 	}
+
 }

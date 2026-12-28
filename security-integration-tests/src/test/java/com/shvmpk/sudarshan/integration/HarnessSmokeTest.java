@@ -37,8 +37,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Unit smoke tests proving the test harness dependencies and shared fixtures
- * work together without requiring Docker.
+ * Unit smoke tests proving the test harness dependencies and shared fixtures work
+ * together without requiring Docker.
  */
 class HarnessSmokeTest {
 
@@ -55,8 +55,7 @@ class HarnessSmokeTest {
 
 	@Test
 	void contextRunnerStartsBasicWithOptionalModulesFilteredOut() {
-		new ApplicationContextRunner()
-			.withClassLoader(FilteredClassLoaderFixtures.withoutOptionalModules())
+		new ApplicationContextRunner().withClassLoader(FilteredClassLoaderFixtures.withoutOptionalModules())
 			.withConfiguration(AutoConfigurations.of(SudarshanAutoConfiguration.class,
 					SudarshanOptionalFeatureAutoConfiguration.class))
 			.withInitializer(context -> new PresetDefaultsEnvironmentPostProcessor()
@@ -99,14 +98,10 @@ class HarnessSmokeTest {
 	void pinnedImageFixtureContainsOnlyExplicitFinalizedTags() {
 		assertEquals(7, PinnedImages.ALL.size());
 		assertEquals(7, PinnedImages.byRole().size());
-		Map<String, String> expected = Map.of(
-				"keycloak", "quay.io/keycloak/keycloak:26.8.3",
-				"postgresql", "postgres:19-alpine3.25",
-				"redis", "redis:8.12.2-alpine",
-				"opa", "openpolicyagent/opa:1.23.3-static",
-				"prometheus", "prom/prometheus:v3.17.0-busybox",
-				"grafana", "grafana/grafana:13.4.0-slim",
-				"ryuk", "testcontainers/ryuk:0.14.0");
+		Map<String, String> expected = Map.of("keycloak", "quay.io/keycloak/keycloak:26.8.3", "postgresql",
+				"postgres:19-alpine3.25", "redis", "redis:8.12.2-alpine", "opa", "openpolicyagent/opa:1.23.3-static",
+				"prometheus", "prom/prometheus:v3.17.0-busybox", "grafana", "grafana/grafana:13.4.0-slim", "ryuk",
+				"testcontainers/ryuk:0.14.0");
 		assertEquals(expected, PinnedImages.byRole());
 		for (String image : PinnedImages.ALL) {
 			int lastSlash = image.lastIndexOf('/');
@@ -123,7 +118,8 @@ class HarnessSmokeTest {
 		assertEquals(4, SudarshanTestProperties.baseKeycloakProperties().length);
 		assertEquals(SudarshanTestProperties.KEYCLOAK_SERVER_URL,
 				SudarshanTestProperties.baseKeycloakMap().get(SudarshanTestProperties.KEYCLOAK_SERVER_URL_PROPERTY));
-		assertTrue(SudarshanTestProperties.KEYCLOAK_ISSUER_URI.endsWith("/realms/" + SudarshanTestProperties.KEYCLOAK_REALM));
+		assertTrue(SudarshanTestProperties.KEYCLOAK_ISSUER_URI
+			.endsWith("/realms/" + SudarshanTestProperties.KEYCLOAK_REALM));
 		List<String> properties = List.of(SudarshanTestProperties.baseKeycloakProperties());
 		assertTrue(properties.stream().allMatch(property -> property.contains("=")));
 	}

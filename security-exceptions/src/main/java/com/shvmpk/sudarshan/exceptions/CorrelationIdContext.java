@@ -11,11 +11,13 @@ import org.slf4j.MDC;
 /**
  * Request-scoped correlation ID propagation and cleanup.
  *
- * <p>Correlation IDs are carried in the {@value #HEADER_NAME} request and
- * response header, stored as a request attribute, and mirrored into SLF4J MDC
- * under {@link CorrelationId#MDC_KEY}. Incoming values are accepted only when
- * they are valid {@link CorrelationId} tokens; missing or malformed values are
- * replaced with a freshly generated identifier and never reflected back.</p>
+ * <p>
+ * Correlation IDs are carried in the {@value #HEADER_NAME} request and response header,
+ * stored as a request attribute, and mirrored into SLF4J MDC under
+ * {@link CorrelationId#MDC_KEY}. Incoming values are accepted only when they are valid
+ * {@link CorrelationId} tokens; missing or malformed values are replaced with a freshly
+ * generated identifier and never reflected back.
+ * </p>
  */
 public final class CorrelationIdContext {
 
@@ -29,9 +31,9 @@ public final class CorrelationIdContext {
 	}
 
 	/**
-	 * Resolves the correlation ID for the current request from the request
-	 * attribute, MDC, or a valid incoming header, generating a new identifier
-	 * only when none is available.
+	 * Resolves the correlation ID for the current request from the request attribute,
+	 * MDC, or a valid incoming header, generating a new identifier only when none is
+	 * available.
 	 * @param request current HTTP request
 	 * @return the resolved correlation identifier
 	 */
@@ -53,8 +55,8 @@ public final class CorrelationIdContext {
 	}
 
 	/**
-	 * Resolves an incoming correlation ID header value or generates a new
-	 * identifier when the value is missing or invalid.
+	 * Resolves an incoming correlation ID header value or generates a new identifier when
+	 * the value is missing or invalid.
 	 * @param headerValue raw incoming header value
 	 * @return a valid correlation identifier
 	 */

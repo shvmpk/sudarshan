@@ -28,9 +28,9 @@ class DefaultAuthorizationCoordinatorTest {
 		assertTrue(noContributorDecision.isDenied());
 		assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), noContributorDecision.reasonCodes());
 
-		DefaultAuthorizationCoordinator abstaining = new DefaultAuthorizationCoordinator(List.of(
-				candidate -> AuthorizationDecision.abstain("PERMISSION_NOT_APPLICABLE"),
-				candidate -> AuthorizationDecision.abstain(AuthorizationDecision.NOT_APPLICABLE)));
+		DefaultAuthorizationCoordinator abstaining = new DefaultAuthorizationCoordinator(
+				List.of(candidate -> AuthorizationDecision.abstain("PERMISSION_NOT_APPLICABLE"),
+						candidate -> AuthorizationDecision.abstain(AuthorizationDecision.NOT_APPLICABLE)));
 		AuthorizationDecision abstainedDecision = abstaining.authorize(request);
 
 		assertTrue(abstainedDecision.isDenied());
@@ -40,10 +40,10 @@ class DefaultAuthorizationCoordinatorTest {
 	@Test
 	void allowsOnlyWhenAnExplicitAllowExistsAndNoContributorDenies() {
 		AuthorizationRequest request = request(Permission.of("REPORT_READ"));
-		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(
-				candidate -> AuthorizationDecision.abstain("GROUP_NOT_APPLICABLE"),
-				candidate -> AuthorizationDecision.allow("PERMISSION_MATCHED"),
-				candidate -> AuthorizationDecision.abstain("POLICY_NOT_APPLICABLE")));
+		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(
+				List.of(candidate -> AuthorizationDecision.abstain("GROUP_NOT_APPLICABLE"),
+						candidate -> AuthorizationDecision.allow("PERMISSION_MATCHED"),
+						candidate -> AuthorizationDecision.abstain("POLICY_NOT_APPLICABLE")));
 
 		AuthorizationDecision decision = coordinator.authorize(request);
 
@@ -85,11 +85,11 @@ class DefaultAuthorizationCoordinatorTest {
 	@Test
 	void denyOverridesAllowsAndCombinesDenyReasonsDeterministically() {
 		AuthorizationRequest request = request();
-		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(
-				candidate -> AuthorizationDecision.allow("PERMISSION_MATCHED"),
-				candidate -> AuthorizationDecision.abstain("NOT_APPLICABLE"),
-				candidate -> AuthorizationDecision.deny("ROLE_MISSING"),
-				candidate -> AuthorizationDecision.deny("RESOURCE_NOT_OWNED")));
+		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(
+				List.of(candidate -> AuthorizationDecision.allow("PERMISSION_MATCHED"),
+						candidate -> AuthorizationDecision.abstain("NOT_APPLICABLE"),
+						candidate -> AuthorizationDecision.deny("ROLE_MISSING"),
+						candidate -> AuthorizationDecision.deny("RESOURCE_NOT_OWNED")));
 
 		AuthorizationDecision decision = coordinator.authorize(request);
 
@@ -118,14 +118,13 @@ class DefaultAuthorizationCoordinatorTest {
 				List.of(allow, failingProvider, nullDecision))
 			.authorize(request);
 		assertTrue(nullResult.isDenied());
-		assertEquals(List.of(AuthorizationDecision.CONTRIBUTOR_FAILED,
-				AuthorizationDecision.CONTRIBUTOR_NULL_DECISION), nullResult.reasonCodes());
+		assertEquals(List.of(AuthorizationDecision.CONTRIBUTOR_FAILED, AuthorizationDecision.CONTRIBUTOR_NULL_DECISION),
+				nullResult.reasonCodes());
 
 		AttributeProvider emptyProvider = candidate -> Map.of();
 		AuthorizationContributor missingAttributeContributor = candidate -> {
 			Map<String, Object> attributes = emptyProvider.provideAttributes(candidate);
-			return attributes.containsKey("department")
-					? AuthorizationDecision.allow("ATTRIBUTE_MATCHED")
+			return attributes.containsKey("department") ? AuthorizationDecision.allow("ATTRIBUTE_MATCHED")
 					: AuthorizationDecision.deny("REQUIRED_ATTRIBUTE_MISSING");
 		};
 		AuthorizationDecision missingAttribute = new DefaultAuthorizationCoordinator(
@@ -139,8 +138,7 @@ class DefaultAuthorizationCoordinatorTest {
 		};
 		AuthorizationContributor unavailableAttributeRequirement = candidate -> {
 			Map<String, Object> attributes = unavailableProvider.provideAttributes(candidate);
-			return attributes.containsKey("department")
-					? AuthorizationDecision.allow("ATTRIBUTE_MATCHED")
+			return attributes.containsKey("department") ? AuthorizationDecision.allow("ATTRIBUTE_MATCHED")
 					: AuthorizationDecision.abstain("REQUIRED_ATTRIBUTE_MISSING");
 		};
 		AuthorizationDecision unavailableProviderResult = new DefaultAuthorizationCoordinator(
@@ -178,12 +176,11 @@ class DefaultAuthorizationCoordinatorTest {
 	}
 
 	private static AuthorizationRequest request(Map<String, Object> attributes, Permission... permissions) {
-		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(
-				AuthenticationContext.builder("user-42")
-					.role("REPORT_VIEWER")
-					.attribute("department", "finance")
-					.build(),
-				Resource.of("report", "annual-2026"), Action.of("READ"))
+		AuthorizationRequest.Builder builder = AuthorizationRequest
+			.builder(AuthenticationContext.builder("user-42")
+				.role("REPORT_VIEWER")
+				.attribute("department", "finance")
+				.build(), Resource.of("report", "annual-2026"), Action.of("READ"))
 			.attributes(attributes);
 		for (Permission permission : permissions) {
 			builder.requiredPermission(permission);

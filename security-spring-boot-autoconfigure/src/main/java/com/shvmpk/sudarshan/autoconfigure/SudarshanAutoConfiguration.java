@@ -38,28 +38,29 @@ import org.springframework.core.env.Environment;
 /**
  * Root Sudarshan auto-configuration.
  *
- * <p>Registers every typed configuration-properties bean and the startup
- * validation hook. The validation hook is a static bean factory post-processor
- * so it executes before any conditional feature bean is instantiated. Optional
- * module configurations live in
- * {@link SudarshanOptionalFeatureAutoConfiguration}, which is ordered after
- * this class and guarded by property and class-name conditions.</p>
+ * <p>
+ * Registers every typed configuration-properties bean and the startup validation hook.
+ * The validation hook is a static bean factory post-processor so it executes before any
+ * conditional feature bean is instantiated. Optional module configurations live in
+ * {@link SudarshanOptionalFeatureAutoConfiguration}, which is ordered after this class
+ * and guarded by property and class-name conditions.
+ * </p>
  */
 @AutoConfiguration(before = SudarshanOptionalFeatureAutoConfiguration.class)
-@EnableConfigurationProperties({ SudarshanSecurityProperties.class, ProviderProperties.class,
-		KeycloakProperties.class, KeycloakAdminProperties.class, JwtProperties.class, OAuth2Properties.class,
-		OidcProperties.class, SsoProperties.class, FederationProperties.class, CorsProperties.class,
-		ApiProperties.class, OpenApiProperties.class,
-		AuthorizationProperties.class, RbacProperties.class, GroupsProperties.class, PermissionsProperties.class,
-		AnnotationsProperties.class, AbacProperties.class, IdentityManagementProperties.class, AuditProperties.class,
-		MetricsProperties.class, TracingProperties.class, MfaProperties.class, PolicyProperties.class,
-		MultitenancyProperties.class, OpaIntegrationProperties.class, RedisIntegrationProperties.class })
+@EnableConfigurationProperties({ SudarshanSecurityProperties.class, ProviderProperties.class, KeycloakProperties.class,
+		KeycloakAdminProperties.class, JwtProperties.class, OAuth2Properties.class, OidcProperties.class,
+		SsoProperties.class, FederationProperties.class, CorsProperties.class, ApiProperties.class,
+		OpenApiProperties.class, AuthorizationProperties.class, RbacProperties.class, GroupsProperties.class,
+		PermissionsProperties.class, AnnotationsProperties.class, AbacProperties.class,
+		IdentityManagementProperties.class, AuditProperties.class, MetricsProperties.class, TracingProperties.class,
+		MfaProperties.class, PolicyProperties.class, MultitenancyProperties.class, OpaIntegrationProperties.class,
+		RedisIntegrationProperties.class })
 public class SudarshanAutoConfiguration {
 
 	/**
-	 * Startup validation runs before singleton instantiation. Registered as a
-	 * static bean so the post-processor is created early; applications may
-	 * supply their own bean of this type to replace it.
+	 * Startup validation runs before singleton instantiation. Registered as a static bean
+	 * so the post-processor is created early; applications may supply their own bean of
+	 * this type to replace it.
 	 * @param environment current environment
 	 * @return startup validation post-processor
 	 */

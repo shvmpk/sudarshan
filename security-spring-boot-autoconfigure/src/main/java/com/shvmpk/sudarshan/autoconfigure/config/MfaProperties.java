@@ -6,14 +6,16 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * Multi-factor authentication and step-up settings bound from
  * {@code enterprise.security.mfa.*}.
  *
- * <p>MFA methods, enrollment, and recovery remain Keycloak-managed.</p>
+ * <p>
+ * MFA methods, enrollment, and recovery remain Keycloak-managed.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.mfa")
 public class MfaProperties {
 
 	/**
-	 * Enables MFA enforcement and step-up inspection using Keycloak-issued
-	 * claims. Disabled by default.
+	 * Enables MFA enforcement and step-up inspection using Keycloak-issued claims.
+	 * Disabled by default.
 	 */
 	private boolean enabled = false;
 
@@ -29,4 +31,5 @@ public class MfaProperties {
 	public String toString() {
 		return "MfaProperties[enabled=" + enabled + "]";
 	}
+
 }

@@ -24,11 +24,12 @@ import org.springframework.security.oauth2.jwt.SupplierJwtDecoder;
  * Builds deny-by-default {@link JwtDecoder}s from validated
  * {@link JwtValidationSettings}.
  *
- * <p>Every decoder enforces the signature through the configured JWK source,
- * the algorithm allowlist, issuer, audience, expiry, not-before (when
- * present), issued-at sanity, required claims, JOSE header type, and expected
- * payload token type. Invalid tokens are rejected with sanitized exceptions
- * that never include token contents.</p>
+ * <p>
+ * Every decoder enforces the signature through the configured JWK source, the algorithm
+ * allowlist, issuer, audience, expiry, not-before (when present), issued-at sanity,
+ * required claims, JOSE header type, and expected payload token type. Invalid tokens are
+ * rejected with sanitized exceptions that never include token contents.
+ * </p>
  */
 public final class SudarshanJwtDecoderFactory {
 
@@ -80,14 +81,13 @@ public final class SudarshanJwtDecoderFactory {
 		validators.add(issuedAtNotInFuture(settings, clock));
 
 		validators.add(new JwtIssuerValidator(settings.issuer()));
-		validators.add(new JwtClaimValidator<Object>("aud",
-				value -> matchesAudience(value, settings.audiences())));
+		validators.add(new JwtClaimValidator<Object>("aud", value -> matchesAudience(value, settings.audiences())));
 		for (String claim : settings.requiredClaims()) {
 			validators.add(new JwtClaimValidator<Object>(claim, SudarshanJwtDecoderFactory::hasClaimValue));
 		}
 		validators.add(new JwtTypeValidator(settings.allowedTokenTypes()));
-		validators.add(new JwtClaimValidator<String>("typ",
-				value -> value != null && settings.tokenType().equals(value)));
+		validators
+			.add(new JwtClaimValidator<String>("typ", value -> value != null && settings.tokenType().equals(value)));
 		return new DelegatingOAuth2TokenValidator<>(validators);
 	}
 
@@ -96,8 +96,8 @@ public final class SudarshanJwtDecoderFactory {
 		return jwt -> {
 			Instant issuedAt = jwt.getIssuedAt();
 			if (issuedAt != null && issuedAt.isAfter(Instant.now(effectiveClock).plus(settings.clockSkew()))) {
-				return OAuth2TokenValidatorResult.failure(
-						new OAuth2Error("invalid_token", "iat claim is invalid.", null));
+				return OAuth2TokenValidatorResult
+					.failure(new OAuth2Error("invalid_token", "iat claim is invalid.", null));
 			}
 			return OAuth2TokenValidatorResult.success();
 		};

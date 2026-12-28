@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build-and-test:
+    name: Maven Build & Test (amd64)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run full Maven reactor verification (format, Enforcer, tests, ITs)
+        run: ./mvnw --batch-mode clean verify
+
+      - name: Validate Docker Compose profiles
+        run: |
+          cp docker/.env.example docker/.env
+          mkdir -p docker/keycloak/import
+          touch docker/prometheus/bearer_token
+          for profile in basic advanced enterprise; do
+            docker compose -f docker/docker-compose.yml --env-file docker/.env --profile "$profile" config --quiet
+          done
+          rm -f docker/.env docker/prometheus/bearer_token
+
+      - name: Upload CycloneDX SBOM artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-cyclonedx
+          path: |
+            target/bom.xml
+            target/bom.json
+          if-no-files-found: ignore
+
+  docs-build:
+    name: VitePress Docs & OpenAPI Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.3.14'
+
+      - name: Install docs dependencies
+        working-directory: docs
+        run: bun install --frozen-lockfile
+
+      - name: Build documentation site
+        working-directory: docs
+        run: bun run build
+
+  # Advisory by design: allowing maintainer edits is a collaboration preference, not a merge requirement.
+  contribution-policy:
+    name: Contribution Policy (advisory)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+    steps:
+      - name: Check maintainer edit access
+        if: github.event.pull_request.head.repo.fork
+        env:
+          MAINTAINER_CAN_MODIFY: ${{ github.event.pull_request.maintainer_can_modify }}
+        run: |
+          if [ "$MAINTAINER_CAN_MODIFY" != "true" ]; then
+            echo "::warning title=Maintainer edit access::Enable 'Allow edits and access to secrets by maintainers' on this PR so maintainers can apply small fixes directly."
+            {
+              echo "### Maintainer edit access not enabled"
+              echo ""
+              echo "Please enable **Allow edits and access to secrets by maintainers** on this pull request so maintainers can apply small fixes directly. This is advisory and does not block review or merging."
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Maintainers can edit this PR branch." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  dependency-review:
+    name: Dependency Review
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  security-scan:
+    name: OWASP Dependency-Check
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Run OWASP Dependency-Check
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: ./mvnw --batch-mode -Psecurity-scan -DskipTests -DskipITs verify
+
+      - name: Upload vulnerability report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: owasp-dependency-check-report
+          path: |
+            target/dependency-check-report.html
+            target/dependency-check-report.json
+          if-no-files-found: ignore

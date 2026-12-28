@@ -10,8 +10,8 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
 /**
- * Rejects wildcard, malformed, and non-origin CORS entries. Explicit origins
- * remain required even when credentials are enabled.
+ * Rejects wildcard, malformed, and non-origin CORS entries. Explicit origins remain
+ * required even when credentials are enabled.
  */
 public class CorsConfigurationValidator implements ConstraintValidator<ValidCorsConfiguration, CorsProperties> {
 
@@ -46,14 +46,12 @@ public class CorsConfigurationValidator implements ConstraintValidator<ValidCors
 				return false;
 			}
 			String path = uri.getPath();
-			return uri.getHost() != null
-					&& uri.getRawUserInfo() == null
-					&& uri.getRawQuery() == null
-					&& uri.getRawFragment() == null
-					&& (path == null || path.isEmpty());
+			return uri.getHost() != null && uri.getRawUserInfo() == null && uri.getRawQuery() == null
+					&& uri.getRawFragment() == null && (path == null || path.isEmpty());
 		}
 		catch (URISyntaxException ex) {
 			return false;
 		}
 	}
+
 }

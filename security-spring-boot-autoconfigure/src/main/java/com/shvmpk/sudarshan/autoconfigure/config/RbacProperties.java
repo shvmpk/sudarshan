@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class RbacProperties {
 
 	/**
-	 * Enables RBAC evaluation and role hierarchy support. Disabled by default
-	 * and requires {@code enterprise.security.authorization.enabled=true}.
+	 * Enables RBAC evaluation and role hierarchy support. Disabled by default and
+	 * requires {@code enterprise.security.authorization.enabled=true}.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class RbacProperties {
 	public String toString() {
 		return "RbacProperties[enabled=" + enabled + "]";
 	}
+
 }

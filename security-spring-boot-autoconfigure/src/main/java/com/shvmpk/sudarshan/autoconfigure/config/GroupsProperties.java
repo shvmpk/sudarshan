@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class GroupsProperties {
 
 	/**
-	 * Enables group membership and group-based authorization. Disabled by
-	 * default and requires {@code enterprise.security.authorization.enabled=true}.
+	 * Enables group membership and group-based authorization. Disabled by default and
+	 * requires {@code enterprise.security.authorization.enabled=true}.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class GroupsProperties {
 	public String toString() {
 		return "GroupsProperties[enabled=" + enabled + "]";
 	}
+
 }

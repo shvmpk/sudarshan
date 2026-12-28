@@ -16,13 +16,15 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import org.springframework.security.access.AccessDeniedException;
 
 /**
- * Programmatic and method-level role authorization guard delegating to the
- * central {@link AuthorizationCoordinator}.
+ * Programmatic and method-level role authorization guard delegating to the central
+ * {@link AuthorizationCoordinator}.
  *
- * <p>This guard provides explicit role checks for service or method code
- * without enabling Spring method security or defining framework annotations;
- * annotation and method-security interception are added by a later task. A
- * denied or failed decision is fail-closed.</p>
+ * <p>
+ * This guard provides explicit role checks for service or method code without enabling
+ * Spring method security or defining framework annotations; annotation and
+ * method-security interception are added by a later task. A denied or failed decision is
+ * fail-closed.
+ * </p>
  */
 public final class RoleAuthorizationGuard {
 
@@ -50,8 +52,8 @@ public final class RoleAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required roles for a principal, resource, and action using
-	 * flat roles from the principal context as configured role grants.
+	 * Evaluates required roles for a principal, resource, and action using flat roles
+	 * from the principal context as configured role grants.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -69,8 +71,8 @@ public final class RoleAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required roles for a principal, resource, and action using
-	 * explicit trusted role grants.
+	 * Evaluates required roles for a principal, resource, and action using explicit
+	 * trusted role grants.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -90,8 +92,8 @@ public final class RoleAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required roles for a tenant-scoped principal, resource, and
-	 * action with explicit trusted role grants.
+	 * Evaluates required roles for a tenant-scoped principal, resource, and action with
+	 * explicit trusted role grants.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -136,9 +138,8 @@ public final class RoleAuthorizationGuard {
 	}
 
 	/**
-	 * Checks required roles for a principal, resource, and action with
-	 * explicit trusted role grants, throwing {@link AccessDeniedException}
-	 * when denied.
+	 * Checks required roles for a principal, resource, and action with explicit trusted
+	 * role grants, throwing {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -151,8 +152,8 @@ public final class RoleAuthorizationGuard {
 	}
 
 	/**
-	 * Checks tenant-scoped required roles with explicit trusted role grants,
-	 * throwing {@link AccessDeniedException} when denied.
+	 * Checks tenant-scoped required roles with explicit trusted role grants, throwing
+	 * {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -195,4 +196,5 @@ public final class RoleAuthorizationGuard {
 			throw new AccessDeniedException("Access denied");
 		}
 	}
+
 }

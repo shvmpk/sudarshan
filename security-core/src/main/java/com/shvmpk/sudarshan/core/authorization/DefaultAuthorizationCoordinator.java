@@ -6,16 +6,18 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Framework-default {@link AuthorizationCoordinator} that evaluates every
- * registered {@link AuthorizationContributor} and combines the results using
- * deny-by-default semantics.
+ * Framework-default {@link AuthorizationCoordinator} that evaluates every registered
+ * {@link AuthorizationContributor} and combines the results using deny-by-default
+ * semantics.
  *
- * <p>All contributors are invoked so independent requirements are ANDed.
- * Any explicit {@link DecisionOutcome#DENY} wins; otherwise at least one
- * explicit {@link DecisionOutcome#ALLOW} is required. No contributors, all
- * abstentions, a {@code null} decision, or a contributor exception deny the
- * request. Contributor failure details are never included in reason codes so
- * decisions remain safe for logs and audit events.</p>
+ * <p>
+ * All contributors are invoked so independent requirements are ANDed. Any explicit
+ * {@link DecisionOutcome#DENY} wins; otherwise at least one explicit
+ * {@link DecisionOutcome#ALLOW} is required. No contributors, all abstentions, a
+ * {@code null} decision, or a contributor exception deny the request. Contributor failure
+ * details are never included in reason codes so decisions remain safe for logs and audit
+ * events.
+ * </p>
  */
 public final class DefaultAuthorizationCoordinator implements AuthorizationCoordinator {
 
@@ -23,7 +25,6 @@ public final class DefaultAuthorizationCoordinator implements AuthorizationCoord
 
 	/**
 	 * Creates a coordinator over the supplied contributor beans.
-	 *
 	 * @param contributors registered contributors; may be empty
 	 */
 	public DefaultAuthorizationCoordinator(Collection<? extends AuthorizationContributor> contributors) {

@@ -19,13 +19,15 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import org.springframework.security.access.AccessDeniedException;
 
 /**
- * Programmatic and method-level permission authorization guard delegating to
- * the central {@link AuthorizationCoordinator}.
+ * Programmatic and method-level permission authorization guard delegating to the central
+ * {@link AuthorizationCoordinator}.
  *
- * <p>This guard provides explicit permission checks for service or method code
- * without enabling Spring method security or defining framework annotations;
- * annotation and method-security interception are added by a later task. A
- * denied or failed decision is fail-closed.</p>
+ * <p>
+ * This guard provides explicit permission checks for service or method code without
+ * enabling Spring method security or defining framework annotations; annotation and
+ * method-security interception are added by a later task. A denied or failed decision is
+ * fail-closed.
+ * </p>
  */
 public final class PermissionAuthorizationGuard {
 
@@ -110,8 +112,7 @@ public final class PermissionAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required permissions for a tenant- and application-scoped
-	 * request.
+	 * Evaluates required permissions for a tenant- and application-scoped request.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -145,8 +146,8 @@ public final class PermissionAuthorizationGuard {
 	}
 
 	/**
-	 * Checks required permissions for a principal, resource, and action,
-	 * throwing {@link AccessDeniedException} when denied.
+	 * Checks required permissions for a principal, resource, and action, throwing
+	 * {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -186,8 +187,8 @@ public final class PermissionAuthorizationGuard {
 	}
 
 	/**
-	 * Checks required permissions for a tenant- and application-scoped request,
-	 * throwing {@link AccessDeniedException} when denied.
+	 * Checks required permissions for a tenant- and application-scoped request, throwing
+	 * {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action

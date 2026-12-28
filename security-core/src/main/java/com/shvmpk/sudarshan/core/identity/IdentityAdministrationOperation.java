@@ -3,14 +3,14 @@ package com.shvmpk.sudarshan.core.identity;
 import com.shvmpk.sudarshan.core.audit.AuditCategory;
 
 /**
- * Administrative identity-management operations exposed by framework admin
- * APIs.
+ * Administrative identity-management operations exposed by framework admin APIs.
  *
- * <p>These identifiers describe framework operations only. The framework
- * hardcodes no permission, resource, action, role, tenant, or application
- * identifiers; applications map each operation to explicit permissions and
- * resource/action definitions through
- * {@link IdentityAdministrationPermissionResolver}.</p>
+ * <p>
+ * These identifiers describe framework operations only. The framework hardcodes no
+ * permission, resource, action, role, tenant, or application identifiers; applications
+ * map each operation to explicit permissions and resource/action definitions through
+ * {@link IdentityAdministrationPermissionResolver}.
+ * </p>
  */
 public enum IdentityAdministrationOperation {
 
@@ -85,8 +85,7 @@ public enum IdentityAdministrationOperation {
 	}
 
 	/**
-	 * Returns the audit category corresponding to the administered identity
-	 * area.
+	 * Returns the audit category corresponding to the administered identity area.
 	 * @return audit category
 	 */
 	public AuditCategory auditCategory() {

@@ -6,15 +6,16 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Immutable request to deliver an identity-provider invitation or required
- * actions email to a user.
+ * Immutable request to deliver an identity-provider invitation or required actions email
+ * to a user.
  *
- * <p>Credentials are never supplied to or transported by this request. The
- * identity provider generates and delivers any required action links.</p>
+ * <p>
+ * Credentials are never supplied to or transported by this request. The identity provider
+ * generates and delivers any required action links.
+ * </p>
  *
  * @param actions required action aliases to execute
- * @param redirectUri optional absolute http(s) redirect URI; requires a client
- * identifier
+ * @param redirectUri optional absolute http(s) redirect URI; requires a client identifier
  * @param clientId optional client identifier used to validate the redirect URI
  */
 public record UserInviteRequest(Set<String> actions, Optional<URI> redirectUri, Optional<String> clientId) {
@@ -44,8 +45,7 @@ public record UserInviteRequest(Set<String> actions, Optional<URI> redirectUri, 
 
 	@Override
 	public String toString() {
-		return "UserInviteRequest[actions=" + actions.size()
-				+ ", redirectUriConfigured=" + redirectUri.isPresent()
+		return "UserInviteRequest[actions=" + actions.size() + ", redirectUriConfigured=" + redirectUri.isPresent()
 				+ ", clientIdConfigured=" + clientId.isPresent() + "]";
 	}
 

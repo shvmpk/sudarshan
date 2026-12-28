@@ -96,8 +96,8 @@ class SecurityErrorRespondersTest {
 		MockHttpServletRequest tenantRequest = request("/api/tenant", "client-corr-tenant");
 		MockHttpServletResponse tenantResponse = new MockHttpServletResponse();
 
-		this.accessDeniedHandler.handle(tenantRequest, tenantResponse,
-				new AccessDeniedException("raw tenant secret", new SudarshanException(SecurityErrorCode.TENANT_ACCESS_DENIED)));
+		this.accessDeniedHandler.handle(tenantRequest, tenantResponse, new AccessDeniedException("raw tenant secret",
+				new SudarshanException(SecurityErrorCode.TENANT_ACCESS_DENIED)));
 
 		ErrorContractTestSupport.assertErrorContract(tenantResponse, 403, SecurityErrorCode.TENANT_ACCESS_DENIED,
 				"/api/tenant", "client-corr-tenant", "raw tenant secret");
@@ -105,9 +105,8 @@ class SecurityErrorRespondersTest {
 		MockHttpServletRequest policyRequest = request("/api/policy", "client-corr-policy");
 		MockHttpServletResponse policyResponse = new MockHttpServletResponse();
 
-		this.accessDeniedHandler.handle(policyRequest, policyResponse,
-				new AccessDeniedException("raw policy detail",
-						new SudarshanException(SecurityErrorCode.POLICY_EVALUATION_FAILED)));
+		this.accessDeniedHandler.handle(policyRequest, policyResponse, new AccessDeniedException("raw policy detail",
+				new SudarshanException(SecurityErrorCode.POLICY_EVALUATION_FAILED)));
 
 		ErrorContractTestSupport.assertErrorContract(policyResponse, 403, SecurityErrorCode.POLICY_EVALUATION_FAILED,
 				"/api/policy", "client-corr-policy", "raw policy detail");
@@ -118,8 +117,7 @@ class SecurityErrorRespondersTest {
 		MockHttpServletRequest request = request("/api/private", "unsafe correlation value!");
 		MockHttpServletResponse response = new MockHttpServletResponse();
 
-		this.entryPoint.commence(request, response,
-				new InsufficientAuthenticationException("raw detail"));
+		this.entryPoint.commence(request, response, new InsufficientAuthenticationException("raw detail"));
 
 		CorrelationId generated = new CorrelationId(ErrorContractTestSupport
 			.assertErrorContract(response, 401, SecurityErrorCode.AUTHENTICATION_REQUIRED, "/api/private", null,
@@ -135,8 +133,7 @@ class SecurityErrorRespondersTest {
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		response.setCommitted(true);
 
-		this.entryPoint.commence(request, response,
-				new InsufficientAuthenticationException("raw detail"));
+		this.entryPoint.commence(request, response, new InsufficientAuthenticationException("raw detail"));
 
 		assertEquals(200, response.getStatus());
 		assertEquals(0, response.getContentAsByteArray().length);

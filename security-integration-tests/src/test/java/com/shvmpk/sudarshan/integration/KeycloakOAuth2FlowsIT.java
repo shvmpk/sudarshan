@@ -47,8 +47,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * End-to-end verification of standards-based OAuth 2.0 / OIDC flows against
- * Keycloak 26.8.3 and the environment-parameterized realm bootstrap script.
+ * End-to-end verification of standards-based OAuth 2.0 / OIDC flows against Keycloak
+ * 26.8.3 and the environment-parameterized realm bootstrap script.
  */
 @Tag("integration")
 @Testcontainers
@@ -88,12 +88,12 @@ class KeycloakOAuth2FlowsIT {
 			.audience(API_CLIENT_ID)
 			.build());
 
-		OAuth2ClientRegistration publicClient = KeycloakOidcClientFactory.publicClient(
-				"web-pkce", metadata, PUBLIC_CLIENT_ID, Set.of("openid", "profile"));
+		OAuth2ClientRegistration publicClient = KeycloakOidcClientFactory.publicClient("web-pkce", metadata,
+				PUBLIC_CLIENT_ID, Set.of("openid", "profile"));
 
 		// Wrong PKCE verifier must fail closed.
-		OAuth2AuthorizationRequest wrongVerifierReq = OAuth2AuthorizationRequestBuilder.build(
-				publicClient, REDIRECT_URI);
+		OAuth2AuthorizationRequest wrongVerifierReq = OAuth2AuthorizationRequestBuilder.build(publicClient,
+				REDIRECT_URI);
 		String wrongVerifierCode = performPkceLogin(wrongVerifierReq);
 		SudarshanException pkceFailure = assertThrows(SudarshanException.class,
 				() -> tokenClient.exchangeAuthorizationCode(publicClient, wrongVerifierCode, REDIRECT_URI,
@@ -103,8 +103,8 @@ class KeycloakOAuth2FlowsIT {
 		// Valid Authorization Code + PKCE flow.
 		OAuth2AuthorizationRequest authReq = OAuth2AuthorizationRequestBuilder.build(publicClient, REDIRECT_URI);
 		String code = performPkceLogin(authReq);
-		OAuth2TokenResponse tokens = tokenClient.exchangeAuthorizationCode(
-				publicClient, code, REDIRECT_URI, authReq.pkceParameters().codeVerifier());
+		OAuth2TokenResponse tokens = tokenClient.exchangeAuthorizationCode(publicClient, code, REDIRECT_URI,
+				authReq.pkceParameters().codeVerifier());
 		Jwt userJwt = decoder.decode(tokens.accessToken());
 		assertEquals(issuer, userJwt.getIssuer().toString());
 		assertTrue(userJwt.getAudience().contains(API_CLIENT_ID));
@@ -116,28 +116,25 @@ class KeycloakOAuth2FlowsIT {
 		OAuth2TokenResponse refreshed = tokenClient.refreshToken(publicClient, originalRefresh, Set.of());
 		assertNotNull(decoder.decode(refreshed.accessToken()));
 		String rotatedRefresh = refreshed.refreshToken().orElseThrow();
-		assertThrows(SudarshanException.class,
-				() -> tokenClient.refreshToken(publicClient, originalRefresh, Set.of()));
+		assertThrows(SudarshanException.class, () -> tokenClient.refreshToken(publicClient, originalRefresh, Set.of()));
 
 		// RFC 7009 revocation invalidates the active refresh token.
 		tokenClient.revokeToken(publicClient, rotatedRefresh, "refresh_token");
-		assertThrows(SudarshanException.class,
-				() -> tokenClient.refreshToken(publicClient, rotatedRefresh, Set.of()));
+		assertThrows(SudarshanException.class, () -> tokenClient.refreshToken(publicClient, rotatedRefresh, Set.of()));
 
 		// OIDC back-channel logout invalidates a fresh session's refresh token.
 		OAuth2AuthorizationRequest logoutReq = OAuth2AuthorizationRequestBuilder.build(publicClient, REDIRECT_URI);
 		String logoutCode = performPkceLogin(logoutReq);
-		OAuth2TokenResponse logoutTokens = tokenClient.exchangeAuthorizationCode(
-				publicClient, logoutCode, REDIRECT_URI, logoutReq.pkceParameters().codeVerifier());
+		OAuth2TokenResponse logoutTokens = tokenClient.exchangeAuthorizationCode(publicClient, logoutCode, REDIRECT_URI,
+				logoutReq.pkceParameters().codeVerifier());
 		String logoutRefresh = logoutTokens.refreshToken().orElseThrow();
 		tokenClient.logout(publicClient, logoutRefresh);
-		assertThrows(SudarshanException.class,
-				() -> tokenClient.refreshToken(publicClient, logoutRefresh, Set.of()));
+		assertThrows(SudarshanException.class, () -> tokenClient.refreshToken(publicClient, logoutRefresh, Set.of()));
 
 		// Confidential service-to-service Client Credentials flow.
-		OAuth2ClientRegistration serviceClient = KeycloakOidcClientFactory.confidentialClient(
-				"service-s2s", metadata, SERVICE_CLIENT_ID, SERVICE_CLIENT_SECRET,
-				OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC, Set.of("openid"));
+		OAuth2ClientRegistration serviceClient = KeycloakOidcClientFactory.confidentialClient("service-s2s", metadata,
+				SERVICE_CLIENT_ID, SERVICE_CLIENT_SECRET, OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC,
+				Set.of("openid"));
 		OAuth2TokenResponse serviceTokens = tokenClient.clientCredentials(serviceClient, Set.of());
 		Jwt serviceJwt = decoder.decode(serviceTokens.accessToken());
 		assertEquals(issuer, serviceJwt.getIssuer().toString());
@@ -154,9 +151,8 @@ class KeycloakOAuth2FlowsIT {
 			.connectTimeout(Duration.ofSeconds(5))
 			.build();
 
-		String passwordForm = "grant_type=password&client_id=" + encode(PUBLIC_CLIENT_ID)
-				+ "&username=" + encode(TEST_USERNAME)
-				+ "&password=" + encode(TEST_PASSWORD);
+		String passwordForm = "grant_type=password&client_id=" + encode(PUBLIC_CLIENT_ID) + "&username="
+				+ encode(TEST_USERNAME) + "&password=" + encode(TEST_PASSWORD);
 		HttpResponse<String> passwordResponse = client.send(HttpRequest.newBuilder(metadata.tokenEndpoint())
 			.header("Content-Type", "application/x-www-form-urlencoded")
 			.POST(HttpRequest.BodyPublishers.ofString(passwordForm))
@@ -164,13 +160,10 @@ class KeycloakOAuth2FlowsIT {
 		assertEquals(400, passwordResponse.statusCode());
 		assertFalse(passwordResponse.body().contains("access_token"));
 
-		String implicitUrl = metadata.authorizationEndpoint()
-				+ "?response_type=token&client_id=" + encode(PUBLIC_CLIENT_ID)
-				+ "&redirect_uri=" + encode(REDIRECT_URI.toString())
-				+ "&scope=openid";
-		HttpResponse<String> implicitResponse = client.send(
-				HttpRequest.newBuilder(URI.create(implicitUrl)).GET().build(),
-				HttpResponse.BodyHandlers.ofString());
+		String implicitUrl = metadata.authorizationEndpoint() + "?response_type=token&client_id="
+				+ encode(PUBLIC_CLIENT_ID) + "&redirect_uri=" + encode(REDIRECT_URI.toString()) + "&scope=openid";
+		HttpResponse<String> implicitResponse = client
+			.send(HttpRequest.newBuilder(URI.create(implicitUrl)).GET().build(), HttpResponse.BodyHandlers.ofString());
 		String location = implicitResponse.headers().firstValue("Location").orElse("");
 		assertTrue(implicitResponse.statusCode() == 400 || location.contains("error="),
 				() -> "implicit flow must be rejected, got status=" + implicitResponse.statusCode());
@@ -230,7 +223,9 @@ class KeycloakOAuth2FlowsIT {
 		Matcher matcher = FORM_ACTION_PATTERN.matcher(loginPage.body());
 		assertTrue(matcher.find(), "login form action not found");
 		String actionUrl = matcher.group(1).replace("&amp;", "&");
-		String cookieHeader = loginPage.headers().allValues("Set-Cookie").stream()
+		String cookieHeader = loginPage.headers()
+			.allValues("Set-Cookie")
+			.stream()
 			.map(header -> header.split(";", 2)[0].trim())
 			.filter(pair -> !pair.isEmpty())
 			.collect(java.util.stream.Collectors.joining("; "));
@@ -277,8 +272,7 @@ class KeycloakOAuth2FlowsIT {
 		}
 		Path current = Path.of("").toAbsolutePath().normalize();
 		while (current != null) {
-			if (Files.isRegularFile(current.resolve("pom.xml"))
-					&& Files.isDirectory(current.resolve("docker"))) {
+			if (Files.isRegularFile(current.resolve("pom.xml")) && Files.isDirectory(current.resolve("docker"))) {
 				return current;
 			}
 			current = current.getParent();

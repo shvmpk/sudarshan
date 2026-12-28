@@ -44,9 +44,9 @@ final class PolicyFixtures {
 	static AuthorizationRequest request(AuthenticationContext principal, String resourceType, String resourceId,
 			String action, String tenantId, String applicationId, Collection<Permission> permissions,
 			Map<String, Object> attributes) {
-		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal,
-				resourceId != null ? Resource.of(resourceType, resourceId) : Resource.of(resourceType),
-				Action.of(action))
+		AuthorizationRequest.Builder builder = AuthorizationRequest
+			.builder(principal, resourceId != null ? Resource.of(resourceType, resourceId) : Resource.of(resourceType),
+					Action.of(action))
 			.requiredPermissions(permissions)
 			.attributes(attributes);
 		if (tenantId != null) {

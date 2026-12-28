@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Thread-safe in-memory {@link GroupMappingRegistry} that publishes immutable
- * snapshots atomically.
+ * Thread-safe in-memory {@link GroupMappingRegistry} that publishes immutable snapshots
+ * atomically.
  */
 public final class DefaultGroupMappingRegistry implements GroupMappingRegistry {
 
@@ -155,4 +155,5 @@ public final class DefaultGroupMappingRegistry implements GroupMappingRegistry {
 		registry.replaceMappings(hierarchy, roleMappings, permissionMappings);
 		return registry;
 	}
+
 }

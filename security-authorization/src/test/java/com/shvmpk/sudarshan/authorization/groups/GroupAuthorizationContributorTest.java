@@ -55,19 +55,17 @@ class GroupAuthorizationContributorTest {
 		AuthorizationDecision inheritedDecision = contributor.evaluate(inheritedRequest.build());
 
 		assertTrue(inheritedDecision.isAllowed());
-		assertEquals(List.of(GroupReasonCodes.GROUP_REQUIREMENT_SATISFIED,
-				GroupReasonCodes.GROUP_ROLE_SATISFIED, GroupReasonCodes.GROUP_PERMISSION_SATISFIED),
-				inheritedDecision.reasonCodes());
+		assertEquals(List.of(GroupReasonCodes.GROUP_REQUIREMENT_SATISFIED, GroupReasonCodes.GROUP_ROLE_SATISFIED,
+				GroupReasonCodes.GROUP_PERMISSION_SATISFIED), inheritedDecision.reasonCodes());
 
 		AuthenticationContext nested = AuthenticationContext.builder("bob").group("/finance/accounts").build();
 		AuthorizationRequest.Builder nestedRequest = AuthorizationRequest.builder(nested, REPORT, READ);
-		GroupAuthorizationAttributes.requiredGroups(nestedRequest,
-				List.of(GroupRequirement.group("/finance")));
+		GroupAuthorizationAttributes.requiredGroups(nestedRequest, List.of(GroupRequirement.group("/finance")));
 		nestedRequest.requiredPermission(export);
 		assertTrue(contributor.evaluate(nestedRequest.build()).isAllowed());
 
-		AuthorizationRequest.Builder missing = AuthorizationRequest.builder(
-				AuthenticationContext.builder("carol").group("ACCOUNTS").build(), REPORT, READ);
+		AuthorizationRequest.Builder missing = AuthorizationRequest
+			.builder(AuthenticationContext.builder("carol").group("ACCOUNTS").build(), REPORT, READ);
 		GroupAuthorizationAttributes.requiredGroups(missing, List.of(GroupRequirement.group("AUDITORS")));
 		AuthorizationDecision denied = contributor.evaluate(missing.build());
 		assertTrue(denied.isDenied());
@@ -93,8 +91,7 @@ class GroupAuthorizationContributorTest {
 		AuthenticationContext principal = AuthenticationContext.builder("alice").group("FINANCE").build();
 
 		AuthorizationRequest.Builder roleAndRolePermission = AuthorizationRequest.builder(principal, REPORT, READ);
-		RbacAuthorizationAttributes.requiredRoles(roleAndRolePermission,
-				List.of(RoleRequirement.configured("VIEWER")));
+		RbacAuthorizationAttributes.requiredRoles(roleAndRolePermission, List.of(RoleRequirement.configured("VIEWER")));
 		roleAndRolePermission.requiredPermission(read);
 		assertTrue(coordinator.authorize(roleAndRolePermission.build()).isAllowed());
 
@@ -104,12 +101,14 @@ class GroupAuthorizationContributorTest {
 		roleAndGroupPermission.requiredPermission(export);
 		assertTrue(coordinator.authorize(roleAndGroupPermission.build()).isAllowed());
 
-		assertTrue(coordinator.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(export).build())
+		assertTrue(coordinator
+			.authorize(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(export).build())
 			.isAllowed());
 
-		AuthorizationDecision unknownPermission = coordinator.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(Permission.of("UNKNOWN")).build());
+		AuthorizationDecision unknownPermission = coordinator
+			.authorize(AuthorizationRequest.builder(principal, REPORT, READ)
+				.requiredPermission(Permission.of("UNKNOWN"))
+				.build());
 		assertTrue(unknownPermission.isDenied());
 		assertEquals(List.of(RbacReasonCodes.ROLE_PERMISSION_MISSING), unknownPermission.reasonCodes());
 
@@ -144,16 +143,14 @@ class GroupAuthorizationContributorTest {
 		RbacAuthorizationAttributes.requiredRoles(allowed,
 				List.of(RoleRequirement.configured("TENANT_VIEWER").atTenant(tenantA)));
 		allowed.requiredPermission(tenantRead);
-		GroupAuthorizationAttributes.memberships(allowed,
-				List.of(GroupMembership.of(child).atTenant(tenantA)));
+		GroupAuthorizationAttributes.memberships(allowed, List.of(GroupMembership.of(child).atTenant(tenantA)));
 		assertTrue(contributor.evaluate(allowed.build()).isAllowed());
 
 		AuthorizationRequest.Builder wrongTenant = AuthorizationRequest.builder(principal, REPORT, READ)
 			.tenant(tenantB);
 		GroupAuthorizationAttributes.requiredGroups(wrongTenant,
 				List.of(GroupRequirement.group("FINANCE").atTenant(tenantA)));
-		GroupAuthorizationAttributes.memberships(wrongTenant,
-				List.of(GroupMembership.of(child).atTenant(tenantA)));
+		GroupAuthorizationAttributes.memberships(wrongTenant, List.of(GroupMembership.of(child).atTenant(tenantA)));
 		AuthorizationDecision denied = contributor.evaluate(wrongTenant.build());
 		assertTrue(denied.isDenied());
 		assertEquals(List.of(GroupReasonCodes.GROUP_REQUIRED_MISSING), denied.reasonCodes());
@@ -161,16 +158,14 @@ class GroupAuthorizationContributorTest {
 		AuthorizationRequest.Builder noTenant = AuthorizationRequest.builder(principal, REPORT, READ);
 		GroupAuthorizationAttributes.requiredGroups(noTenant,
 				List.of(GroupRequirement.group("FINANCE").atTenant(tenantA)));
-		GroupAuthorizationAttributes.memberships(noTenant,
-				List.of(GroupMembership.of(child).atTenant(tenantA)));
+		GroupAuthorizationAttributes.memberships(noTenant, List.of(GroupMembership.of(child).atTenant(tenantA)));
 		assertTrue(contributor.evaluate(noTenant.build()).isDenied());
 
 		AuthorizationRequest.Builder wrongTenantMapping = AuthorizationRequest.builder(principal, REPORT, READ)
 			.tenant(tenantB);
 		RbacAuthorizationAttributes.requiredRoles(wrongTenantMapping,
 				List.of(RoleRequirement.configured("TENANT_VIEWER").atTenant(tenantA)));
-		GroupAuthorizationAttributes.memberships(wrongTenantMapping,
-				List.of(GroupMembership.of(parent)));
+		GroupAuthorizationAttributes.memberships(wrongTenantMapping, List.of(GroupMembership.of(parent)));
 		AuthorizationDecision mappingAbstained = contributor.evaluate(wrongTenantMapping.build());
 		assertFalse(mappingAbstained.isAllowed());
 		assertFalse(mappingAbstained.isDenied());
@@ -183,14 +178,12 @@ class GroupAuthorizationContributorTest {
 		AtomicReference<List<GroupMembership>> memberships = new AtomicReference<>(
 				List.of(GroupMembership.of("CONTRACTOR")));
 		GroupMembershipSource mutableSource = request -> memberships.get();
-		GroupAuthorizationContributor contributor = new GroupAuthorizationContributor(registry,
-				List.of(mutableSource));
+		GroupAuthorizationContributor contributor = new GroupAuthorizationContributor(registry, List.of(mutableSource));
 		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(contributor));
 		AuthenticationContext principal = AuthenticationContext.of("alice");
 
 		AuthorizationRequest.Builder groupRequest = AuthorizationRequest.builder(principal, REPORT, READ);
-		GroupAuthorizationAttributes.requiredGroups(groupRequest,
-				List.of(GroupRequirement.group("CONTRACTOR")));
+		GroupAuthorizationAttributes.requiredGroups(groupRequest, List.of(GroupRequirement.group("CONTRACTOR")));
 		AuthorizationRequest requiredContractor = groupRequest.build();
 		assertTrue(coordinator.authorize(requiredContractor).isAllowed());
 
@@ -206,8 +199,7 @@ class GroupAuthorizationContributorTest {
 			.build();
 		assertTrue(coordinator.authorize(permissionRequest).isAllowed());
 
-		registry.unmapPermission(GroupPermissionMapping.of(Group.of("CONTRACTOR"),
-				Permission.of("REPORT_EXPORT")));
+		registry.unmapPermission(GroupPermissionMapping.of(Group.of("CONTRACTOR"), Permission.of("REPORT_EXPORT")));
 		assertTrue(coordinator.authorize(permissionRequest).isDenied());
 
 		registry.mapRole(Group.of("CONTRACTOR"), Role.configured("VIEWER"));
@@ -219,8 +211,7 @@ class GroupAuthorizationContributorTest {
 
 		registry.addHierarchy(Group.of("CONTRACTOR"), Group.of("STAFF"));
 		AuthorizationRequest.Builder inheritedRequest = AuthorizationRequest.builder(principal, REPORT, READ);
-		GroupAuthorizationAttributes.requiredGroups(inheritedRequest,
-				List.of(GroupRequirement.group("STAFF")));
+		GroupAuthorizationAttributes.requiredGroups(inheritedRequest, List.of(GroupRequirement.group("STAFF")));
 		assertTrue(coordinator.authorize(inheritedRequest.build()).isAllowed());
 		registry.removeHierarchy(GroupHierarchyLink.of(Group.of("CONTRACTOR"), Group.of("STAFF")));
 		assertTrue(coordinator.authorize(inheritedRequest.build()).isDenied());
@@ -230,8 +221,7 @@ class GroupAuthorizationContributorTest {
 	void combinesTrustedSourcesAndFailsClosedOnInvalidSources() {
 		DefaultGroupMappingRegistry registry = new DefaultGroupMappingRegistry();
 		GroupMembershipSource additional = request -> List.of(GroupMembership.of("AUDITOR"));
-		GroupAuthorizationContributor contributor = new GroupAuthorizationContributor(registry,
-				List.of(additional));
+		GroupAuthorizationContributor contributor = new GroupAuthorizationContributor(registry, List.of(additional));
 		AuthenticationContext principal = AuthenticationContext.builder("alice").group("FINANCE").build();
 		AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, REPORT, READ);
 		GroupAuthorizationAttributes.requiredGroups(request,
@@ -258,8 +248,7 @@ class GroupAuthorizationContributorTest {
 					.reasonCodes());
 
 		AuthorizationRequest.Builder malformedMemberships = AuthorizationRequest.builder(principal, REPORT, READ);
-		GroupAuthorizationAttributes.requiredGroups(malformedMemberships,
-				List.of(GroupRequirement.group("FINANCE")));
+		GroupAuthorizationAttributes.requiredGroups(malformedMemberships, List.of(GroupRequirement.group("FINANCE")));
 		malformedMemberships.attribute(GroupAuthorizationAttributes.GROUP_MEMBERSHIPS, "untrusted-shape");
 		assertEquals(List.of(GroupReasonCodes.GROUP_SOURCE_FAILED),
 				contributor.evaluate(malformedMemberships.build()).reasonCodes());
@@ -274,14 +263,13 @@ class GroupAuthorizationContributorTest {
 			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).build());
 		assertFalse(notApplicable.isAllowed());
 		assertFalse(notApplicable.isDenied());
-		assertEquals(List.of(GroupReasonCodes.GROUP_REQUIREMENT_NOT_APPLICABLE),
-				notApplicable.reasonCodes());
+		assertEquals(List.of(GroupReasonCodes.GROUP_REQUIREMENT_NOT_APPLICABLE), notApplicable.reasonCodes());
 
 		assertThrows(NullPointerException.class, () -> contributor.evaluate(null));
 		assertThrows(NullPointerException.class, () -> new GroupAuthorizationContributor(null));
 		assertThrows(NullPointerException.class,
 				() -> new GroupAuthorizationContributor(registry, List.of((GroupMembershipSource) null)));
-		assertThrows(NullPointerException.class,
-				() -> new GroupAuthorizationContributor(registry, null));
+		assertThrows(NullPointerException.class, () -> new GroupAuthorizationContributor(registry, null));
 	}
+
 }

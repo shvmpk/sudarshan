@@ -13,26 +13,21 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 /**
  * CSRF request matcher for stateless bearer-token APIs.
  *
- * <p>Avoids blanket {@code csrf.disable()} by enforcing CSRF whenever a
- * state-changing request carries an existing HTTP session or ambient
- * session/CSRF cookie credentials. Pure bearer-token requests (with a single
- * well-formed {@code Authorization: Bearer} header and no existing session) and
- * sessionless requests with no ambient auth cookies skip CSRF so stateless
- * APIs return {@code 401} on anonymous calls and explicit public webhooks can
- * operate safely.</p>
+ * <p>
+ * Avoids blanket {@code csrf.disable()} by enforcing CSRF whenever a state-changing
+ * request carries an existing HTTP session or ambient session/CSRF cookie credentials.
+ * Pure bearer-token requests (with a single well-formed {@code Authorization: Bearer}
+ * header and no existing session) and sessionless requests with no ambient auth cookies
+ * skip CSRF so stateless APIs return {@code 401} on anonymous calls and explicit public
+ * webhooks can operate safely.
+ * </p>
  */
 public final class SudarshanCsrfProtectionMatcher implements RequestMatcher {
 
 	private static final Set<String> SAFE_METHODS = Set.of("GET", "HEAD", "OPTIONS", "TRACE");
 
-	private static final Set<String> AMBIENT_AUTH_COOKIES = Set.of(
-			"JSESSIONID",
-			"SESSION",
-			"XSRF-TOKEN",
-			"KEYCLOAK_IDENTITY",
-			"KEYCLOAK_SESSION",
-			"__Host-session",
-			"__Secure-session");
+	private static final Set<String> AMBIENT_AUTH_COOKIES = Set.of("JSESSIONID", "SESSION", "XSRF-TOKEN",
+			"KEYCLOAK_IDENTITY", "KEYCLOAK_SESSION", "__Host-session", "__Secure-session");
 
 	private final Set<String> cookieNames;
 
@@ -54,7 +49,8 @@ public final class SudarshanCsrfProtectionMatcher implements RequestMatcher {
 		if (request.getSession(false) != null) {
 			return true;
 		}
-		// A single well-formed Bearer header cannot be forged by ambient cookies or HTML forms.
+		// A single well-formed Bearer header cannot be forged by ambient cookies or HTML
+		// forms.
 		if (hasSingleBearerHeader(request)) {
 			return false;
 		}

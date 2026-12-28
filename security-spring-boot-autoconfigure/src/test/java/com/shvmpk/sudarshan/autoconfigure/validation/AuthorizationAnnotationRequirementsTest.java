@@ -13,9 +13,8 @@ class AuthorizationAnnotationRequirementsTest {
 
 	@Test
 	void fillsTemplateWithAnnotationFeatureAndBackingProperty() {
-		String message = AuthorizationAnnotationRequirements.requiredMessage("RequirePermission",
-				"OrderService.create", "permissions",
-				"enterprise.security.authorization.permissions.enabled");
+		String message = AuthorizationAnnotationRequirements.requiredMessage("RequirePermission", "OrderService.create",
+				"permissions", "enterprise.security.authorization.permissions.enabled");
 
 		assertEquals("Authorization annotation RequirePermission on OrderService.create requires feature permissions "
 				+ "(enterprise.security.authorization.permissions.enabled=true), "

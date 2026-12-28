@@ -14,9 +14,11 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
  * Helpers for storing group requirements and trusted group memberships on an
  * {@link AuthorizationRequest}.
  *
- * <p>Stored values are immutable framework models under namespaced attribute
- * keys. Callers must only supply trusted memberships resolved from validated
- * identity contexts or configured sources, never raw client input.</p>
+ * <p>
+ * Stored values are immutable framework models under namespaced attribute keys. Callers
+ * must only supply trusted memberships resolved from validated identity contexts or
+ * configured sources, never raw client input.
+ * </p>
  */
 public final class GroupAuthorizationAttributes {
 
@@ -30,8 +32,8 @@ public final class GroupAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets trusted group memberships on a request builder, replacing any
-	 * previously set value.
+	 * Sets trusted group memberships on a request builder, replacing any previously set
+	 * value.
 	 * @param builder request builder
 	 * @param memberships group memberships
 	 * @return the same builder
@@ -44,8 +46,7 @@ public final class GroupAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets required groups on a request builder, replacing any previously set
-	 * value.
+	 * Sets required groups on a request builder, replacing any previously set value.
 	 * @param builder request builder
 	 * @param requirements required groups
 	 * @return the same builder
@@ -162,4 +163,5 @@ public final class GroupAuthorizationAttributes {
 		builder.attributes(attributes);
 		return builder;
 	}
+
 }

@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+docker/.env
+docker/keycloak/import
+docker/prometheus/bearer_token
+docker/.e2e-*
+target
+**/target
+docs
+scripts
+README.md
+AGENTS.md
+.idea
+.vscode
+*.iml

@@ -40,10 +40,11 @@ final class IdentityValidation {
 		}
 		URI uri = Objects.requireNonNull(value.get(), field + " must not be null");
 		String scheme = uri.getScheme();
-		if (!uri.isAbsolute() || scheme == null || (!"https".equalsIgnoreCase(scheme)
-				&& !"http".equalsIgnoreCase(scheme)) || uri.getHost() == null || uri.getHost().isBlank()
-				|| uri.getRawUserInfo() != null || uri.getRawFragment() != null) {
-			throw new IllegalArgumentException(field + " must be an absolute http(s) URI without credentials or fragment");
+		if (!uri.isAbsolute() || scheme == null
+				|| (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme)) || uri.getHost() == null
+				|| uri.getHost().isBlank() || uri.getRawUserInfo() != null || uri.getRawFragment() != null) {
+			throw new IllegalArgumentException(
+					field + " must be an absolute http(s) URI without credentials or fragment");
 		}
 		return Optional.of(uri);
 	}

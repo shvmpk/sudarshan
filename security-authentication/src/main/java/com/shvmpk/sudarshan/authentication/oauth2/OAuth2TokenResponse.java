@@ -5,16 +5,13 @@ import java.util.Optional;
 /**
  * Immutable OAuth 2.0 / OIDC token endpoint response.
  *
- * <p>All token values are unconditionally redacted from {@link #toString()} so
- * accidental logging never leaks bearer, refresh, or ID tokens.</p>
+ * <p>
+ * All token values are unconditionally redacted from {@link #toString()} so accidental
+ * logging never leaks bearer, refresh, or ID tokens.
+ * </p>
  */
-public record OAuth2TokenResponse(
-		String accessToken,
-		String tokenType,
-		long expiresInSeconds,
-		Optional<String> refreshToken,
-		Optional<String> idToken,
-		Optional<String> scope) {
+public record OAuth2TokenResponse(String accessToken, String tokenType, long expiresInSeconds,
+		Optional<String> refreshToken, Optional<String> idToken, Optional<String> scope) {
 
 	public OAuth2TokenResponse {
 		if (accessToken == null || accessToken.isBlank()) {
@@ -33,11 +30,10 @@ public record OAuth2TokenResponse(
 
 	@Override
 	public String toString() {
-		return "OAuth2TokenResponse[accessToken=<redacted>, tokenType=" + tokenType
-				+ ", expiresInSeconds=" + expiresInSeconds
-				+ ", refreshToken=" + (refreshToken.isPresent() ? "<redacted>" : "none")
-				+ ", idToken=" + (idToken.isPresent() ? "<redacted>" : "none")
-				+ ", scopePresent=" + scope.isPresent() + "]";
+		return "OAuth2TokenResponse[accessToken=<redacted>, tokenType=" + tokenType + ", expiresInSeconds="
+				+ expiresInSeconds + ", refreshToken=" + (refreshToken.isPresent() ? "<redacted>" : "none")
+				+ ", idToken=" + (idToken.isPresent() ? "<redacted>" : "none") + ", scopePresent=" + scope.isPresent()
+				+ "]";
 	}
 
 }

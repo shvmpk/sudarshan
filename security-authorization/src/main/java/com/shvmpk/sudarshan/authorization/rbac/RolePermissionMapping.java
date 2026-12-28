@@ -8,12 +8,13 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable role-to-permission mapping with optional tenant and application
- * scope.
+ * Immutable role-to-permission mapping with optional tenant and application scope.
  *
- * <p>Applications define all role and permission identifiers; the framework
- * hardcodes none. A tenant- or application-scoped mapping applies only when
- * the request matches that scope.</p>
+ * <p>
+ * Applications define all role and permission identifiers; the framework hardcodes none.
+ * A tenant- or application-scoped mapping applies only when the request matches that
+ * scope.
+ * </p>
  */
 public final class RolePermissionMapping {
 
@@ -118,7 +119,8 @@ public final class RolePermissionMapping {
 	@Override
 	public String toString() {
 		return "RolePermissionMapping[role=" + role + ", permission=" + permission + ", tenant="
-				+ tenant.map(TenantContext::tenantId).orElse("none") + ", applicationId="
-				+ applicationId.orElse("none") + "]";
+				+ tenant.map(TenantContext::tenantId).orElse("none") + ", applicationId=" + applicationId.orElse("none")
+				+ "]";
 	}
+
 }

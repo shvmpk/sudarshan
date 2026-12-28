@@ -16,20 +16,28 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable input to centralized authorization evaluation.
  *
- * <p>Attributes are framework-internal request context (for example resource
- * facts or environment facts). They must be derived from trusted framework or
- * application data and must not be populated directly from untrusted client
- * input without validation.</p>
+ * <p>
+ * Attributes are framework-internal request context (for example resource facts or
+ * environment facts). They must be derived from trusted framework or application data and
+ * must not be populated directly from untrusted client input without validation.
+ * </p>
  */
 public final class AuthorizationRequest {
 
 	private final AuthenticationContext principal;
+
 	private final Resource resource;
+
 	private final Action action;
+
 	private final Optional<TenantContext> tenant;
+
 	private final Optional<String> applicationId;
+
 	private final Optional<CorrelationId> correlationId;
+
 	private final Set<Permission> requiredPermissions;
+
 	private final Map<String, Object> attributes;
 
 	private AuthorizationRequest(Builder builder) {
@@ -91,13 +99,9 @@ public final class AuthorizationRequest {
 		if (!(other instanceof AuthorizationRequest that)) {
 			return false;
 		}
-		return principal.equals(that.principal)
-				&& resource.equals(that.resource)
-				&& action.equals(that.action)
-				&& tenant.equals(that.tenant)
-				&& applicationId.equals(that.applicationId)
-				&& correlationId.equals(that.correlationId)
-				&& requiredPermissions.equals(that.requiredPermissions)
+		return principal.equals(that.principal) && resource.equals(that.resource) && action.equals(that.action)
+				&& tenant.equals(that.tenant) && applicationId.equals(that.applicationId)
+				&& correlationId.equals(that.correlationId) && requiredPermissions.equals(that.requiredPermissions)
 				&& attributes.equals(that.attributes);
 	}
 
@@ -109,25 +113,29 @@ public final class AuthorizationRequest {
 
 	@Override
 	public String toString() {
-		return "AuthorizationRequest[principal=" + principal
-				+ ", resource=" + resource
-				+ ", action=" + action
-				+ ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none")
-				+ ", applicationId=" + applicationId.orElse("none")
-				+ ", correlationId=" + correlationId.map(CorrelationId::value).orElse("none")
-				+ ", requiredPermissions=" + requiredPermissions.size()
-				+ ", attributes=" + attributes.size() + "]";
+		return "AuthorizationRequest[principal=" + principal + ", resource=" + resource + ", action=" + action
+				+ ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none") + ", applicationId="
+				+ applicationId.orElse("none") + ", correlationId="
+				+ correlationId.map(CorrelationId::value).orElse("none") + ", requiredPermissions="
+				+ requiredPermissions.size() + ", attributes=" + attributes.size() + "]";
 	}
 
 	public static final class Builder {
 
 		private final AuthenticationContext principal;
+
 		private final Resource resource;
+
 		private final Action action;
+
 		private TenantContext tenant;
+
 		private String applicationId;
+
 		private CorrelationId correlationId;
+
 		private final Set<Permission> requiredPermissions = new LinkedHashSet<>();
+
 		private final Map<String, Object> attributes = new LinkedHashMap<>();
 
 		private Builder(AuthenticationContext principal, Resource resource, Action action) {
@@ -159,8 +167,8 @@ public final class AuthorizationRequest {
 		}
 
 		public Builder requiredPermission(Permission requiredPermission) {
-			this.requiredPermissions.add(Objects.requireNonNull(requiredPermission,
-					"requiredPermission must not be null"));
+			this.requiredPermissions
+				.add(Objects.requireNonNull(requiredPermission, "requiredPermission must not be null"));
 			return this;
 		}
 
@@ -180,5 +188,7 @@ public final class AuthorizationRequest {
 		public AuthorizationRequest build() {
 			return new AuthorizationRequest(this);
 		}
+
 	}
+
 }

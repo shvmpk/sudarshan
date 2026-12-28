@@ -13,8 +13,10 @@ import org.springframework.context.annotation.Configuration;
  * Optional OpenAPI schema sanitizer activated only when
  * {@code enterprise.security.openapi.enabled=true} and SpringDoc is present.
  *
- * <p>Strips internal-only paths and sensitive credential/token schema properties
- * so published documentation never leaks secrets or internal contracts.</p>
+ * <p>
+ * Strips internal-only paths and sensitive credential/token schema properties so
+ * published documentation never leaks secrets or internal contracts.
+ * </p>
  */
 @AutoConfiguration(after = SudarshanAutoConfiguration.class)
 @ConditionalOnProperty(prefix = "enterprise.security.openapi", name = "enabled", havingValue = "true")

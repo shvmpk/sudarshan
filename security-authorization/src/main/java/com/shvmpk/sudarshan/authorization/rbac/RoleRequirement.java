@@ -9,9 +9,11 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable role requirement checked against effective roles.
  *
- * <p>A requirement may be provenance-agnostic ({@link #role(String)}) or
- * restricted to a realm role, a specific client role, or a configured role.
- * An optional tenant restricts the requirement to that tenant context.</p>
+ * <p>
+ * A requirement may be provenance-agnostic ({@link #role(String)}) or restricted to a
+ * realm role, a specific client role, or a configured role. An optional tenant restricts
+ * the requirement to that tenant context.
+ * </p>
  */
 public final class RoleRequirement {
 
@@ -114,8 +116,8 @@ public final class RoleRequirement {
 	}
 
 	/**
-	 * Returns whether the supplied concrete role satisfies this requirement,
-	 * excluding tenant checks.
+	 * Returns whether the supplied concrete role satisfies this requirement, excluding
+	 * tenant checks.
 	 * @param role concrete role
 	 * @return true when name and provenance match
 	 */
@@ -152,8 +154,8 @@ public final class RoleRequirement {
 
 	@Override
 	public String toString() {
-		return "RoleRequirement[name=" + name + ", scope=" + scope.map(Enum::name).orElse("ANY")
-				+ ", clientId=" + clientId.orElse("none")
-				+ ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none") + "]";
+		return "RoleRequirement[name=" + name + ", scope=" + scope.map(Enum::name).orElse("ANY") + ", clientId="
+				+ clientId.orElse("none") + ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

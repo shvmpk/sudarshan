@@ -17,8 +17,9 @@ import java.util.UUID;
 /**
  * Internal validation and defensive-copy helpers for immutable public models.
  *
- * <p>This class is not part of the public Sudarshan API and may change without
- * notice.</p>
+ * <p>
+ * This class is not part of the public Sudarshan API and may change without notice.
+ * </p>
  */
 public final class ImmutableData {
 
@@ -125,12 +126,10 @@ public final class ImmutableData {
 		String normalized = name.toLowerCase(Locale.ROOT);
 		for (int index = 0; index < normalized.length(); index++) {
 			char character = normalized.charAt(index);
-			boolean valid = (character >= 'a' && character <= 'z')
-					|| (character >= '0' && character <= '9')
-					|| character == '!' || character == '#' || character == '$' || character == '%'
-					|| character == '&' || character == '\'' || character == '*' || character == '+'
-					|| character == '-' || character == '.' || character == '^' || character == '_'
-					|| character == '`' || character == '|' || character == '~';
+			boolean valid = (character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')
+					|| character == '!' || character == '#' || character == '$' || character == '%' || character == '&'
+					|| character == '\'' || character == '*' || character == '+' || character == '-' || character == '.'
+					|| character == '^' || character == '_' || character == '`' || character == '|' || character == '~';
 			if (!valid) {
 				throw new IllegalArgumentException("header name contains unsupported characters");
 			}
@@ -140,9 +139,8 @@ public final class ImmutableData {
 
 	private static Object freezeValue(Object value, String field) {
 		Objects.requireNonNull(value, field + " " + ABSENT);
-		if (value instanceof String || value instanceof Number || value instanceof Boolean
-				|| value instanceof Character || value instanceof Enum<?> || value instanceof Instant
-				|| value instanceof UUID) {
+		if (value instanceof String || value instanceof Number || value instanceof Boolean || value instanceof Character
+				|| value instanceof Enum<?> || value instanceof Instant || value instanceof UUID) {
 			return value;
 		}
 		if (value instanceof Optional<?> optional) {
@@ -185,10 +183,9 @@ public final class ImmutableData {
 	private static boolean isToken(String value) {
 		for (int index = 0; index < value.length(); index++) {
 			char character = value.charAt(index);
-			boolean valid = (character >= 'a' && character <= 'z')
-					|| (character >= 'A' && character <= 'Z')
-					|| (character >= '0' && character <= '9')
-					|| character == '.' || character == '_' || character == ':' || character == '-';
+			boolean valid = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z')
+					|| (character >= '0' && character <= '9') || character == '.' || character == '_'
+					|| character == ':' || character == '-';
 			if (!valid) {
 				return false;
 			}
@@ -204,4 +201,5 @@ public final class ImmutableData {
 		}
 		return false;
 	}
+
 }

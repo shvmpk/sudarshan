@@ -23,9 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * Verifies Basic standalone startup with a minimal starter-only consumer and a
- * filtered classpath that removes optional modules and optional libraries. No
- * PostgreSQL, Redis, OPA, or optional module class or bean may be required.
+ * Verifies Basic standalone startup with a minimal starter-only consumer and a filtered
+ * classpath that removes optional modules and optional libraries. No PostgreSQL, Redis,
+ * OPA, or optional module class or bean may be required.
  */
 class BasicStandaloneTest {
 
@@ -87,8 +87,8 @@ class BasicStandaloneTest {
 				MockMvc mvc = BasicStandaloneSupport.mockMvc(context);
 				String malformedToken = "not-a-valid-jwt-secret";
 
-				MockHttpServletResponse response = mvc.perform(get(PRIVATE_API)
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + malformedToken))
+				MockHttpServletResponse response = mvc
+					.perform(get(PRIVATE_API).header(HttpHeaders.AUTHORIZATION, "Bearer " + malformedToken))
 					.andReturn()
 					.getResponse();
 				BasicStandaloneSupport.assertSafeError(response, 401, "AUTHENTICATION_FAILED", PRIVATE_API);

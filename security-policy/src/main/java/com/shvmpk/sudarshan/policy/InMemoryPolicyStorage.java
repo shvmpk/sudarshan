@@ -17,12 +17,14 @@ import com.shvmpk.sudarshan.core.policy.PolicyStorage;
 import com.shvmpk.sudarshan.core.policy.PolicyVersion;
 
 /**
- * Thread-safe in-memory {@link PolicyStorage} implementation for policy
- * lifecycle, evaluation, and tests.
+ * Thread-safe in-memory {@link PolicyStorage} implementation for policy lifecycle,
+ * evaluation, and tests.
  *
- * <p>State is isolated per storage instance, versions are assigned atomically
- * and monotonically per policy starting at 1, history is append-only, and at
- * most one version per policy is active. Stored snapshots are immutable.</p>
+ * <p>
+ * State is isolated per storage instance, versions are assigned atomically and
+ * monotonically per policy starting at 1, history is append-only, and at most one version
+ * per policy is active. Stored snapshots are immutable.
+ * </p>
  */
 public final class InMemoryPolicyStorage implements PolicyStorage {
 
@@ -39,7 +41,6 @@ public final class InMemoryPolicyStorage implements PolicyStorage {
 
 	/**
 	 * Creates storage with an explicit clock.
-	 *
 	 * @param clock clock used for version creation timestamps
 	 */
 	public InMemoryPolicyStorage(Clock clock) {
@@ -51,12 +52,15 @@ public final class InMemoryPolicyStorage implements PolicyStorage {
 		Objects.requireNonNull(definition, "definition must not be null");
 		String policyId = definition.policyId();
 		List<PolicyVersion> history = this.histories.computeIfAbsent(policyId, ignored -> new ArrayList<>());
+		if (!history.isEmpty() && !history.get(0).definition().scope().equals(definition.scope())) {
+			throw new PolicyValidationException(PolicyReasonCodes.POLICY_INVALID,
+					"policy scope cannot be changed across versions");
+		}
 		long nextVersion = history.size() + 1L;
 		List<PolicyVersion> updated = new ArrayList<>(history.size() + 1);
 		for (PolicyVersion existing : history) {
 			boolean active = !makeActive && existing.active();
-			updated.add(new PolicyVersion(existing.definition(), existing.version(), active,
-					existing.createdAt()));
+			updated.add(new PolicyVersion(existing.definition(), existing.version(), active, existing.createdAt()));
 		}
 		PolicyVersion saved = new PolicyVersion(definition, nextVersion, makeActive, requiredInstant());
 		updated.add(saved);

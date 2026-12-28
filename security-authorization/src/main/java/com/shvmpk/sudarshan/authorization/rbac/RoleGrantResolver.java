@@ -10,8 +10,8 @@ import java.util.Set;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 
 /**
- * Internal resolver combining the default trusted role source with ordered
- * additional role grant sources.
+ * Internal resolver combining the default trusted role source with ordered additional
+ * role grant sources.
  */
 final class RoleGrantResolver {
 

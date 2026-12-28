@@ -64,9 +64,9 @@ class SudarshanJwtAutoConfigurationTest {
 					.issuer(DEFAULT_ISSUER)
 					.claim("azp", "customer-api")
 					.claim("realm_access", Map.of("roles", List.of("customer-user")))
-					.claim("resource_access", Map.of(
-							"customer-api", Map.of("roles", List.of("api-user")),
-							"unrelated-client", Map.of("roles", List.of("must-not-be-mapped"))))
+					.claim("resource_access",
+							Map.of("customer-api", Map.of("roles", List.of("api-user")), "unrelated-client",
+									Map.of("roles", List.of("must-not-be-mapped"))))
 					.claim("groups", List.of("customer-group"))
 					.claim("acr", "1")
 					.claim("jti", "must-not-be-an-attribute")
@@ -84,8 +84,7 @@ class SudarshanJwtAutoConfigurationTest {
 	@Test
 	void registersRoutingDecoderAndConfiguredClientRoleConverterForAdditionalClients() {
 		this.contextRunner.withPropertyValues(keycloakDefaults())
-			.withPropertyValues(
-					"enterprise.security.keycloak.clients[0].realm=partner-realm",
+			.withPropertyValues("enterprise.security.keycloak.clients[0].realm=partner-realm",
 					"enterprise.security.keycloak.clients[0].client-id=partner-api",
 					"enterprise.security.keycloak.clients[0].issuer-uri=https://keycloak.example.test/realms/partner-realm")
 			.run(context -> {
@@ -99,10 +98,10 @@ class SudarshanJwtAutoConfigurationTest {
 					.convert(Jwt.withTokenValue("raw-token-value")
 						.header("typ", "JWT")
 						.subject("alice")
-						.claim("resource_access", Map.of(
-								"customer-api", Map.of("roles", List.of("primary-role")),
-								"partner-api", Map.of("roles", List.of("partner-role")),
-								"unrelated-client", Map.of("roles", List.of("ignored"))))
+						.claim("resource_access",
+								Map.of("customer-api", Map.of("roles", List.of("primary-role")), "partner-api",
+										Map.of("roles", List.of("partner-role")), "unrelated-client",
+										Map.of("roles", List.of("ignored"))))
 						.build());
 				assertEquals(Set.of("primary-role", "partner-role"), authenticationContext.roles());
 			});
@@ -111,8 +110,7 @@ class SudarshanJwtAutoConfigurationTest {
 	@Test
 	void mergesClientRegistrationsSharingAnIssuer() {
 		this.contextRunner.withPropertyValues(keycloakDefaults())
-			.withPropertyValues(
-					"enterprise.security.keycloak.clients[0].realm=customer-realm",
+			.withPropertyValues("enterprise.security.keycloak.clients[0].realm=customer-realm",
 					"enterprise.security.keycloak.clients[0].client-id=customer-web",
 					"enterprise.security.keycloak.clients[0].issuer-uri=" + DEFAULT_ISSUER)
 			.run(context -> {
@@ -124,9 +122,9 @@ class SudarshanJwtAutoConfigurationTest {
 							.convert(Jwt.withTokenValue("raw-token-value")
 								.header("typ", "JWT")
 								.subject("alice")
-								.claim("resource_access", Map.of(
-										"customer-api", Map.of("roles", List.of("api-role")),
-										"customer-web", Map.of("roles", List.of("web-role"))))
+								.claim("resource_access",
+										Map.of("customer-api", Map.of("roles", List.of("api-role")), "customer-web",
+												Map.of("roles", List.of("web-role"))))
 								.build())
 							.roles());
 			});
@@ -151,7 +149,8 @@ class SudarshanJwtAutoConfigurationTest {
 				assertSame(context.getBean(CustomJwtDecoder.class), context.getBean(JwtDecoder.class));
 				assertSame(context.getBean(CustomRoleConverter.class), context.getBean(JwtRoleConverter.class));
 				assertSame(context.getBean(CustomGroupConverter.class), context.getBean(JwtGroupConverter.class));
-				assertSame(context.getBean(CustomAttributeConverter.class), context.getBean(JwtAttributeConverter.class));
+				assertSame(context.getBean(CustomAttributeConverter.class),
+						context.getBean(JwtAttributeConverter.class));
 				assertNotNull(context.getBean(JwtAuthenticationContextFactory.class));
 				assertFalse(context.containsBean("sudarshanJwtDecoder"));
 				assertFalse(context.containsBean("keycloakRoleConverter"));
@@ -160,10 +159,7 @@ class SudarshanJwtAutoConfigurationTest {
 				assertFalse(context.containsBean("jwtAuthenticationContextFactory"));
 
 				AuthenticationContext converted = context.getBean(JwtAuthenticationContextFactory.class)
-					.convert(Jwt.withTokenValue("raw-token-value")
-						.header("typ", "JWT")
-						.subject("alice")
-						.build());
+					.convert(Jwt.withTokenValue("raw-token-value").header("typ", "JWT").subject("alice").build());
 				assertEquals(Set.of("custom-role"), converted.roles());
 				assertEquals(Set.of("custom-group"), converted.groups());
 				assertEquals(Map.of("custom", "custom-value"), converted.attributes());
@@ -191,8 +187,7 @@ class SudarshanJwtAutoConfigurationTest {
 
 	@Test
 	void missingIssuerOrClientIdFailsStartupWithSanitizedConfigurationError() {
-		for (String[] properties : List.of(
-				new String[] { "enterprise.security.keycloak.client-id=customer-api" },
+		for (String[] properties : List.of(new String[] { "enterprise.security.keycloak.client-id=customer-api" },
 				new String[] { "enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER })) {
 			this.contextRunner.withPropertyValues(properties).run(context -> {
 				Throwable failure = context.getStartupFailure();
@@ -200,7 +195,8 @@ class SudarshanJwtAutoConfigurationTest {
 				SudarshanConfigurationException cause = findCause(failure, SudarshanConfigurationException.class);
 				assertNotNull(cause);
 				assertTrue(cause.getMessages()
-					.contains("enterprise.security.keycloak.issuer-uri and client-id must be configured for JWT validation"),
+					.contains(
+							"enterprise.security.keycloak.issuer-uri and client-id must be configured for JWT validation"),
 						() -> "unexpected messages: " + cause.getMessages());
 				assertFalse(String.valueOf(failure.getMessage()).contains("customer-api")
 						|| String.valueOf(failure.getMessage()).contains(DEFAULT_ISSUER));
@@ -215,8 +211,9 @@ class SudarshanJwtAutoConfigurationTest {
 			assertNotNull(failure);
 			SudarshanConfigurationException cause = findCause(failure, SudarshanConfigurationException.class);
 			assertNotNull(cause);
-			assertTrue(cause.getMessages()
-				.contains("enterprise.security.keycloak.client-id must be configured for role extraction"),
+			assertTrue(
+					cause.getMessages()
+						.contains("enterprise.security.keycloak.client-id must be configured for role extraction"),
 					() -> "unexpected messages: " + cause.getMessages());
 		});
 	}
@@ -224,8 +221,7 @@ class SudarshanJwtAutoConfigurationTest {
 	@Test
 	void invalidAdditionalClientRegistrationFailsStartup() {
 		this.contextRunner.withPropertyValues(keycloakDefaults())
-			.withPropertyValues(
-					"enterprise.security.keycloak.clients[0].realm=partner-realm",
+			.withPropertyValues("enterprise.security.keycloak.clients[0].realm=partner-realm",
 					"enterprise.security.keycloak.clients[0].issuer-uri=https://keycloak.example.test/realms/partner-realm")
 			.run(context -> {
 				Throwable failure = context.getStartupFailure();
@@ -240,8 +236,7 @@ class SudarshanJwtAutoConfigurationTest {
 	@Test
 	void conflictingJwkSetUrisForSharedIssuerFailStartup() {
 		this.contextRunner.withPropertyValues(keycloakDefaults())
-			.withPropertyValues(
-					"enterprise.security.jwt.jwk-set-uri=https://keys-a.example.test/jwks",
+			.withPropertyValues("enterprise.security.jwt.jwk-set-uri=https://keys-a.example.test/jwks",
 					"enterprise.security.keycloak.clients[0].realm=customer-realm",
 					"enterprise.security.keycloak.clients[0].client-id=customer-web",
 					"enterprise.security.keycloak.clients[0].issuer-uri=" + DEFAULT_ISSUER,
@@ -251,7 +246,9 @@ class SudarshanJwtAutoConfigurationTest {
 				assertNotNull(failure);
 				SudarshanConfigurationException cause = findCause(failure, SudarshanConfigurationException.class);
 				assertNotNull(cause);
-				assertTrue(cause.getMessages().contains("Clients sharing an issuer must use the same effective JWK Set URI"),
+				assertTrue(
+						cause.getMessages()
+							.contains("Clients sharing an issuer must use the same effective JWK Set URI"),
 						() -> "unexpected messages: " + cause.getMessages());
 			});
 	}
@@ -272,8 +269,7 @@ class SudarshanJwtAutoConfigurationTest {
 
 	@Test
 	void missingKeycloakRoleConverterClassSkipsJwtAutoConfiguration() {
-		new ApplicationContextRunner()
-			.withConfiguration(AutoConfigurations.of(SudarshanJwtAutoConfiguration.class))
+		new ApplicationContextRunner().withConfiguration(AutoConfigurations.of(SudarshanJwtAutoConfiguration.class))
 			.withUserConfiguration(PropertiesConfiguration.class)
 			.withClassLoader(new FilteredClassLoader(KeycloakRoleConverter.class))
 			.withPropertyValues(keycloakDefaults())
@@ -319,7 +315,8 @@ class SudarshanJwtAutoConfigurationTest {
 		SudarshanConfigurationException conflict = org.junit.jupiter.api.Assertions.assertThrows(
 				SudarshanConfigurationException.class,
 				() -> SudarshanJwtAutoConfiguration.buildDecoder(conflicting, jwtWithKeys));
-		assertTrue(conflict.getMessages().contains("Clients sharing an issuer must use the same effective JWK Set URI"));
+		assertTrue(
+				conflict.getMessages().contains("Clients sharing an issuer must use the same effective JWK Set URI"));
 		assertFalse(conflict.getMessages().toString().contains("keys-a.example.test"));
 		assertFalse(conflict.getMessages().toString().contains("keys-b.example.test"));
 	}
@@ -341,8 +338,7 @@ class SudarshanJwtAutoConfigurationTest {
 	}
 
 	private static String[] keycloakDefaults() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER };
@@ -361,6 +357,7 @@ class SudarshanJwtAutoConfigurationTest {
 	@Configuration(proxyBeanMethods = false)
 	@EnableConfigurationProperties({ KeycloakProperties.class, JwtProperties.class })
 	static class PropertiesConfiguration {
+
 	}
 
 	@Configuration(proxyBeanMethods = false)

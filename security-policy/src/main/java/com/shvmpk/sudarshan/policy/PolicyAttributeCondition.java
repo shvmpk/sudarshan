@@ -18,9 +18,11 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable attribute condition used by policy rules.
  *
- * <p>Conditions compare a resolved trusted attribute value against literal
- * operands. Missing attributes, invalid value types, and malformed operands
- * fail evaluation so policy errors deny rather than allow access.</p>
+ * <p>
+ * Conditions compare a resolved trusted attribute value against literal operands. Missing
+ * attributes, invalid value types, and malformed operands fail evaluation so policy
+ * errors deny rather than allow access.
+ * </p>
  */
 public final class PolicyAttributeCondition {
 
@@ -32,8 +34,7 @@ public final class PolicyAttributeCondition {
 
 	private final List<Object> operands;
 
-	private PolicyAttributeCondition(PolicyAttributeOperator operator, String attribute,
-			Collection<?> operands) {
+	private PolicyAttributeCondition(PolicyAttributeOperator operator, String attribute, Collection<?> operands) {
 		this.operator = Objects.requireNonNull(operator, "operator must not be null");
 		this.attribute = ImmutableData.requireToken(attribute, "condition attribute", 255);
 		Objects.requireNonNull(operands, "operands must not be null");
@@ -55,8 +56,7 @@ public final class PolicyAttributeCondition {
 			}
 			case BEFORE, AFTER -> {
 				if (!(operands.get(0) instanceof Instant)) {
-					throw new IllegalArgumentException(
-							operator.name() + " requires an ISO-8601 instant operand");
+					throw new IllegalArgumentException(operator.name() + " requires an ISO-8601 instant operand");
 				}
 			}
 			case BETWEEN -> {
@@ -65,8 +65,7 @@ public final class PolicyAttributeCondition {
 				boolean instants = lower instanceof Instant && upper instanceof Instant;
 				boolean numbers = PolicyValues.decimal(lower) != null && PolicyValues.decimal(upper) != null;
 				if (!instants && !numbers) {
-					throw new IllegalArgumentException(
-							"BETWEEN requires two finite numbers or two ISO-8601 instants");
+					throw new IllegalArgumentException("BETWEEN requires two finite numbers or two ISO-8601 instants");
 				}
 			}
 			case GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL -> {
@@ -89,8 +88,7 @@ public final class PolicyAttributeCondition {
 		}
 	}
 
-	public static PolicyAttributeCondition of(PolicyAttributeOperator operator, String attribute,
-			Object... operands) {
+	public static PolicyAttributeCondition of(PolicyAttributeOperator operator, String attribute, Object... operands) {
 		Objects.requireNonNull(operands, "operands must not be null");
 		return new PolicyAttributeCondition(operator, attribute, Arrays.asList(operands));
 	}
@@ -262,8 +260,8 @@ public final class PolicyAttributeCondition {
 			case CONTAINS -> contains(value, this.operands.get(0));
 			case STARTS_WITH -> textCheck(value, this.operands.get(0), true);
 			case ENDS_WITH -> textCheck(value, this.operands.get(0), false);
-			case GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL -> numericCompare(
-					this.operator, value, this.operands.get(0));
+			case GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL ->
+				numericCompare(this.operator, value, this.operands.get(0));
 			case BEFORE, AFTER -> instantCompare(this.operator, value, this.operands.get(0));
 			case BETWEEN -> between(value, this.operands.get(0), this.operands.get(1));
 		};
@@ -357,8 +355,8 @@ public final class PolicyAttributeCondition {
 
 	@Override
 	public String toString() {
-		return "PolicyAttributeCondition[operator=" + this.operator + ", attribute=" + this.attribute
-				+ ", operands=" + this.operands.size() + "]";
+		return "PolicyAttributeCondition[operator=" + this.operator + ", attribute=" + this.attribute + ", operands="
+				+ this.operands.size() + "]";
 	}
 
 	private static PolicyValidationException invalid(String message) {

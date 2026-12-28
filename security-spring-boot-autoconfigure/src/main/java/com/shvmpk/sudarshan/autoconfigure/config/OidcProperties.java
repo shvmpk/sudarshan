@@ -15,8 +15,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class OidcProperties {
 
 	/**
-	 * Enables OIDC discovery/claim handling for validated tokens. This is a
-	 * locked Basic protection and cannot be disabled.
+	 * Enables OIDC discovery/claim handling for validated tokens. This is a locked Basic
+	 * protection and cannot be disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.OIDC_ENABLED_LOCKED)
 	private boolean enabled = true;
@@ -33,4 +33,5 @@ public class OidcProperties {
 	public String toString() {
 		return "OidcProperties[enabled=" + enabled + "]";
 	}
+
 }

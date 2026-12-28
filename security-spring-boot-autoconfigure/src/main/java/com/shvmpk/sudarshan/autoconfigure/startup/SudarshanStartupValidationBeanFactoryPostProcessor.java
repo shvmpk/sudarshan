@@ -14,17 +14,16 @@ import org.springframework.core.env.Environment;
 import org.springframework.util.ClassUtils;
 
 /**
- * Binds and validates Sudarshan configuration before any feature bean is
- * instantiated.
+ * Binds and validates Sudarshan configuration before any feature bean is instantiated.
  *
- * <p>Runs after bean definitions have been registered (so application beans
- * can satisfy custom resolver/engine/storage checks) but before singleton
- * instantiation, ensuring locked Basic flags, cross-property rules, and
- * missing-module checks fail startup before feature beans, filters,
- * repositories, or external clients are created.</p>
+ * <p>
+ * Runs after bean definitions have been registered (so application beans can satisfy
+ * custom resolver/engine/storage checks) but before singleton instantiation, ensuring
+ * locked Basic flags, cross-property rules, and missing-module checks fail startup before
+ * feature beans, filters, repositories, or external clients are created.
+ * </p>
  */
-public class SudarshanStartupValidationBeanFactoryPostProcessor
-		implements BeanFactoryPostProcessor, Ordered {
+public class SudarshanStartupValidationBeanFactoryPostProcessor implements BeanFactoryPostProcessor, Ordered {
 
 	private static final Log logger = LogFactory.getLog(SudarshanStartupValidationBeanFactoryPostProcessor.class);
 
@@ -33,8 +32,8 @@ public class SudarshanStartupValidationBeanFactoryPostProcessor
 	private final SudarshanConfigurationValidator validator;
 
 	/**
-	 * Creates the post-processor using the environment's class loader for
-	 * class-presence checks.
+	 * Creates the post-processor using the environment's class loader for class-presence
+	 * checks.
 	 * @param environment current environment
 	 */
 	public SudarshanStartupValidationBeanFactoryPostProcessor(Environment environment) {
@@ -44,8 +43,8 @@ public class SudarshanStartupValidationBeanFactoryPostProcessor
 	/**
 	 * Creates the post-processor with an explicit validator.
 	 * @param environment current environment
-	 * @param validator validator to use, or {@code null} to create a
-	 * class-loader-aware validator
+	 * @param validator validator to use, or {@code null} to create a class-loader-aware
+	 * validator
 	 */
 	public SudarshanStartupValidationBeanFactoryPostProcessor(Environment environment,
 			SudarshanConfigurationValidator validator) {

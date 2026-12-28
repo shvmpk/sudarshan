@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class FederationProperties {
 
 	/**
-	 * Enables identity-federation integration managed through Keycloak.
-	 * Disabled by default.
+	 * Enables identity-federation integration managed through Keycloak. Disabled by
+	 * default.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class FederationProperties {
 	public String toString() {
 		return "FederationProperties[enabled=" + enabled + "]";
 	}
+
 }

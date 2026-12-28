@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the Spring Security method-security bridge delegates only for an
- * authenticated trusted principal and fails closed on every error path.
+ * Verifies the Spring Security method-security bridge delegates only for an authenticated
+ * trusted principal and fails closed on every error path.
  */
 class AnnotationAuthorizationManagerTest {
 
@@ -36,8 +36,8 @@ class AnnotationAuthorizationManagerTest {
 	void allowsOnlyAuthenticatedTrustedPrincipalWithAllowingDecision() {
 		TestingAuthenticationToken authentication = new TestingAuthenticationToken("alice", "secret");
 		authentication.setAuthenticated(true);
-		AnnotationAuthorizationManager manager = new AnnotationAuthorizationManager(
-				candidate -> Optional.of(ALICE), (principal, candidate) -> AuthorizationDecision.allow("OK"));
+		AnnotationAuthorizationManager manager = new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE),
+				(principal, candidate) -> AuthorizationDecision.allow("OK"));
 
 		AuthorizationResult result = manager.authorize(() -> authentication, this.invocation);
 
@@ -83,29 +83,31 @@ class AnnotationAuthorizationManagerTest {
 
 		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.empty(),
 				(principal, candidate) -> AuthorizationDecision.allow("OK"))
-			.authorize(supplier, this.invocation).isGranted());
+			.authorize(supplier, this.invocation)
+			.isGranted());
 		assertFalse(new AnnotationAuthorizationManager(candidate -> null,
 				(principal, candidate) -> AuthorizationDecision.allow("OK"))
-			.authorize(supplier, this.invocation).isGranted());
+			.authorize(supplier, this.invocation)
+			.isGranted());
 		assertFalse(new AnnotationAuthorizationManager(candidate -> {
 			throw new IllegalStateException("resolver-secret-detail");
-		}, (principal, candidate) -> AuthorizationDecision.allow("OK"))
-			.authorize(supplier, this.invocation).isGranted());
+		}, (principal, candidate) -> AuthorizationDecision.allow("OK")).authorize(supplier, this.invocation)
+			.isGranted());
 
 		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE),
 				(principal, candidate) -> AuthorizationDecision.deny("DENIED"))
-			.authorize(supplier, this.invocation).isGranted());
+			.authorize(supplier, this.invocation)
+			.isGranted());
 		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE),
 				(principal, candidate) -> AuthorizationDecision.abstain("ABSTAINED"))
-			.authorize(supplier, this.invocation).isGranted());
-		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE),
-				(principal, candidate) -> null)
-			.authorize(supplier, this.invocation).isGranted());
-		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE),
-				(principal, candidate) -> {
-					throw new IllegalStateException("evaluator-secret-detail");
-				})
-			.authorize(supplier, this.invocation).isGranted());
+			.authorize(supplier, this.invocation)
+			.isGranted());
+		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE), (principal, candidate) -> null)
+			.authorize(supplier, this.invocation)
+			.isGranted());
+		assertFalse(new AnnotationAuthorizationManager(candidate -> Optional.of(ALICE), (principal, candidate) -> {
+			throw new IllegalStateException("evaluator-secret-detail");
+		}).authorize(supplier, this.invocation).isGranted());
 	}
 
 	@Test
@@ -113,13 +115,10 @@ class AnnotationAuthorizationManagerTest {
 		MethodPrincipalResolver principalResolver = candidate -> Optional.of(ALICE);
 		MethodAuthorizationEvaluator evaluator = (principal, candidate) -> AuthorizationDecision.allow("OK");
 
+		assertThrows(NullPointerException.class, () -> new AnnotationAuthorizationManager(null, evaluator));
+		assertThrows(NullPointerException.class, () -> new AnnotationAuthorizationManager(principalResolver, null));
 		assertThrows(NullPointerException.class,
-				() -> new AnnotationAuthorizationManager(null, evaluator));
-		assertThrows(NullPointerException.class,
-				() -> new AnnotationAuthorizationManager(principalResolver, null));
-		assertThrows(NullPointerException.class,
-				() -> new AnnotationAuthorizationManager(principalResolver, evaluator)
-					.authorize(() -> null, null));
+				() -> new AnnotationAuthorizationManager(principalResolver, evaluator).authorize(() -> null, null));
 	}
 
 	private static MethodInvocation invocation() {

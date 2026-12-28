@@ -117,8 +117,8 @@ class GroupsModelsTest {
 		TenantContext tenant = TenantContext.of("tenant-a");
 		Map<String, Object> attributes = new LinkedHashMap<>();
 		attributes.put("resourceTenant", "validated");
-		AuthorizationRequest request = AuthorizationRequest.builder(principal,
-				Resource.of("report", "annual-2026"), Action.of("READ"))
+		AuthorizationRequest request = AuthorizationRequest
+			.builder(principal, Resource.of("report", "annual-2026"), Action.of("READ"))
 			.tenant(tenant)
 			.applicationId("customer-app")
 			.correlationId(new CorrelationId("corr-1"))
@@ -127,8 +127,8 @@ class GroupsModelsTest {
 			.build();
 
 		AuthorizationRequest enriched = GroupAuthorizationAttributes.withRequiredGroups(
-				GroupAuthorizationAttributes.withMemberships(request, List.of(GroupMembership.of("FINANCE")
-					.atTenant(tenant))),
+				GroupAuthorizationAttributes.withMemberships(request,
+						List.of(GroupMembership.of("FINANCE").atTenant(tenant))),
 				List.of(GroupRequirement.group("FINANCE")));
 
 		assertEquals(principal, enriched.principal());
@@ -139,15 +139,14 @@ class GroupsModelsTest {
 		assertEquals(request.correlationId(), enriched.correlationId());
 		assertEquals(Set.of(Permission.of("REPORT_READ")), enriched.requiredPermissions());
 		assertEquals("validated", enriched.attributes().get("resourceTenant"));
-		assertEquals(List.of(GroupRequirement.group("FINANCE")),
-				GroupAuthorizationAttributes.requiredGroups(enriched));
+		assertEquals(List.of(GroupRequirement.group("FINANCE")), GroupAuthorizationAttributes.requiredGroups(enriched));
 		assertEquals(List.of(GroupMembership.of("FINANCE").atTenant(tenant)),
 				GroupAuthorizationAttributes.memberships(enriched).orElseThrow());
 		assertTrue(GroupAuthorizationAttributes.memberships(request).isEmpty());
-		assertThrows(UnsupportedOperationException.class, () -> GroupAuthorizationAttributes
-			.memberships(enriched)
-			.orElseThrow()
-			.add(GroupMembership.of("OTHER")));
+		assertThrows(UnsupportedOperationException.class,
+				() -> GroupAuthorizationAttributes.memberships(enriched)
+					.orElseThrow()
+					.add(GroupMembership.of("OTHER")));
 		assertThrows(UnsupportedOperationException.class,
 				() -> GroupAuthorizationAttributes.requiredGroups(enriched).add(GroupRequirement.group("OTHER")));
 	}
@@ -157,10 +156,8 @@ class GroupsModelsTest {
 		AuthenticationContext principal = AuthenticationContext.of("user-1");
 		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal, Resource.of("report"),
 				Action.of("READ"));
-		assertThrows(NullPointerException.class,
-				() -> GroupAuthorizationAttributes.memberships(null, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> GroupAuthorizationAttributes.requiredGroups(null, List.of()));
+		assertThrows(NullPointerException.class, () -> GroupAuthorizationAttributes.memberships(null, List.of()));
+		assertThrows(NullPointerException.class, () -> GroupAuthorizationAttributes.requiredGroups(null, List.of()));
 		assertThrows(NullPointerException.class, () -> GroupAuthorizationAttributes.memberships(builder,
 				java.util.Arrays.asList((GroupMembership) null)));
 		assertThrows(NullPointerException.class, () -> GroupAuthorizationAttributes.requiredGroups(builder,
@@ -171,8 +168,8 @@ class GroupsModelsTest {
 			.build();
 		assertThrows(IllegalArgumentException.class,
 				() -> GroupAuthorizationAttributes.memberships(malformedMemberships));
-		AuthorizationRequest malformedGroups = AuthorizationRequest.builder(principal, Resource.of("report"),
-				Action.of("READ"))
+		AuthorizationRequest malformedGroups = AuthorizationRequest
+			.builder(principal, Resource.of("report"), Action.of("READ"))
 			.attribute(GroupAuthorizationAttributes.REQUIRED_GROUPS, List.of("bad"))
 			.build();
 		assertThrows(IllegalArgumentException.class,
@@ -191,14 +188,14 @@ class GroupsModelsTest {
 		AuthorizationRequest fallback = AuthorizationRequest.builder(principal, resource, action).build();
 		assertEquals(List.of(GroupMembership.of("FINANCE")), List.copyOf(source.resolve(fallback)));
 
-		AuthorizationRequest explicit = GroupAuthorizationAttributes.memberships(
-				AuthorizationRequest.builder(principal, resource, action),
-				List.of(GroupMembership.of("AUDITOR")))
+		AuthorizationRequest explicit = GroupAuthorizationAttributes
+			.memberships(AuthorizationRequest.builder(principal, resource, action),
+					List.of(GroupMembership.of("AUDITOR")))
 			.build();
 		assertEquals(List.of(GroupMembership.of("AUDITOR")), List.copyOf(source.resolve(explicit)));
 
-		AuthorizationRequest explicitEmpty = GroupAuthorizationAttributes.memberships(
-				AuthorizationRequest.builder(principal, resource, action), List.of())
+		AuthorizationRequest explicitEmpty = GroupAuthorizationAttributes
+			.memberships(AuthorizationRequest.builder(principal, resource, action), List.of())
 			.build();
 		assertTrue(source.resolve(explicitEmpty).isEmpty());
 		assertThrows(NullPointerException.class, () -> source.resolve(null));
@@ -215,40 +212,37 @@ class GroupsModelsTest {
 
 		assertEquals("/api/finance/**", rule.pathPattern());
 		assertEquals(List.of("GET", "POST"), new ArrayList<>(rule.httpMethods()));
-		assertEquals(Set.of(GroupRequirement.group("FINANCE"),
-				GroupRequirement.group("/finance/accounts")), rule.requiredGroups());
+		assertEquals(Set.of(GroupRequirement.group("FINANCE"), GroupRequirement.group("/finance/accounts")),
+				rule.requiredGroups());
 		assertThrows(UnsupportedOperationException.class,
 				() -> rule.requiredGroups().add(GroupRequirement.group("OTHER")));
 		assertThrows(UnsupportedOperationException.class, () -> rule.httpMethods().add("DELETE"));
 		assertEquals(EndpointGroupRule.of("/api/reports", GroupRequirement.group("VIEWER")),
-				EndpointGroupRule.builder("/api/reports")
-					.requiredGroup(GroupRequirement.group("VIEWER"))
-					.build());
+				EndpointGroupRule.builder("/api/reports").requiredGroup(GroupRequirement.group("VIEWER")).build());
 
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("api/admin")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("/api/admin?x=1")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("/api//admin")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("/api/../admin")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("/api/admin")
-			.method("INVALID")
-			.requiredGroup(GroupRequirement.group("ADMIN"))
-			.build());
-		assertThrows(IllegalArgumentException.class, () -> EndpointGroupRule.builder("/api/admin")
-			.requiredGroups(List.of())
-			.build());
-		assertThrows(NullPointerException.class,
-				() -> EndpointGroupRule.builder("/api/admin").requiredGroup(null));
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("").requiredGroup(GroupRequirement.group("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("api/admin").requiredGroup(GroupRequirement.group("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("/api/admin?x=1")
+					.requiredGroup(GroupRequirement.group("ADMIN"))
+					.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("/api//admin").requiredGroup(GroupRequirement.group("ADMIN")).build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("/api/../admin")
+					.requiredGroup(GroupRequirement.group("ADMIN"))
+					.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("/api/admin")
+					.method("INVALID")
+					.requiredGroup(GroupRequirement.group("ADMIN"))
+					.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> EndpointGroupRule.builder("/api/admin").requiredGroups(List.of()).build());
+		assertThrows(NullPointerException.class, () -> EndpointGroupRule.builder("/api/admin").requiredGroup(null));
 		assertThrows(NullPointerException.class, () -> EndpointGroupRule.builder("/api/admin").method(null));
 	}
+
 }

@@ -5,10 +5,12 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable application-defined group identity.
  *
- * <p>No group names are predefined by the framework. Slash-delimited group
- * paths (for example Keycloak nested groups such as
- * {@code /finance/accounts}) inherit parent path membership during
- * evaluation; other names inherit only through explicit hierarchy links.</p>
+ * <p>
+ * No group names are predefined by the framework. Slash-delimited group paths (for
+ * example Keycloak nested groups such as {@code /finance/accounts}) inherit parent path
+ * membership during evaluation; other names inherit only through explicit hierarchy
+ * links.
+ * </p>
  */
 public final class Group {
 
@@ -51,4 +53,5 @@ public final class Group {
 	public String toString() {
 		return "Group[name=" + name + "]";
 	}
+
 }

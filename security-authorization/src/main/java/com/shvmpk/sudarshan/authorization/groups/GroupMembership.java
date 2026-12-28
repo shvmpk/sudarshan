@@ -6,12 +6,12 @@ import java.util.Optional;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * Immutable group membership from a trusted membership source with optional
- * tenant scope.
+ * Immutable group membership from a trusted membership source with optional tenant scope.
  *
- * <p>A tenant-scoped membership is only active when the authorization request
- * carries the same tenant. A membership without a tenant is globally
- * active.</p>
+ * <p>
+ * A tenant-scoped membership is only active when the authorization request carries the
+ * same tenant. A membership without a tenant is globally active.
+ * </p>
  */
 public final class GroupMembership {
 
@@ -88,7 +88,8 @@ public final class GroupMembership {
 
 	@Override
 	public String toString() {
-		return "GroupMembership[group=" + group + ", tenant="
-				+ tenant.map(TenantContext::tenantId).orElse("none") + "]";
+		return "GroupMembership[group=" + group + ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none")
+				+ "]";
 	}
+
 }

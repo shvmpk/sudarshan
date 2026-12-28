@@ -17,4 +17,5 @@ public interface JwtGroupConverter {
 	 * @return groups; an empty collection when none apply
 	 */
 	Collection<String> convert(Jwt jwt);
+
 }

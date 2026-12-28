@@ -66,8 +66,7 @@ class DefaultRoleMappingRegistryTest {
 		assertTrue(registry.snapshot().permissionMappings().isEmpty());
 
 		assertThrows(UnsupportedOperationException.class, () -> registry.snapshot().hierarchy().add(link));
-		assertThrows(UnsupportedOperationException.class,
-				() -> registry.snapshot().permissionMappings().add(mapping));
+		assertThrows(UnsupportedOperationException.class, () -> registry.snapshot().permissionMappings().add(mapping));
 		assertThrows(NullPointerException.class, () -> registry.addHierarchy(null));
 		assertThrows(NullPointerException.class, () -> registry.removeHierarchy(null));
 		assertThrows(NullPointerException.class, () -> registry.mapPermission(null));
@@ -88,15 +87,15 @@ class DefaultRoleMappingRegistryTest {
 		registry.addHierarchy(viewer, admin);
 		registry.addHierarchy(admin, auditor);
 		registry.addHierarchy(admin, admin);
-		// 5 links total: admin->manager, manager->viewer, viewer->admin, admin->auditor, admin->admin
+		// 5 links total: admin->manager, manager->viewer, viewer->admin, admin->auditor,
+		// admin->admin
 		assertEquals(5, registry.revision());
 
 		RoleMappingSnapshot snapshot = registry.snapshot();
 		Set<Role> effective = snapshot.effectiveRoles(List.of(RoleGrant.realm("ADMIN")), Optional.empty());
 
 		assertEquals(Set.of(admin, manager, viewer, auditor), effective);
-		assertTrue(snapshot.effectiveRoles(List.of(RoleGrant.realm("VIEWER")), Optional.empty())
-			.contains(admin));
+		assertTrue(snapshot.effectiveRoles(List.of(RoleGrant.realm("VIEWER")), Optional.empty()).contains(admin));
 		assertTrue(snapshot.effectiveRoles(List.of(RoleGrant.configured("AUDITOR")), Optional.empty())
 			.equals(Set.of(auditor)));
 	}
@@ -129,12 +128,12 @@ class DefaultRoleMappingRegistryTest {
 		assertEquals(Set.of(read), snapshot.permissionsFor(effectiveA, Optional.of(tenantB)));
 
 		assertTrue(snapshot.satisfiesRoles(effectiveA, List.of(RoleRequirement.realm("VIEWER")), Optional.of(tenantA)));
-		assertFalse(snapshot.satisfiesRoles(effectiveA,
-				List.of(RoleRequirement.realm("VIEWER").atTenant(tenantB)), Optional.of(tenantA)));
-		assertTrue(snapshot.satisfiesRoles(Set.of(admin),
-				List.of(RoleRequirement.realm("ADMIN").atTenant(tenantA)), Optional.of(tenantA)));
-		assertFalse(snapshot.satisfiesRoles(Set.of(admin),
-				List.of(RoleRequirement.realm("ADMIN").atTenant(tenantA)), Optional.empty()));
+		assertFalse(snapshot.satisfiesRoles(effectiveA, List.of(RoleRequirement.realm("VIEWER").atTenant(tenantB)),
+				Optional.of(tenantA)));
+		assertTrue(snapshot.satisfiesRoles(Set.of(admin), List.of(RoleRequirement.realm("ADMIN").atTenant(tenantA)),
+				Optional.of(tenantA)));
+		assertFalse(snapshot.satisfiesRoles(Set.of(admin), List.of(RoleRequirement.realm("ADMIN").atTenant(tenantA)),
+				Optional.empty()));
 	}
 
 	@Test
@@ -174,8 +173,8 @@ class DefaultRoleMappingRegistryTest {
 				List.of(RoleHierarchyLink.of(Role.realm("ADMIN"), Role.realm("VIEWER"))),
 				List.of(RolePermissionMapping.of(Role.realm("VIEWER"), Permission.of("REPORT_READ"))));
 
-		assertEquals(Set.of(Role.realm("ADMIN"), Role.realm("VIEWER")), snapshot
-			.effectiveRoles(List.of(RoleGrant.realm("ADMIN")), Optional.empty()));
+		assertEquals(Set.of(Role.realm("ADMIN"), Role.realm("VIEWER")),
+				snapshot.effectiveRoles(List.of(RoleGrant.realm("ADMIN")), Optional.empty()));
 		assertTrue(snapshot.effectiveRoles(List.of(), Optional.empty()).isEmpty());
 		assertThrows(NullPointerException.class, () -> snapshot.effectiveRoles(null, Optional.empty()));
 		assertThrows(NullPointerException.class, () -> snapshot.effectiveRoles(List.of(), null));
@@ -185,9 +184,10 @@ class DefaultRoleMappingRegistryTest {
 		assertThrows(NullPointerException.class, () -> snapshot.satisfiesRoles(Set.of(), null, Optional.empty()));
 		assertThrows(NullPointerException.class, () -> snapshot.satisfiesRoles(Set.of(), List.of(), null));
 		assertThrows(IllegalArgumentException.class, () -> new RoleMappingSnapshot(-1, List.of(), List.of()));
-		assertTrue(snapshot.satisfiesRoles(Set.of(Role.realm("ADMIN")),
-				List.of(RoleRequirement.role("ADMIN")), Optional.empty()));
+		assertTrue(snapshot.satisfiesRoles(Set.of(Role.realm("ADMIN")), List.of(RoleRequirement.role("ADMIN")),
+				Optional.empty()));
 		assertFalse(snapshot.satisfiesRoles(Set.of(Role.realm("ADMIN")),
 				List.of(RoleRequirement.client("customer-api", "ADMIN")), Optional.empty()));
 	}
+
 }

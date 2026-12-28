@@ -5,8 +5,6 @@ package com.shvmpk.sudarshan.core.audit;
  */
 public enum AuditOutcome {
 
-	SUCCESS,
-	FAILURE,
-	DENIED,
-	ERROR
+	SUCCESS, FAILURE, DENIED, ERROR
+
 }

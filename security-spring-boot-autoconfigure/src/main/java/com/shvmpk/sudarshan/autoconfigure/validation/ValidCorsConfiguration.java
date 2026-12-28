@@ -23,4 +23,5 @@ public @interface ValidCorsConfiguration {
 	Class<?>[] groups() default {};
 
 	Class<? extends Payload>[] payload() default {};
+
 }

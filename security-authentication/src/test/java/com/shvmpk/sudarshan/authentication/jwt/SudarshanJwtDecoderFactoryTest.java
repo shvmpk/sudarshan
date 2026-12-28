@@ -57,8 +57,8 @@ class SudarshanJwtDecoderFactoryTest {
 			assertEquals(0, server.discoveryRequests(), "discovery must be lazy and avoid network at startup");
 			assertEquals(0, server.jwksRequests());
 
-			Jwt jwt = decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
-					JwtTestFixtures.claims(server.issuer()).build()));
+			Jwt jwt = decoder.decode(
+					JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.claims(server.issuer()).build()));
 
 			assertEquals("alice", jwt.getSubject());
 			assertTrue(server.discoveryRequests() >= 1, "decoder must resolve jwks_uri from discovery");
@@ -69,7 +69,8 @@ class SudarshanJwtDecoderFactoryTest {
 	@Test
 	void rejectsBadSignatureWithoutLeakingTheTokenOrClaims() throws Exception {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
-			JwtDecoder decoder = decoder(server, settings -> { });
+			JwtDecoder decoder = decoder(server, settings -> {
+			});
 			JWTClaimsSet claims = JwtTestFixtures.claims(server.issuer())
 				.claim("secret", "super-secret-claim-value")
 				.build();
@@ -84,7 +85,8 @@ class SudarshanJwtDecoderFactoryTest {
 	@Test
 	void rejectsNoneHmacAndDisallowedAlgorithms() throws Exception {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY, JwtTestFixtures.EC_KEY)) {
-			JwtDecoder defaultDecoder = decoder(server, settings -> { });
+			JwtDecoder defaultDecoder = decoder(server, settings -> {
+			});
 			JWTClaimsSet claims = JwtTestFixtures.claims(server.issuer()).build();
 
 			String noneToken = JwtTestFixtures.noneToken(claims);
@@ -104,19 +106,20 @@ class SudarshanJwtDecoderFactoryTest {
 
 			JwtDecoder explicitAlgDecoder = decoder(server, settings -> settings.allowedAlgorithms(List.of("ES256")));
 			assertEquals("alice", explicitAlgDecoder.decode(ecToken).getSubject());
-			assertThrows(JwtException.class, () -> explicitAlgDecoder.decode(
-					JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, claims)));
+			assertThrows(JwtException.class,
+					() -> explicitAlgDecoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, claims)));
 		}
 	}
 
 	@Test
 	void rejectsWrongOrMissingIssuerAndAudience() throws Exception {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
-			JwtDecoder decoder = decoder(server, settings -> { });
+			JwtDecoder decoder = decoder(server, settings -> {
+			});
 
 			JWTClaimsSet wrongIssuer = JwtTestFixtures.claims("https://other.example.test/realms/other").build();
-			JWTClaimsSet missingIssuer = JwtTestFixtures.withoutClaim(
-					JwtTestFixtures.claims(server.issuer()).build(), "iss");
+			JWTClaimsSet missingIssuer = JwtTestFixtures.withoutClaim(JwtTestFixtures.claims(server.issuer()).build(),
+					"iss");
 			JWTClaimsSet wrongAudience = JwtTestFixtures.claims(server.issuer(), "other-api").build();
 			JWTClaimsSet missingAudience = JwtTestFixtures.claimsWithoutAudience(server.issuer()).build();
 
@@ -141,27 +144,26 @@ class SudarshanJwtDecoderFactoryTest {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
 			JwtDecoder decoder = decoder(server, settings -> settings.clockSkew(Duration.ofSeconds(30)));
 
-			assertAccepted(decoder, server, claims -> claims
-					.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(120)))
-					.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(30))));
-			assertAccepted(decoder, server, claims -> claims.notBeforeTime(Date.from(JwtTestFixtures.NOW.plusSeconds(30))));
+			assertAccepted(decoder, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(120)))
+				.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(30))));
+			assertAccepted(decoder, server,
+					claims -> claims.notBeforeTime(Date.from(JwtTestFixtures.NOW.plusSeconds(30))));
 			assertAccepted(decoder, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.plusSeconds(30))));
-			assertAccepted(decoder, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minus(Duration.ofHours(1)))));
+			assertAccepted(decoder, server,
+					claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minus(Duration.ofHours(1)))));
 			assertAccepted(decoder, server, claims -> claims.notBeforeTime(null));
 
-			assertRejected(decoder, server, claims -> claims
-					.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(120)))
-					.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(31))));
-			assertRejected(decoder, server, claims -> claims.notBeforeTime(Date.from(JwtTestFixtures.NOW.plusSeconds(31))));
+			assertRejected(decoder, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(120)))
+				.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(31))));
+			assertRejected(decoder, server,
+					claims -> claims.notBeforeTime(Date.from(JwtTestFixtures.NOW.plusSeconds(31))));
 			assertRejected(decoder, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.plusSeconds(31))));
 
 			JwtDecoder zeroSkew = decoder(server, settings -> settings.clockSkew(Duration.ZERO));
-			assertAccepted(zeroSkew, server, claims -> claims
-					.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(60)))
-					.expirationTime(Date.from(JwtTestFixtures.NOW)));
-			assertRejected(zeroSkew, server, claims -> claims
-					.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(60)))
-					.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(1))));
+			assertAccepted(zeroSkew, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(60)))
+				.expirationTime(Date.from(JwtTestFixtures.NOW)));
+			assertRejected(zeroSkew, server, claims -> claims.issueTime(Date.from(JwtTestFixtures.NOW.minusSeconds(60)))
+				.expirationTime(Date.from(JwtTestFixtures.NOW.minusSeconds(1))));
 		}
 	}
 
@@ -170,7 +172,8 @@ class SudarshanJwtDecoderFactoryTest {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
 			JwtDecoder decoder = decoder(server, settings -> settings.requiredClaims(List.of("sub", "exp", "groups")));
 			JWTClaimsSet valid = JwtTestFixtures.claims(server.issuer()).build();
-			assertEquals("alice", decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, valid)).getSubject());
+			assertEquals("alice",
+					decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, valid)).getSubject());
 
 			JWTClaimsSet missingSubject = JwtTestFixtures.withoutClaim(valid, "sub");
 			JWTClaimsSet missingExpiry = JwtTestFixtures.withoutClaim(valid, "exp");
@@ -191,22 +194,27 @@ class SudarshanJwtDecoderFactoryTest {
 	@Test
 	void enforcesHeaderTypeAndAccessTokenPayloadType() throws Exception {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
-			JwtDecoder decoder = decoder(server, settings -> { });
+			JwtDecoder decoder = decoder(server, settings -> {
+			});
 			JWTClaimsSet claims = JwtTestFixtures.claims(server.issuer()).build();
 
-			assertEquals("alice", decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
-					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, JOSEObjectType.JWT, claims))
-				.getSubject());
-			assertEquals("alice", decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
-					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, new JOSEObjectType("at+jwt"), claims))
-				.getSubject());
+			assertEquals("alice",
+					decoder
+						.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.RSA_KEY.getKeyID(),
+								JWSAlgorithm.RS256, JOSEObjectType.JWT, claims))
+						.getSubject());
+			assertEquals("alice",
+					decoder
+						.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.RSA_KEY.getKeyID(),
+								JWSAlgorithm.RS256, new JOSEObjectType("at+jwt"), claims))
+						.getSubject());
 
 			String missingHeaderType = JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
 					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, null, claims);
 			String wrongHeaderType = JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
 					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, new JOSEObjectType("JOSE"), claims);
-			String idHeaderType = JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
-					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, new JOSEObjectType("ID"), claims);
+			String idHeaderType = JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.RSA_KEY.getKeyID(),
+					JWSAlgorithm.RS256, new JOSEObjectType("ID"), claims);
 			for (String token : List.of(missingHeaderType, wrongHeaderType, idHeaderType)) {
 				JwtException ex = assertThrows(JwtException.class, () -> decoder.decode(token));
 				assertSanitized(ex, token);
@@ -223,25 +231,27 @@ class SudarshanJwtDecoderFactoryTest {
 				assertSanitized(ex, token);
 			}
 
-			JwtDecoder customDecoder = decoder(server, settings -> settings
-				.allowedTokenTypes(List.of("at+jwt"))
-				.tokenType("access"));
+			JwtDecoder customDecoder = decoder(server,
+					settings -> settings.allowedTokenTypes(List.of("at+jwt")).tokenType("access"));
 			JWTClaimsSet customClaims = JwtTestFixtures.claims(server.issuer()).claim("typ", "access").build();
-			assertEquals("alice", customDecoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
-					JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, new JOSEObjectType("at+jwt"), customClaims))
-				.getSubject());
-			assertThrows(JwtException.class, () -> customDecoder.decode(JwtTestFixtures.rsaToken(
-					JwtTestFixtures.RSA_KEY, JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256,
-					JOSEObjectType.JWT, customClaims)));
-			assertThrows(JwtException.class, () -> customDecoder.decode(JwtTestFixtures.rsaToken(
-					JwtTestFixtures.RSA_KEY, customClaims)));
+			assertEquals("alice",
+					customDecoder
+						.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.RSA_KEY.getKeyID(),
+								JWSAlgorithm.RS256, new JOSEObjectType("at+jwt"), customClaims))
+						.getSubject());
+			assertThrows(JwtException.class,
+					() -> customDecoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
+							JwtTestFixtures.RSA_KEY.getKeyID(), JWSAlgorithm.RS256, JOSEObjectType.JWT, customClaims)));
+			assertThrows(JwtException.class,
+					() -> customDecoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, customClaims)));
 		}
 	}
 
 	@Test
 	void malformedTokensAndNullSettingsFailSafely() throws Exception {
 		try (JwksTestServer server = new JwksTestServer("test", JwtTestFixtures.RSA_KEY)) {
-			JwtDecoder decoder = decoder(server, settings -> { });
+			JwtDecoder decoder = decoder(server, settings -> {
+			});
 			for (String malformed : List.of("", "not-a-jwt", "a.b", "a.b.c.d", "a.b.c",
 					JwtTestFixtures.tokenWithRawPayload("not-json"),
 					JwtTestFixtures.tokenWithRawPayload("{\"secret\":\"super-secret-claim-value\"}"))) {
@@ -265,8 +275,8 @@ class SudarshanJwtDecoderFactoryTest {
 			Consumer<JWTClaimsSet.Builder> customizer) throws Exception {
 		JWTClaimsSet.Builder builder = JwtTestFixtures.claims(server.issuer());
 		customizer.accept(builder);
-		assertEquals("alice", decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, builder.build()))
-			.getSubject());
+		assertEquals("alice",
+				decoder.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, builder.build())).getSubject());
 	}
 
 	private static void assertRejected(JwtDecoder decoder, JwksTestServer server,
@@ -290,4 +300,5 @@ class SudarshanJwtDecoderFactoryTest {
 		}
 		assertFalse(message.contains("JwtTestFixtures"));
 	}
+
 }

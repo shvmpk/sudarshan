@@ -13,8 +13,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 
 /**
- * Spring Security access-denied handler that emits the standardized safe error
- * response for authenticated but unauthorized requests.
+ * Spring Security access-denied handler that emits the standardized safe error response
+ * for authenticated but unauthorized requests.
  */
 public class SudarshanAccessDeniedHandler implements AccessDeniedHandler {
 

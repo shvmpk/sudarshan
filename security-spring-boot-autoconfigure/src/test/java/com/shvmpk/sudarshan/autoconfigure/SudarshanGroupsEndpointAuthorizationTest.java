@@ -66,10 +66,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * Verifies endpoint and method group enforcement through the real framework
- * filter chain and auto-configured group-authorization beans, including
- * nested/inherited groups, group mappings, tenant isolation, and live
- * membership or mapping changes.
+ * Verifies endpoint and method group enforcement through the real framework filter chain
+ * and auto-configured group-authorization beans, including nested/inherited groups, group
+ * mappings, tenant isolation, and live membership or mapping changes.
  */
 class SudarshanGroupsEndpointAuthorizationTest {
 
@@ -78,24 +77,17 @@ class SudarshanGroupsEndpointAuthorizationTest {
 	private static final String DEFAULT_ISSUER = "https://keycloak.example.test/realms/demo";
 
 	private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-		.withConfiguration(AutoConfigurations.of(
-				SudarshanAutoConfiguration.class,
-				SudarshanErrorHandlingAutoConfiguration.class,
-				SudarshanJwtAutoConfiguration.class,
-				SudarshanSecurityFilterChainAutoConfiguration.class,
-				SudarshanOpenApiAutoConfiguration.class,
-				SudarshanOptionalFeatureAutoConfiguration.class,
-				SecurityAutoConfiguration.class,
-				ServletWebSecurityAutoConfiguration.class,
-				SecurityFilterAutoConfiguration.class,
-				WebMvcAutoConfiguration.class,
-				HttpMessageConvertersAutoConfiguration.class,
-				JacksonAutoConfiguration.class))
+		.withConfiguration(
+				AutoConfigurations.of(SudarshanAutoConfiguration.class, SudarshanErrorHandlingAutoConfiguration.class,
+						SudarshanJwtAutoConfiguration.class, SudarshanSecurityFilterChainAutoConfiguration.class,
+						SudarshanOpenApiAutoConfiguration.class, SudarshanOptionalFeatureAutoConfiguration.class,
+						SecurityAutoConfiguration.class, ServletWebSecurityAutoConfiguration.class,
+						SecurityFilterAutoConfiguration.class, WebMvcAutoConfiguration.class,
+						HttpMessageConvertersAutoConfiguration.class, JacksonAutoConfiguration.class))
 		.withUserConfiguration(TestJwtDecoderConfiguration.class, TestGroupsConfiguration.class,
 				TestGroupsController.class)
 		.withPropertyValues(basicKeycloakProperties())
-		.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
+		.withPropertyValues("enterprise.security.authorization.enabled=true",
 				"enterprise.security.authorization.groups.enabled=true");
 
 	@Test
@@ -106,36 +98,38 @@ class SudarshanGroupsEndpointAuthorizationTest {
 
 			assertError(mvc.perform(get("/api/finance/report")).andReturn(), 401,
 					SecurityErrorCode.AUTHENTICATION_REQUIRED);
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-accounts"))).andReturn(), "finance-ok");
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(), "finance-ok");
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("accounts-member"))).andReturn(), "finance-ok");
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("no-groups"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc
+				.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("finance-accounts")))
+				.andReturn(), "finance-ok");
+			assertOk(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+				.andReturn(), "finance-ok");
+			assertOk(
+					mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("accounts-member")))
+						.andReturn(),
+					"finance-ok");
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("no-groups")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/auditor/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), "auditor-ok");
-			assertError(mvc.perform(get("/api/auditor/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/auditor/report").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), "auditor-ok");
+			assertError(
+					mvc.perform(get("/api/auditor/report").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-auditor"))).andReturn(), "combined-ok");
-			assertError(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("bad-token"))).andReturn(), 401,
-					SecurityErrorCode.AUTHENTICATION_FAILED);
+			assertOk(mvc
+				.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("finance-auditor")))
+				.andReturn(), "combined-ok");
+			assertError(
+					mvc.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, bearer("bad-token")))
+				.andReturn(), 401, SecurityErrorCode.AUTHENTICATION_FAILED);
 		});
 	}
 
@@ -145,46 +139,44 @@ class SudarshanGroupsEndpointAuthorizationTest {
 			assertNull(context.getStartupFailure());
 			MockMvc mvc = mockMvc(context);
 
-			assertOk(mvc.perform(get("/api/method/group")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(),
-					"method-group-ok");
-			assertOk(mvc.perform(get("/api/method/group")
-				.header(HttpHeaders.AUTHORIZATION, bearer("accounts-member"))).andReturn(),
-					"method-group-ok");
-			assertError(mvc.perform(get("/api/method/group")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/group").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+				.andReturn(), "method-group-ok");
+			assertOk(mvc.perform(get("/api/method/group").header(HttpHeaders.AUTHORIZATION, bearer("accounts-member")))
+				.andReturn(), "method-group-ok");
+			assertError(mvc.perform(get("/api/method/group").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/mapped-role")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(),
-					"method-role-ok");
-			assertError(mvc.perform(get("/api/method/mapped-role")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc
+				.perform(get("/api/method/mapped-role").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+				.andReturn(), "method-role-ok");
+			assertError(mvc.perform(get("/api/method/mapped-role").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/mapped-permission")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(),
-					"method-permission-ok");
-			assertError(mvc.perform(get("/api/method/mapped-permission")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc
+				.perform(get("/api/method/mapped-permission").header(HttpHeaders.AUTHORIZATION,
+						bearer("finance-member")))
+				.andReturn(), "method-permission-ok");
+			assertError(mvc
+				.perform(get("/api/method/mapped-permission").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/tenant-a")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(),
+			assertOk(
+					mvc.perform(get("/api/method/tenant-a").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+						.andReturn(),
 					"tenant-tenant-a-ok");
-			assertError(mvc.perform(get("/api/method/tenant-b")
-				.header(HttpHeaders.AUTHORIZATION, bearer("finance-member"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/method/tenant-a")
-				.header(HttpHeaders.AUTHORIZATION, bearer("auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(
+					mvc.perform(get("/api/method/tenant-b").header(HttpHeaders.AUTHORIZATION, bearer("finance-member")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/method/tenant-a").header(HttpHeaders.AUTHORIZATION, bearer("auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/tenant-membership-a")
-				.header(HttpHeaders.AUTHORIZATION, bearer("no-groups"))).andReturn(),
-					"tenant-membership-tenant-a-ok");
-			assertError(mvc.perform(get("/api/method/tenant-membership-b")
-				.header(HttpHeaders.AUTHORIZATION, bearer("no-groups"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc
+				.perform(get("/api/method/tenant-membership-a").header(HttpHeaders.AUTHORIZATION, bearer("no-groups")))
+				.andReturn(), "tenant-membership-tenant-a-ok");
+			assertError(mvc
+				.perform(get("/api/method/tenant-membership-b").header(HttpHeaders.AUTHORIZATION, bearer("no-groups")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 		});
 	}
 
@@ -200,55 +192,49 @@ class SudarshanGroupsEndpointAuthorizationTest {
 			String noGroupsAuthorization = bearer("no-groups");
 
 			// Membership changes from a trusted source are observed on the next request.
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 			membershipSource.set(List.of(GroupMembership.of("/finance")));
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization)).andReturn(), "finance-ok");
+			assertOk(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization))
+				.andReturn(), "finance-ok");
 			membershipSource.clear();
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, noGroupsAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
 			// Permission and role mapping changes are reflected on the next request.
-			assertOk(mvc.perform(get("/api/method/mapped-permission")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(),
-					"method-permission-ok");
-			registry.unmapPermission(GroupPermissionMapping.of(Group.of("/finance"),
-					Permission.of("REPORT_READ")));
-			assertError(mvc.perform(get("/api/method/mapped-permission")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc
+				.perform(get("/api/method/mapped-permission").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+				.andReturn(), "method-permission-ok");
+			registry.unmapPermission(GroupPermissionMapping.of(Group.of("/finance"), Permission.of("REPORT_READ")));
+			assertError(mvc
+				.perform(get("/api/method/mapped-permission").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 			registry.mapPermission(Group.of("/finance"), Permission.of("REPORT_READ"));
-			assertOk(mvc.perform(get("/api/method/mapped-permission")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(),
-					"method-permission-ok");
+			assertOk(mvc
+				.perform(get("/api/method/mapped-permission").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+				.andReturn(), "method-permission-ok");
 
-			assertOk(mvc.perform(get("/api/method/mapped-role")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(),
-					"method-role-ok");
+			assertOk(mvc.perform(get("/api/method/mapped-role").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+				.andReturn(), "method-role-ok");
 			registry.unmapRole(GroupRoleMapping.of(Group.of("/finance"), Role.configured("FINANCE_VIEWER")));
-			assertError(mvc.perform(get("/api/method/mapped-role")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(
+					mvc.perform(get("/api/method/mapped-role").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
 			registry.mapRole(Group.of("/finance"), Role.configured("FINANCE_VIEWER"));
-			assertOk(mvc.perform(get("/api/method/mapped-role")
-				.header(HttpHeaders.AUTHORIZATION, financeAuthorization)).andReturn(),
-					"method-role-ok");
+			assertOk(mvc.perform(get("/api/method/mapped-role").header(HttpHeaders.AUTHORIZATION, financeAuthorization))
+				.andReturn(), "method-role-ok");
 
 			// Hierarchy changes affect inherited endpoint membership between requests.
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, accountsAuthorization)).andReturn(), "finance-ok");
-			GroupHierarchyLink accountsToFinance = GroupHierarchyLink.of(Group.of("/accounts"),
-					Group.of("/finance"));
+			assertOk(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, accountsAuthorization))
+				.andReturn(), "finance-ok");
+			GroupHierarchyLink accountsToFinance = GroupHierarchyLink.of(Group.of("/accounts"), Group.of("/finance"));
 			registry.removeHierarchy(accountsToFinance);
-			assertError(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, accountsAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, accountsAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 			registry.addHierarchy(accountsToFinance);
-			assertOk(mvc.perform(get("/api/finance/report")
-				.header(HttpHeaders.AUTHORIZATION, accountsAuthorization)).andReturn(), "finance-ok");
+			assertOk(mvc.perform(get("/api/finance/report").header(HttpHeaders.AUTHORIZATION, accountsAuthorization))
+				.andReturn(), "finance-ok");
 		});
 	}
 
@@ -283,12 +269,9 @@ class SudarshanGroupsEndpointAuthorizationTest {
 	}
 
 	private static String[] basicKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
-				"enterprise.security.keycloak.realm=demo",
-				"enterprise.security.keycloak.client-id=customer-api",
-				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER
-		};
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
+				"enterprise.security.keycloak.realm=demo", "enterprise.security.keycloak.client-id=customer-api",
+				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER };
 	}
 
 	private static final class MutableGroupMembershipSource implements GroupMembershipSource {
@@ -316,21 +299,13 @@ class SudarshanGroupsEndpointAuthorizationTest {
 		@Bean
 		JwtDecoder jwtDecoder() {
 			return token -> switch (token) {
-				case "finance-accounts" -> jwt("finance-accounts", "alice")
-					.claim("groups", List.of("/finance/accounts"))
-					.build();
-				case "finance-member" -> jwt("finance-member", "bob")
-					.claim("groups", List.of("/finance"))
-					.build();
-				case "accounts-member" -> jwt("accounts-member", "carol")
-					.claim("groups", List.of("/accounts"))
-					.build();
-				case "auditor" -> jwt("auditor", "dave")
-					.claim("groups", List.of("AUDITOR"))
-					.build();
-				case "finance-auditor" -> jwt("finance-auditor", "erin")
-					.claim("groups", List.of("/finance", "AUDITOR"))
-					.build();
+				case "finance-accounts" ->
+					jwt("finance-accounts", "alice").claim("groups", List.of("/finance/accounts")).build();
+				case "finance-member" -> jwt("finance-member", "bob").claim("groups", List.of("/finance")).build();
+				case "accounts-member" -> jwt("accounts-member", "carol").claim("groups", List.of("/accounts")).build();
+				case "auditor" -> jwt("auditor", "dave").claim("groups", List.of("AUDITOR")).build();
+				case "finance-auditor" ->
+					jwt("finance-auditor", "erin").claim("groups", List.of("/finance", "AUDITOR")).build();
 				case "no-groups" -> jwt("no-groups", "frank").build();
 				default -> throw new BadJwtException("jwt-decode-secret:" + token);
 			};
@@ -364,8 +339,7 @@ class SudarshanGroupsEndpointAuthorizationTest {
 			registry.mapRole(finance, Role.configured("FINANCE_VIEWER"));
 			registry.mapPermission(finance, Permission.of("REPORT_READ"));
 			registry.mapRole(GroupRoleMapping.of(finance, Role.configured("TENANT_VIEWER"), tenantA));
-			registry.mapPermission(GroupPermissionMapping.of(finance,
-					Permission.of("TENANT_REPORT_READ"), tenantA));
+			registry.mapPermission(GroupPermissionMapping.of(finance, Permission.of("TENANT_REPORT_READ"), tenantA));
 			return registry;
 		}
 
@@ -388,8 +362,7 @@ class SudarshanGroupsEndpointAuthorizationTest {
 		@Bean
 		EndpointGroupRule combinedEndpointRule() {
 			return EndpointGroupRule.builder("/api/combined/**")
-				.requiredGroups(List.of(GroupRequirement.group("/finance"),
-						GroupRequirement.group("AUDITOR")))
+				.requiredGroups(List.of(GroupRequirement.group("/finance"), GroupRequirement.group("AUDITOR")))
 				.build();
 		}
 
@@ -433,8 +406,7 @@ class SudarshanGroupsEndpointAuthorizationTest {
 		@GetMapping("/api/method/group")
 		String methodGroup(Authentication authentication) {
 			AuthenticationContext principal = principal(authentication);
-			this.groupAuthorizationGuard.check(principal, REPORT, READ,
-					List.of(GroupRequirement.group("/finance")));
+			this.groupAuthorizationGuard.check(principal, REPORT, READ, List.of(GroupRequirement.group("/finance")));
 			return "method-group-ok";
 		}
 
@@ -442,8 +414,7 @@ class SudarshanGroupsEndpointAuthorizationTest {
 		String methodMappedRole(Authentication authentication) {
 			AuthenticationContext principal = principal(authentication);
 			AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, REPORT, READ);
-			RbacAuthorizationAttributes.requiredRoles(request,
-					List.of(RoleRequirement.configured("FINANCE_VIEWER")));
+			RbacAuthorizationAttributes.requiredRoles(request, List.of(RoleRequirement.configured("FINANCE_VIEWER")));
 			requireAllowed(this.groupAuthorizationGuard.authorize(request.build(),
 					List.of(GroupRequirement.group("/finance"))));
 			return "method-role-ok";
@@ -455,8 +426,8 @@ class SudarshanGroupsEndpointAuthorizationTest {
 			AuthorizationRequest request = AuthorizationRequest.builder(principal, REPORT, READ)
 				.requiredPermission(Permission.of("REPORT_READ"))
 				.build();
-			requireAllowed(this.groupAuthorizationGuard.authorize(request,
-					List.of(GroupRequirement.group("/finance"))));
+			requireAllowed(
+					this.groupAuthorizationGuard.authorize(request, List.of(GroupRequirement.group("/finance"))));
 			return "method-permission-ok";
 		}
 
@@ -482,8 +453,7 @@ class SudarshanGroupsEndpointAuthorizationTest {
 
 		private String checkTenant(Authentication authentication, TenantContext tenant) {
 			AuthenticationContext principal = principal(authentication);
-			AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, REPORT, READ)
-				.tenant(tenant);
+			AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, REPORT, READ).tenant(tenant);
 			RbacAuthorizationAttributes.requiredRoles(request,
 					List.of(RoleRequirement.configured("TENANT_VIEWER").atTenant(TENANT_A)));
 			request.requiredPermission(Permission.of("TENANT_REPORT_READ"));

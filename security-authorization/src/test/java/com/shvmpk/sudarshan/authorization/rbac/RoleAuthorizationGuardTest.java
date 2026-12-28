@@ -39,8 +39,7 @@ class RoleAuthorizationGuardTest {
 				List.of(RoleRequirement.configured("ADMIN")));
 		assertTrue(allowed.isAllowed());
 
-		assertTrue(guard.authorize(principal, REPORT, READ,
-				List.of(RoleRequirement.configured("VIEWER"))).isAllowed());
+		assertTrue(guard.authorize(principal, REPORT, READ, List.of(RoleRequirement.configured("VIEWER"))).isAllowed());
 		guard.check(principal, REPORT, READ, List.of(RoleRequirement.configured("ADMIN")));
 
 		AuthorizationDecision missingRole = guard.authorize(principal, REPORT, READ,
@@ -61,28 +60,36 @@ class RoleAuthorizationGuardTest {
 				new DefaultAuthorizationCoordinator(List.of(new RbacAuthorizationContributor(registry))));
 		AuthenticationContext principal = AuthenticationContext.builder("service-1").build();
 
-		assertTrue(guard.authorize(principal, REPORT, READ,
-				List.of(RoleGrant.client("customer-api", "AUDITOR")),
-				List.of(RoleRequirement.client("customer-api", "AUDITOR"))).isAllowed());
-		assertTrue(guard.authorize(principal, REPORT, READ,
-				List.of(RoleGrant.realm("AUDITOR")),
-				List.of(RoleRequirement.client("customer-api", "AUDITOR"))).isDenied());
-		guard.check(principal, REPORT, READ,
-				List.of(RoleGrant.client("customer-api", "AUDITOR")),
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, List.of(RoleGrant.client("customer-api", "AUDITOR")),
+					List.of(RoleRequirement.client("customer-api", "AUDITOR")))
+			.isAllowed());
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, List.of(RoleGrant.realm("AUDITOR")),
+					List.of(RoleRequirement.client("customer-api", "AUDITOR")))
+			.isDenied());
+		guard.check(principal, REPORT, READ, List.of(RoleGrant.client("customer-api", "AUDITOR")),
 				List.of(RoleRequirement.client("customer-api", "AUDITOR")));
 
-		assertTrue(guard.authorize(principal, REPORT, READ, tenantA,
-				List.of(RoleGrant.client("customer-api", "AUDITOR").atTenant(tenantA)),
-				List.of(RoleRequirement.client("customer-api", "AUDITOR").atTenant(tenantA))).isAllowed());
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, tenantA,
+					List.of(RoleGrant.client("customer-api", "AUDITOR").atTenant(tenantA)),
+					List.of(RoleRequirement.client("customer-api", "AUDITOR").atTenant(tenantA)))
+			.isAllowed());
 
-		assertTrue(guard.authorize(principal, REPORT, READ, TenantContext.of("tenant-b"),
-				List.of(RoleGrant.client("customer-api", "AUDITOR").atTenant(tenantA)),
-				List.of(RoleRequirement.client("customer-api", "AUDITOR").atTenant(tenantA))).isDenied());
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, TenantContext.of("tenant-b"),
+					List.of(RoleGrant.client("customer-api", "AUDITOR").atTenant(tenantA)),
+					List.of(RoleRequirement.client("customer-api", "AUDITOR").atTenant(tenantA)))
+			.isDenied());
 
-		// The tenant overload also accepts global grants and applies hierarchy/mappings for that tenant.
+		// The tenant overload also accepts global grants and applies hierarchy/mappings
+		// for that tenant.
 		RoleGrant globalAdmin = RoleGrant.client("customer-api", "MANAGER");
-		assertTrue(guard.authorize(principal, REPORT, READ, tenantA, List.of(globalAdmin),
-				List.of(RoleRequirement.client("customer-api", "AUDITOR"))).isAllowed());
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, tenantA, List.of(globalAdmin),
+					List.of(RoleRequirement.client("customer-api", "AUDITOR")))
+			.isAllowed());
 
 		AuthorizationRequest.Builder request = AuthorizationRequest.builder(principal, REPORT, READ).tenant(tenantA);
 		RbacAuthorizationAttributes.roleGrants(request, List.of(globalAdmin));
@@ -105,31 +112,28 @@ class RoleAuthorizationGuardTest {
 		RoleAuthorizationGuard failingCoordinator = new RoleAuthorizationGuard(candidate -> {
 			throw new IllegalStateException("sensitive-coordinator-detail");
 		});
-		assertEquals(List.of(RbacReasonCodes.ROLE_GUARD_FAILED), failingCoordinator
-			.authorize(principal, REPORT, READ, List.of(RoleRequirement.configured("ADMIN")))
-			.reasonCodes());
+		assertEquals(List.of(RbacReasonCodes.ROLE_GUARD_FAILED),
+				failingCoordinator.authorize(principal, REPORT, READ, List.of(RoleRequirement.configured("ADMIN")))
+					.reasonCodes());
 		assertThrows(AccessDeniedException.class,
-				() -> failingCoordinator.check(principal, REPORT, READ,
-						List.of(RoleRequirement.configured("ADMIN"))));
+				() -> failingCoordinator.check(principal, REPORT, READ, List.of(RoleRequirement.configured("ADMIN"))));
 
 		AuthorizationCoordinator ignoring = candidate -> AuthorizationDecision.allow("ALLOWED_BY_OTHER");
 		RoleAuthorizationGuard guard = new RoleAuthorizationGuard(ignoring);
-		assertThrows(IllegalArgumentException.class,
-				() -> guard.authorize(principal, REPORT, READ, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> guard.authorize(principal, REPORT, READ, null));
+		assertThrows(IllegalArgumentException.class, () -> guard.authorize(principal, REPORT, READ, List.of()));
+		assertThrows(NullPointerException.class, () -> guard.authorize(principal, REPORT, READ, null));
 		assertThrows(NullPointerException.class,
 				() -> guard.authorize(principal, REPORT, READ, java.util.Arrays.asList((RoleRequirement) null)));
-		assertThrows(NullPointerException.class, () -> guard.authorize(null, REPORT, READ,
-				List.of(RoleRequirement.configured("ADMIN"))));
-		assertThrows(NullPointerException.class, () -> guard.authorize(principal, null, READ,
-				List.of(RoleRequirement.configured("ADMIN"))));
-		assertThrows(NullPointerException.class, () -> guard.authorize(principal, REPORT, null,
-				List.of(RoleRequirement.configured("ADMIN"))));
-		assertThrows(IllegalArgumentException.class, () -> guard.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).build(), List.of()));
-		assertThrows(NullPointerException.class, () -> guard.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).build(), null));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(null, REPORT, READ, List.of(RoleRequirement.configured("ADMIN"))));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(principal, null, READ, List.of(RoleRequirement.configured("ADMIN"))));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(principal, REPORT, null, List.of(RoleRequirement.configured("ADMIN"))));
+		assertThrows(IllegalArgumentException.class,
+				() -> guard.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build(), List.of()));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build(), null));
 		assertThrows(NullPointerException.class, () -> guard.check(null, List.of(RoleRequirement.configured("ADMIN"))));
 		assertThrows(NullPointerException.class, () -> guard.check(principal, REPORT, READ, null));
 		assertThrows(NullPointerException.class, () -> new RoleAuthorizationGuard(null));

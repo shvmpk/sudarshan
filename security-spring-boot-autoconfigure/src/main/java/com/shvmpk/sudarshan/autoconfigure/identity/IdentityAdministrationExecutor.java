@@ -30,13 +30,14 @@ import org.springframework.security.core.Authentication;
 /**
  * Authorizes, executes, and audits identity administration operations.
  *
- * <p>Every operation requires an authenticated framework principal, an
- * application-supplied explicit permission requirement, and an allowing
- * decision from the central authorization coordinator. Missing resolvers,
- * coordinators, permissions, invalid requirements, evaluation failures, and
- * denials all fail closed. Successful, denied, and failed operations publish
- * immutable audit events through the core publisher; an absent or failing
- * publisher fails the administrative write closed.</p>
+ * <p>
+ * Every operation requires an authenticated framework principal, an application-supplied
+ * explicit permission requirement, and an allowing decision from the central
+ * authorization coordinator. Missing resolvers, coordinators, permissions, invalid
+ * requirements, evaluation failures, and denials all fail closed. Successful, denied, and
+ * failed operations publish immutable audit events through the core publisher; an absent
+ * or failing publisher fails the administrative write closed.
+ * </p>
  */
 public final class IdentityAdministrationExecutor {
 
@@ -51,15 +52,14 @@ public final class IdentityAdministrationExecutor {
 	private final AuditPublisher auditPublisher;
 
 	/**
-	 * Creates an executor with optional authorization and audit collaborators.
-	 * Missing collaborators deny or fail closed at execution time.
+	 * Creates an executor with optional authorization and audit collaborators. Missing
+	 * collaborators deny or fail closed at execution time.
 	 * @param client identity management client
-	 * @param authorizationCoordinator central authorization coordinator, or
-	 * {@code null} when authorization is disabled
-	 * @param permissionResolver application-supplied operation permission
-	 * mapping, or {@code null} when none is configured
-	 * @param auditPublisher audit publisher, or {@code null} when none is
-	 * configured
+	 * @param authorizationCoordinator central authorization coordinator, or {@code null}
+	 * when authorization is disabled
+	 * @param permissionResolver application-supplied operation permission mapping, or
+	 * {@code null} when none is configured
+	 * @param auditPublisher audit publisher, or {@code null} when none is configured
 	 */
 	public IdentityAdministrationExecutor(IdentityManagementClient client,
 			AuthorizationCoordinator authorizationCoordinator,
@@ -71,8 +71,7 @@ public final class IdentityAdministrationExecutor {
 	}
 
 	/**
-	 * Returns the underlying identity management client for controller
-	 * delegation.
+	 * Returns the underlying identity management client for controller delegation.
 	 * @return identity management client
 	 */
 	public IdentityManagementClient client() {
@@ -212,8 +211,8 @@ public final class IdentityAdministrationExecutor {
 		catch (SudarshanException failure) {
 			// A denial stays a denial even when audit delivery is unavailable, while
 			// the fallback marker records that audit could not capture the denial.
-			logger.warn("Sudarshan audit unavailable for denied identity administration operation="
-					+ operation.name() + " correlationId=" + CorrelationIdContext.resolve(request).value());
+			logger.warn("Sudarshan audit unavailable for denied identity administration operation=" + operation.name()
+					+ " correlationId=" + CorrelationIdContext.resolve(request).value());
 		}
 	}
 

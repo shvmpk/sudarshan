@@ -3,8 +3,10 @@ package com.shvmpk.sudarshan.authorization.permissions;
 /**
  * Safe, non-sensitive permission reason codes for logs and audit events.
  *
- * <p>Permission, resource, action, tenant, and application identifiers are
- * application-defined and are never interpolated into reason codes.</p>
+ * <p>
+ * Permission, resource, action, tenant, and application identifiers are
+ * application-defined and are never interpolated into reason codes.
+ * </p>
  */
 public final class PermissionReasonCodes {
 

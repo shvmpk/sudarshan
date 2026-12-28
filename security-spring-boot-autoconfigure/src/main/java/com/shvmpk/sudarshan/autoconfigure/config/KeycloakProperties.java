@@ -14,11 +14,13 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Keycloak connection settings bound from {@code enterprise.security.keycloak.*}.
  *
- * <p>No server URL, realm, client identifier, or issuer is hardcoded. Values
- * may be supplied through YAML, environment variables, or placeholders backed
- * by an external secret manager. Additional realm/client registrations under
- * {@code clients} let one resource server validate tokens from multiple
- * realms or clients; each entry is validated when present.</p>
+ * <p>
+ * No server URL, realm, client identifier, or issuer is hardcoded. Values may be supplied
+ * through YAML, environment variables, or placeholders backed by an external secret
+ * manager. Additional realm/client registrations under {@code clients} let one resource
+ * server validate tokens from multiple realms or clients; each entry is validated when
+ * present.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.keycloak")
 public class KeycloakProperties {
@@ -42,15 +44,15 @@ public class KeycloakProperties {
 	private String clientId;
 
 	/**
-	 * Expected token issuer URI. Discovery/JWK resolution uses this configured
-	 * issuer; it is never hardcoded.
+	 * Expected token issuer URI. Discovery/JWK resolution uses this configured issuer; it
+	 * is never hardcoded.
 	 */
 	@NotBlank(groups = ValidationGroups.Basic.class, message = ValidationMessages.KEYCLOAK_ISSUER_URI_REQUIRED)
 	private String issuerUri;
 
 	/**
-	 * Additional realm/client registrations accepted by this resource server.
-	 * Empty by default; the primary settings above are always registered.
+	 * Additional realm/client registrations accepted by this resource server. Empty by
+	 * default; the primary settings above are always registered.
 	 */
 	private List<Client> clients = new ArrayList<>();
 
@@ -97,10 +99,9 @@ public class KeycloakProperties {
 	@Override
 	public String toString() {
 		return "KeycloakProperties[serverUrlConfigured=" + (serverUrl != null && !serverUrl.isBlank())
-				+ ", realmConfigured=" + (realm != null && !realm.isBlank())
-				+ ", clientIdConfigured=" + (clientId != null && !clientId.isBlank())
-				+ ", issuerUriConfigured=" + (issuerUri != null && !issuerUri.isBlank())
-				+ ", additionalClients=" + clients.size() + "]";
+				+ ", realmConfigured=" + (realm != null && !realm.isBlank()) + ", clientIdConfigured="
+				+ (clientId != null && !clientId.isBlank()) + ", issuerUriConfigured="
+				+ (issuerUri != null && !issuerUri.isBlank()) + ", additionalClients=" + clients.size() + "]";
 	}
 
 	/**
@@ -177,11 +178,12 @@ public class KeycloakProperties {
 
 		@Override
 		public String toString() {
-			return "Client[realmConfigured=" + (realm != null && !realm.isBlank())
-					+ ", clientIdConfigured=" + (clientId != null && !clientId.isBlank())
-					+ ", issuerUriConfigured=" + (issuerUri != null && !issuerUri.isBlank())
-					+ ", jwkSetUriConfigured=" + (jwkSetUri != null && !jwkSetUri.isBlank())
-					+ ", audiences=" + audiences.size() + "]";
+			return "Client[realmConfigured=" + (realm != null && !realm.isBlank()) + ", clientIdConfigured="
+					+ (clientId != null && !clientId.isBlank()) + ", issuerUriConfigured="
+					+ (issuerUri != null && !issuerUri.isBlank()) + ", jwkSetUriConfigured="
+					+ (jwkSetUri != null && !jwkSetUri.isBlank()) + ", audiences=" + audiences.size() + "]";
 		}
+
 	}
+
 }

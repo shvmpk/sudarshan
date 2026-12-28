@@ -9,6 +9,5 @@ import jakarta.validation.constraints.Size;
  * @param name group name
  * @param parentGroupId optional parent group identifier
  */
-public record GroupDefinitionPayload(@NotBlank @Size(max = 255) String name,
-		@Size(max = 255) String parentGroupId) {
+public record GroupDefinitionPayload(@NotBlank @Size(max = 255) String name, @Size(max = 255) String parentGroupId) {
 }

@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the tracked configuration reference documents every property,
- * preset mapping, and startup validation rule with sanitized messages.
+ * Verifies the tracked configuration reference documents every property, preset mapping,
+ * and startup validation rule with sanitized messages.
  */
 class ConfigurationReferenceTest {
 
@@ -27,7 +27,8 @@ class ConfigurationReferenceTest {
 	void documentedPropertyTableIsComplete() {
 		String reference = ConfigurationTestSupport.readConfigurationReference();
 		List<String> propertyNames = ConfigurationTestSupport.documentedPropertyTableNames(reference);
-		Map<String, ConfigurationTestSupport.PropertyRow> rows = ConfigurationTestSupport.documentedPropertyRows(reference);
+		Map<String, ConfigurationTestSupport.PropertyRow> rows = ConfigurationTestSupport
+			.documentedPropertyRows(reference);
 
 		assertEquals(59, propertyNames.size());
 		assertEquals(59, rows.size());
@@ -100,8 +101,8 @@ class ConfigurationReferenceTest {
 	@Test
 	void validationMatrixDocumentsEveryRuleAndSanitizedMessage() throws Exception {
 		String reference = ConfigurationTestSupport.readConfigurationReference();
-		String validationSection = ConfigurationTestSupport.section(reference,
-				"## 6. Startup Validation Matrix", "## 7. Example Configurations");
+		String validationSection = ConfigurationTestSupport.section(reference, "## 6. Startup Validation Matrix",
+				"## 7. Example Configurations");
 
 		Matcher ruleMatcher = Pattern.compile("(?m)^\\| R(\\d+) \\|").matcher(validationSection);
 		Set<Integer> ruleIds = new TreeSet<>();
@@ -119,8 +120,8 @@ class ConfigurationReferenceTest {
 				field.setAccessible(true);
 				String message = (String) field.get(null);
 				assertTrue(reference.contains(message),
-						() -> "configuration reference is missing sanitized message from " + field.getName()
-								+ ": " + message);
+						() -> "configuration reference is missing sanitized message from " + field.getName() + ": "
+								+ message);
 			}
 		}
 
@@ -151,4 +152,5 @@ class ConfigurationReferenceTest {
 	private static String normalizePresetCell(String cell) {
 		return cell.replace("`", "").replace("(locked)", "").trim();
 	}
+
 }

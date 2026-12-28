@@ -44,8 +44,7 @@ class GroupAuthorizationGuardTest {
 		guard.check(principal, REPORT, READ, List.of(GroupRequirement.group("FINANCE")));
 
 		AuthenticationContext nested = AuthenticationContext.builder("bob").group("/finance/accounts").build();
-		assertTrue(guard.authorize(nested, REPORT, READ,
-				List.of(GroupRequirement.group("/finance"))).isAllowed());
+		assertTrue(guard.authorize(nested, REPORT, READ, List.of(GroupRequirement.group("/finance"))).isAllowed());
 
 		AuthorizationDecision missing = guard.authorize(principal, REPORT, READ,
 				List.of(GroupRequirement.group("AUDITORS")));
@@ -70,11 +69,16 @@ class GroupAuthorizationGuardTest {
 				new DefaultAuthorizationCoordinator(List.of(new GroupAuthorizationContributor(registry))));
 		AuthenticationContext principal = AuthenticationContext.of("service-1");
 
-		// Explicit trusted memberships work without principal groups and stay tenant-scoped.
-		assertTrue(guard.authorize(principal, REPORT, READ, List.of(GroupMembership.of(finance)),
-				List.of(GroupRequirement.group("FINANCE"))).isAllowed());
-		assertTrue(guard.authorize(principal, REPORT, READ, List.of(GroupMembership.of(finance).atTenant(tenantA)),
-				List.of(GroupRequirement.group("FINANCE"))).isDenied());
+		// Explicit trusted memberships work without principal groups and stay
+		// tenant-scoped.
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, List.of(GroupMembership.of(finance)),
+					List.of(GroupRequirement.group("FINANCE")))
+			.isAllowed());
+		assertTrue(guard
+			.authorize(principal, REPORT, READ, List.of(GroupMembership.of(finance).atTenant(tenantA)),
+					List.of(GroupRequirement.group("FINANCE")))
+			.isDenied());
 
 		guard.check(principal, REPORT, READ, tenantA, List.of(GroupMembership.of(finance).atTenant(tenantA)),
 				List.of(GroupRequirement.group("FINANCE").atTenant(tenantA)));
@@ -83,7 +87,8 @@ class GroupAuthorizationGuardTest {
 						List.of(GroupMembership.of(finance).atTenant(tenantA)),
 						List.of(GroupRequirement.group("FINANCE").atTenant(tenantA))));
 
-		// Group-to-role and group-to-permission mappings stay tenant-scoped in request checks.
+		// Group-to-role and group-to-permission mappings stay tenant-scoped in request
+		// checks.
 		AuthorizationRequest.Builder tenantARequest = AuthorizationRequest.builder(principal, REPORT, READ)
 			.tenant(tenantA);
 		RbacAuthorizationAttributes.requiredRoles(tenantARequest,
@@ -113,38 +118,34 @@ class GroupAuthorizationGuardTest {
 		GroupAuthorizationGuard failingCoordinator = new GroupAuthorizationGuard(candidate -> {
 			throw new IllegalStateException("sensitive-coordinator-detail");
 		});
-		assertEquals(List.of(GroupReasonCodes.GROUP_GUARD_FAILED), failingCoordinator
-			.authorize(principal, REPORT, READ, List.of(GroupRequirement.group("FINANCE")))
-			.reasonCodes());
+		assertEquals(List.of(GroupReasonCodes.GROUP_GUARD_FAILED),
+				failingCoordinator.authorize(principal, REPORT, READ, List.of(GroupRequirement.group("FINANCE")))
+					.reasonCodes());
 		assertThrows(AccessDeniedException.class,
-				() -> failingCoordinator.check(principal, REPORT, READ,
-						List.of(GroupRequirement.group("FINANCE"))));
+				() -> failingCoordinator.check(principal, REPORT, READ, List.of(GroupRequirement.group("FINANCE"))));
 
 		AuthorizationCoordinator ignoring = candidate -> AuthorizationDecision.allow("ALLOWED_BY_OTHER");
 		GroupAuthorizationGuard guard = new GroupAuthorizationGuard(ignoring);
-		assertTrue(guard.authorize(principal, REPORT, READ,
-				List.of(GroupRequirement.group("FINANCE"))).isAllowed());
-		assertThrows(IllegalArgumentException.class,
-				() -> guard.authorize(principal, REPORT, READ, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> guard.authorize(principal, REPORT, READ, null));
+		assertTrue(guard.authorize(principal, REPORT, READ, List.of(GroupRequirement.group("FINANCE"))).isAllowed());
+		assertThrows(IllegalArgumentException.class, () -> guard.authorize(principal, REPORT, READ, List.of()));
+		assertThrows(NullPointerException.class, () -> guard.authorize(principal, REPORT, READ, null));
 		assertThrows(NullPointerException.class,
 				() -> guard.authorize(principal, REPORT, READ, java.util.Arrays.asList((GroupRequirement) null)));
-		assertThrows(NullPointerException.class, () -> guard.authorize(null, REPORT, READ,
-				List.of(GroupRequirement.group("FINANCE"))));
-		assertThrows(NullPointerException.class, () -> guard.authorize(principal, null, READ,
-				List.of(GroupRequirement.group("FINANCE"))));
-		assertThrows(NullPointerException.class, () -> guard.authorize(principal, REPORT, null,
-				List.of(GroupRequirement.group("FINANCE"))));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(null, REPORT, READ, List.of(GroupRequirement.group("FINANCE"))));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(principal, null, READ, List.of(GroupRequirement.group("FINANCE"))));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(principal, REPORT, null, List.of(GroupRequirement.group("FINANCE"))));
 		assertThrows(NullPointerException.class, () -> guard.authorize(principal, REPORT, READ, null, List.of(),
 				List.of(GroupRequirement.group("FINANCE"))));
-		assertThrows(IllegalArgumentException.class, () -> guard.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).build(), List.of()));
-		assertThrows(NullPointerException.class, () -> guard.authorize(
-				AuthorizationRequest.builder(principal, REPORT, READ).build(), null));
-		assertThrows(NullPointerException.class, () -> guard.check(null,
-				List.of(GroupRequirement.group("FINANCE"))));
+		assertThrows(IllegalArgumentException.class,
+				() -> guard.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build(), List.of()));
+		assertThrows(NullPointerException.class,
+				() -> guard.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build(), null));
+		assertThrows(NullPointerException.class, () -> guard.check(null, List.of(GroupRequirement.group("FINANCE"))));
 		assertThrows(NullPointerException.class, () -> guard.check(principal, REPORT, READ, null));
 		assertThrows(NullPointerException.class, () -> new GroupAuthorizationGuard(null));
 	}
+
 }

@@ -9,9 +9,10 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
  * Immutable role hierarchy implication: holding {@link #role()} also grants
  * {@link #impliedRole()}.
  *
- * <p>Hierarchy links form a directed acyclic graph logically; evaluators
- * handle cycles safely. An optional tenant restricts the implication to that
- * tenant context.</p>
+ * <p>
+ * Hierarchy links form a directed acyclic graph logically; evaluators handle cycles
+ * safely. An optional tenant restricts the implication to that tenant context.
+ * </p>
  */
 public final class RoleHierarchyLink {
 
@@ -82,4 +83,5 @@ public final class RoleHierarchyLink {
 		return "RoleHierarchyLink[role=" + role + ", impliedRole=" + impliedRole + ", tenant="
 				+ tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

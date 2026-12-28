@@ -6,13 +6,14 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Thread-safe in-memory {@link AbacAttributeRegistry} that publishes immutable
- * snapshots atomically.
+ * Thread-safe in-memory {@link AbacAttributeRegistry} that publishes immutable snapshots
+ * atomically.
  *
- * <p>The default constructor pre-registers the generic
- * {@link AbacBuiltInAttributes} definitions. Use {@link #empty()} for a
- * registry with no definitions, or {@link #withDefinitions(Collection)} to
- * replace the defaults entirely.</p>
+ * <p>
+ * The default constructor pre-registers the generic {@link AbacBuiltInAttributes}
+ * definitions. Use {@link #empty()} for a registry with no definitions, or
+ * {@link #withDefinitions(Collection)} to replace the defaults entirely.
+ * </p>
  */
 public final class DefaultAbacAttributeRegistry implements AbacAttributeRegistry {
 
@@ -21,8 +22,7 @@ public final class DefaultAbacAttributeRegistry implements AbacAttributeRegistry
 	private volatile AbacAttributeSnapshot snapshot;
 
 	/**
-	 * Creates a registry pre-registered with the generic built-in attribute
-	 * definitions.
+	 * Creates a registry pre-registered with the generic built-in attribute definitions.
 	 */
 	public DefaultAbacAttributeRegistry() {
 		Map<String, AbacAttributeDefinition> builtIns = new LinkedHashMap<>();
@@ -81,8 +81,7 @@ public final class DefaultAbacAttributeRegistry implements AbacAttributeRegistry
 		Objects.requireNonNull(definitions, "definitions must not be null");
 		Map<String, AbacAttributeDefinition> copy = new LinkedHashMap<>();
 		for (AbacAttributeDefinition definition : definitions) {
-			AbacAttributeDefinition nonNull = Objects.requireNonNull(definition,
-					"definition element must not be null");
+			AbacAttributeDefinition nonNull = Objects.requireNonNull(definition, "definition element must not be null");
 			copy.put(nonNull.name(), nonNull);
 		}
 		synchronized (this.mutationLock) {
@@ -104,8 +103,7 @@ public final class DefaultAbacAttributeRegistry implements AbacAttributeRegistry
 	 * @param definitions attribute definitions
 	 * @return initialized registry
 	 */
-	public static DefaultAbacAttributeRegistry withDefinitions(
-			Collection<AbacAttributeDefinition> definitions) {
+	public static DefaultAbacAttributeRegistry withDefinitions(Collection<AbacAttributeDefinition> definitions) {
 		DefaultAbacAttributeRegistry registry = empty();
 		registry.replaceDefinitions(definitions);
 		return registry;

@@ -7,12 +7,14 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Requires the authenticated principal to belong to every listed
- * application-defined group.
+ * Requires the authenticated principal to belong to every listed application-defined
+ * group.
  *
- * <p>Group membership, hierarchy, and mappings are evaluated dynamically
- * through the configured group mapping registry and trusted membership sources
- * via method security. Missing groups deny.</p>
+ * <p>
+ * Group membership, hierarchy, and mappings are evaluated dynamically through the
+ * configured group mapping registry and trusted membership sources via method security.
+ * Missing groups deny.
+ * </p>
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
@@ -36,4 +38,5 @@ public @interface RequireGroup {
 	 * @return action name
 	 */
 	String action() default "";
+
 }

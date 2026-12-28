@@ -6,17 +6,18 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * OpenAPI/Swagger documentation security settings bound from
  * {@code enterprise.security.openapi.*}.
  *
- * <p>Documentation endpoints are disabled by default for protected
- * applications. Enabling them exposes endpoints behind authentication by
- * default and activates schema sanitization when SpringDoc is present.</p>
+ * <p>
+ * Documentation endpoints are disabled by default for protected applications. Enabling
+ * them exposes endpoints behind authentication by default and activates schema
+ * sanitization when SpringDoc is present.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.openapi")
 public class OpenApiProperties {
 
 	/**
-	 * Enables OpenAPI/Swagger documentation endpoints. Defaults to
-	 * {@code false} so protected applications do not expose API metadata
-	 * unless explicitly opted in.
+	 * Enables OpenAPI/Swagger documentation endpoints. Defaults to {@code false} so
+	 * protected applications do not expose API metadata unless explicitly opted in.
 	 */
 	private boolean enabled = false;
 

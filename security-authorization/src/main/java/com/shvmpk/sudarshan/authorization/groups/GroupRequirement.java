@@ -9,7 +9,9 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable group requirement checked against effective group membership.
  *
- * <p>An optional tenant restricts the requirement to that tenant context.</p>
+ * <p>
+ * An optional tenant restricts the requirement to that tenant context.
+ * </p>
  */
 public final class GroupRequirement {
 
@@ -60,8 +62,8 @@ public final class GroupRequirement {
 	}
 
 	/**
-	 * Returns whether the supplied effective group satisfies this
-	 * requirement, excluding tenant checks.
+	 * Returns whether the supplied effective group satisfies this requirement, excluding
+	 * tenant checks.
 	 * @param group effective group
 	 * @return true when the group name matches
 	 */
@@ -88,7 +90,7 @@ public final class GroupRequirement {
 
 	@Override
 	public String toString() {
-		return "GroupRequirement[name=" + name + ", tenant="
-				+ tenant.map(TenantContext::tenantId).orElse("none") + "]";
+		return "GroupRequirement[name=" + name + ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

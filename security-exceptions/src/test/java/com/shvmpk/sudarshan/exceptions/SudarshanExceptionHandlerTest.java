@@ -95,12 +95,12 @@ class SudarshanExceptionHandlerTest {
 	@Test
 	void conflictReturns409SafeContractWithoutQueryString() throws Exception {
 		MvcResult result = assertMappedError(get("/conflict").queryParam("token", "raw-query-secret"), 409,
-				SecurityErrorCode.CONFLICT, "/conflict", "client-corr-409", "raw conflict detail",
-				"raw-query-secret");
-		assertEquals("/conflict", ErrorContractTestSupport.JSON_MAPPER
-			.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
-			.get("path")
-			.asString());
+				SecurityErrorCode.CONFLICT, "/conflict", "client-corr-409", "raw conflict detail", "raw-query-secret");
+		assertEquals("/conflict",
+				ErrorContractTestSupport.JSON_MAPPER
+					.readTree(result.getResponse().getContentAsString(StandardCharsets.UTF_8))
+					.get("path")
+					.asString());
 	}
 
 	@Test
@@ -127,8 +127,7 @@ class SudarshanExceptionHandlerTest {
 		new CorrelationId(missingCorrelationId);
 
 		String malformed = "bad correlation value!";
-		MvcResult replaced = this.mockMvc
-			.perform(get("/internal").header(CorrelationIdContext.HEADER_NAME, malformed))
+		MvcResult replaced = this.mockMvc.perform(get("/internal").header(CorrelationIdContext.HEADER_NAME, malformed))
 			.andReturn();
 		CorrelationId generated = new CorrelationId(ErrorContractTestSupport
 			.assertErrorContract(replaced.getResponse(), 500, SecurityErrorCode.INTERNAL_ERROR, "/internal", null,
@@ -178,8 +177,7 @@ class SudarshanExceptionHandlerTest {
 
 		@GetMapping("/invalid-body")
 		String invalidBody() {
-			throw new HttpMessageNotReadableException("raw json secret",
-					new MockHttpInputMessage(new byte[0]));
+			throw new HttpMessageNotReadableException("raw json secret", new MockHttpInputMessage(new byte[0]));
 		}
 
 		@GetMapping("/invalid-token")

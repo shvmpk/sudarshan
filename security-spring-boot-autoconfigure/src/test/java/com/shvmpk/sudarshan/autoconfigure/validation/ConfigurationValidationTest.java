@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies property-level validation constraints, group isolation for disabled
- * features, locked Basic protections, and sanitized messages.
+ * Verifies property-level validation constraints, group isolation for disabled features,
+ * locked Basic protections, and sanitized messages.
  */
 class ConfigurationValidationTest {
 
@@ -50,10 +50,8 @@ class ConfigurationValidationTest {
 			for (Class<?> propertiesClass : ConfigurationTestSupport.ALL_PROPERTIES_CLASSES) {
 				initialBasicViolations.addAll(messages(context.getBean(propertiesClass), ValidationGroups.Basic.class));
 			}
-			assertEquals(Set.of(
-					ValidationMessages.KEYCLOAK_SERVER_URL_REQUIRED,
-					ValidationMessages.KEYCLOAK_REALM_REQUIRED,
-					ValidationMessages.KEYCLOAK_CLIENT_ID_REQUIRED,
+			assertEquals(Set.of(ValidationMessages.KEYCLOAK_SERVER_URL_REQUIRED,
+					ValidationMessages.KEYCLOAK_REALM_REQUIRED, ValidationMessages.KEYCLOAK_CLIENT_ID_REQUIRED,
 					ValidationMessages.KEYCLOAK_ISSUER_URI_REQUIRED), initialBasicViolations);
 
 			KeycloakProperties keycloak = context.getBean(KeycloakProperties.class);
@@ -85,29 +83,26 @@ class ConfigurationValidationTest {
 	void lockedBasicProtectionsAndIsolationEnforcementFailValidationWhenDisabled() {
 		SudarshanSecurityProperties root = new SudarshanSecurityProperties();
 		root.setEnabled(false);
-		assertEquals(Set.of(ValidationMessages.FRAMEWORK_ENABLED_LOCKED),
-				messages(root, ValidationGroups.Basic.class));
+		assertEquals(Set.of(ValidationMessages.FRAMEWORK_ENABLED_LOCKED), messages(root, ValidationGroups.Basic.class));
 
 		OAuth2Properties oauth2 = new OAuth2Properties();
 		oauth2.setEnabled(false);
-		assertEquals(Set.of(ValidationMessages.OAUTH2_ENABLED_LOCKED),
-				messages(oauth2, ValidationGroups.Basic.class));
+		assertEquals(Set.of(ValidationMessages.OAUTH2_ENABLED_LOCKED), messages(oauth2, ValidationGroups.Basic.class));
 
 		OidcProperties oidc = new OidcProperties();
 		oidc.setEnabled(false);
-		assertEquals(Set.of(ValidationMessages.OIDC_ENABLED_LOCKED),
-				messages(oidc, ValidationGroups.Basic.class));
+		assertEquals(Set.of(ValidationMessages.OIDC_ENABLED_LOCKED), messages(oidc, ValidationGroups.Basic.class));
 
 		JwtProperties jwt = new JwtProperties();
 		jwt.setValidateIssuer(false);
 		jwt.setValidateAudience(false);
-		assertEquals(Set.of(ValidationMessages.JWT_VALIDATE_ISSUER_LOCKED,
-				ValidationMessages.JWT_VALIDATE_AUDIENCE_LOCKED), messages(jwt, ValidationGroups.Basic.class));
+		assertEquals(
+				Set.of(ValidationMessages.JWT_VALIDATE_ISSUER_LOCKED, ValidationMessages.JWT_VALIDATE_AUDIENCE_LOCKED),
+				messages(jwt, ValidationGroups.Basic.class));
 
 		CorsProperties cors = new CorsProperties();
 		cors.setEnabled(false);
-		assertEquals(Set.of(ValidationMessages.CORS_ENABLED_LOCKED),
-				messages(cors, ValidationGroups.Basic.class));
+		assertEquals(Set.of(ValidationMessages.CORS_ENABLED_LOCKED), messages(cors, ValidationGroups.Basic.class));
 
 		MultitenancyProperties multitenancy = new MultitenancyProperties();
 		multitenancy.setEnforceIsolation(false);
@@ -124,11 +119,9 @@ class ConfigurationValidationTest {
 		keycloak.setIssuerUri(null);
 
 		Set<String> violations = messages(keycloak, ValidationGroups.Basic.class);
-		assertEquals(Set.of(
-				ValidationMessages.KEYCLOAK_SERVER_URL_REQUIRED,
-				ValidationMessages.KEYCLOAK_REALM_REQUIRED,
-				ValidationMessages.KEYCLOAK_CLIENT_ID_REQUIRED,
-				ValidationMessages.KEYCLOAK_ISSUER_URI_REQUIRED), violations);
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_SERVER_URL_REQUIRED, ValidationMessages.KEYCLOAK_REALM_REQUIRED,
+				ValidationMessages.KEYCLOAK_CLIENT_ID_REQUIRED, ValidationMessages.KEYCLOAK_ISSUER_URI_REQUIRED),
+				violations);
 
 		keycloak.setServerUrl("https://keycloak.example.test");
 		keycloak.setRealm("realm");
@@ -141,8 +134,7 @@ class ConfigurationValidationTest {
 	void identityManagementGroupRequiresKeycloakAdminSettings() {
 		KeycloakAdminProperties admin = new KeycloakAdminProperties();
 		Set<String> violations = messages(admin, ValidationGroups.IdentityManagement.class);
-		assertEquals(Set.of(
-				ValidationMessages.KEYCLOAK_ADMIN_BASE_URL_REQUIRED,
+		assertEquals(Set.of(ValidationMessages.KEYCLOAK_ADMIN_BASE_URL_REQUIRED,
 				ValidationMessages.KEYCLOAK_ADMIN_CLIENT_ID_REQUIRED,
 				ValidationMessages.KEYCLOAK_ADMIN_CLIENT_SECRET_REQUIRED), violations);
 		assertFalse(violations.stream().anyMatch(message -> message.contains("admin-secret-value")));
@@ -222,10 +214,8 @@ class ConfigurationValidationTest {
 		assertTrue(messages(mixedCase, ValidationGroups.Basic.class).isEmpty());
 
 		for (String invalidUri : List.of("ftp://keycloak.example.test/jwks",
-				"https://user:secret@keycloak.example.test/jwks",
-				"https://keycloak.example.test/jwks?token=secret",
-				"https://keycloak.example.test/jwks#fragment",
-				"keycloak.example.test/jwks", "not a uri")) {
+				"https://user:secret@keycloak.example.test/jwks", "https://keycloak.example.test/jwks?token=secret",
+				"https://keycloak.example.test/jwks#fragment", "keycloak.example.test/jwks", "not a uri")) {
 			JwtProperties jwt = new JwtProperties();
 			jwt.setJwkSetUri(invalidUri);
 			Set<String> violations = messages(jwt, ValidationGroups.Basic.class);
@@ -241,8 +231,8 @@ class ConfigurationValidationTest {
 				java.time.Duration.ofSeconds(301), java.time.Duration.ofMinutes(6))) {
 			JwtProperties jwt = new JwtProperties();
 			jwt.setClockSkew(invalidSkew);
-			assertEquals(Set.of(ValidationMessages.JWT_CLOCK_SKEW_INVALID),
-					messages(jwt, ValidationGroups.Basic.class), "clockSkew=" + invalidSkew);
+			assertEquals(Set.of(ValidationMessages.JWT_CLOCK_SKEW_INVALID), messages(jwt, ValidationGroups.Basic.class),
+					"clockSkew=" + invalidSkew);
 		}
 		JwtProperties zeroSkew = new JwtProperties();
 		zeroSkew.setClockSkew(java.time.Duration.ZERO);
@@ -255,8 +245,8 @@ class ConfigurationValidationTest {
 		assertEquals(Set.of(ValidationMessages.JWT_CLOCK_SKEW_INVALID),
 				messages(nullSkew, ValidationGroups.Basic.class));
 
-		for (List<String> claims : List.<List<String>>of(List.of(), List.of("sub"), List.of("exp"),
-				List.of("sub", " "), List.of("exp", " "))) {
+		for (List<String> claims : List.<List<String>>of(List.of(), List.of("sub"), List.of("exp"), List.of("sub", " "),
+				List.of("exp", " "))) {
 			JwtProperties jwt = new JwtProperties();
 			jwt.setRequiredClaims(claims);
 			assertEquals(Set.of(ValidationMessages.JWT_REQUIRED_CLAIMS_INVALID),
@@ -295,19 +285,11 @@ class ConfigurationValidationTest {
 		assertTrue(messages(validAudience, ValidationGroups.Basic.class).isEmpty());
 	}
 
-@Test
+	@Test
 	void corsAcceptsOnlyExplicitHttpOriginsWithoutWildcardsOrUserInfoOrPaths() {
-		List<String> invalidOrigins = List.of(
-				"*",
-				"https://*.example.test",
-				"https://user:password@app.example.test",
-				"https://app.example.test/path",
-				"https://app.example.test/",
-				"https://app.example.test?next=/",
-				"https://app.example.test#fragment",
-				"ftp://app.example.test",
-				"app.example.test",
-				"",
+		List<String> invalidOrigins = List.of("*", "https://*.example.test", "https://user:password@app.example.test",
+				"https://app.example.test/path", "https://app.example.test/", "https://app.example.test?next=/",
+				"https://app.example.test#fragment", "ftp://app.example.test", "app.example.test", "",
 				"https://app.example.test,https://other.example.test");
 
 		for (String origin : invalidOrigins) {
@@ -339,4 +321,5 @@ class ConfigurationValidationTest {
 			.map(ConstraintViolation::getMessage)
 			.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
+
 }

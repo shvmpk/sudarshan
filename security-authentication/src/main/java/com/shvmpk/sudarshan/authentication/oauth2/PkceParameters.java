@@ -10,9 +10,10 @@ import java.util.Objects;
 /**
  * RFC 7636 PKCE parameters restricted to the {@code S256} challenge method.
  *
- * <p>The {@code plain} method is rejected because it provides no cryptographic
- * downgrade resistance. The raw {@code codeVerifier} is redacted from
- * {@link #toString()}.</p>
+ * <p>
+ * The {@code plain} method is rejected because it provides no cryptographic downgrade
+ * resistance. The raw {@code codeVerifier} is redacted from {@link #toString()}.
+ * </p>
  */
 public record PkceParameters(String codeVerifier, String codeChallenge, String codeChallengeMethod) {
 
@@ -61,15 +62,12 @@ public record PkceParameters(String codeVerifier, String codeChallenge, String c
 	}
 
 	static void validateVerifier(String verifier) {
-		if (verifier == null || verifier.length() < MIN_VERIFIER_LENGTH
-				|| verifier.length() > MAX_VERIFIER_LENGTH) {
+		if (verifier == null || verifier.length() < MIN_VERIFIER_LENGTH || verifier.length() > MAX_VERIFIER_LENGTH) {
 			throw new IllegalArgumentException("PKCE code_verifier length must be between 43 and 128 characters");
 		}
 		for (int i = 0; i < verifier.length(); i++) {
 			char ch = verifier.charAt(i);
-			boolean unreserved = (ch >= 'A' && ch <= 'Z')
-					|| (ch >= 'a' && ch <= 'z')
-					|| (ch >= '0' && ch <= '9')
+			boolean unreserved = (ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')
 					|| ch == '-' || ch == '.' || ch == '_' || ch == '~';
 			if (!unreserved) {
 				throw new IllegalArgumentException("PKCE code_verifier contains invalid characters");

@@ -15,13 +15,14 @@ import com.shvmpk.sudarshan.core.authorization.Permission;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * RBAC {@link AuthorizationContributor} evaluating required roles and
- * role-to-permission mappings through a versioned mapping snapshot.
+ * RBAC {@link AuthorizationContributor} evaluating required roles and role-to-permission
+ * mappings through a versioned mapping snapshot.
  *
- * <p>Applicable but unmet role or permission requirements deny explicitly.
- * Requests with no role or permission requirements abstain. Missing, invalid,
- * or failing role or permission sources deny rather than abstain into an
- * allow.</p>
+ * <p>
+ * Applicable but unmet role or permission requirements deny explicitly. Requests with no
+ * role or permission requirements abstain. Missing, invalid, or failing role or
+ * permission sources deny rather than abstain into an allow.
+ * </p>
  */
 public final class RbacAuthorizationContributor implements AuthorizationContributor {
 
@@ -32,8 +33,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 	private final List<PermissionGrantSource> permissionSources;
 
 	/**
-	 * Creates a contributor using the default trusted role source and no
-	 * additional permission sources.
+	 * Creates a contributor using the default trusted role source and no additional
+	 * permission sources.
 	 * @param registry role mapping registry
 	 */
 	public RbacAuthorizationContributor(RoleMappingRegistry registry) {
@@ -41,9 +42,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 	}
 
 	/**
-	 * Creates a contributor combining the default trusted role source with
-	 * additional configured trusted sources and no additional permission
-	 * sources.
+	 * Creates a contributor combining the default trusted role source with additional
+	 * configured trusted sources and no additional permission sources.
 	 * @param registry role mapping registry
 	 * @param additionalSources additional trusted role sources
 	 */
@@ -53,8 +53,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 	}
 
 	/**
-	 * Creates a contributor combining the default trusted role source with
-	 * additional configured trusted role and permission sources.
+	 * Creates a contributor combining the default trusted role source with additional
+	 * configured trusted role and permission sources.
 	 * @param registry role mapping registry
 	 * @param additionalSources additional trusted role sources
 	 * @param permissionSources additional trusted permission sources
@@ -67,8 +67,7 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 		Objects.requireNonNull(permissionSources, "permissionSources must not be null");
 		List<PermissionGrantSource> configuredPermissionSources = new ArrayList<>(permissionSources.size());
 		for (PermissionGrantSource source : permissionSources) {
-			configuredPermissionSources
-				.add(Objects.requireNonNull(source, "permission grant source must not be null"));
+			configuredPermissionSources.add(Objects.requireNonNull(source, "permission grant source must not be null"));
 		}
 		this.permissionSources = List.copyOf(configuredPermissionSources);
 	}
@@ -103,8 +102,8 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 				allowReasons.add(RbacReasonCodes.ROLE_REQUIREMENT_SATISFIED);
 			}
 			if (!requiredPermissions.isEmpty()) {
-				Set<Permission> effectivePermissions = new LinkedHashSet<>(snapshot.permissionsFor(effectiveRoles,
-						requestTenant, request.applicationId()));
+				Set<Permission> effectivePermissions = new LinkedHashSet<>(
+						snapshot.permissionsFor(effectiveRoles, requestTenant, request.applicationId()));
 				effectivePermissions.addAll(resolvePermissionSources(request));
 				if (!effectivePermissions.containsAll(requiredPermissions)) {
 					return AuthorizationDecision.deny(RbacReasonCodes.ROLE_PERMISSION_MISSING);
@@ -165,5 +164,7 @@ public final class RbacAuthorizationContributor implements AuthorizationContribu
 		private PermissionSourceFailure() {
 			super(null, null, false, false);
 		}
+
 	}
+
 }

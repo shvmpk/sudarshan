@@ -18,19 +18,20 @@ import com.shvmpk.sudarshan.core.context.CorrelationId;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * Default {@link AbacAttributeResolver} resolving registered attributes from
- * validated authentication, tenant, group, resource, request, ownership,
- * environment, time, and custom-provider context.
+ * Default {@link AbacAttributeResolver} resolving registered attributes from validated
+ * authentication, tenant, group, resource, request, ownership, environment, time, and
+ * custom-provider context.
  *
- * <p>Client-supplied values are never read directly. Identity attributes come
- * from the immutable {@link AuthenticationContext}; request/resource/group
- * context comes from the trusted {@link AuthorizationRequest} built by the
- * framework or application; environment values are trusted application
- * configuration; custom attributes come only from registered
- * {@link AttributeProvider} beans. Every value is validated and normalized
- * against the registered {@link AbacValueType}. Invalid values, failing
- * providers, and failing ownership resolvers raise a sanitized
- * {@link AbacAttributeResolutionException} so callers deny closed.</p>
+ * <p>
+ * Client-supplied values are never read directly. Identity attributes come from the
+ * immutable {@link AuthenticationContext}; request/resource/group context comes from the
+ * trusted {@link AuthorizationRequest} built by the framework or application; environment
+ * values are trusted application configuration; custom attributes come only from
+ * registered {@link AttributeProvider} beans. Every value is validated and normalized
+ * against the registered {@link AbacValueType}. Invalid values, failing providers, and
+ * failing ownership resolvers raise a sanitized {@link AbacAttributeResolutionException}
+ * so callers deny closed.
+ * </p>
  */
 public final class DefaultAbacAttributeResolver implements AbacAttributeResolver {
 
@@ -45,8 +46,8 @@ public final class DefaultAbacAttributeResolver implements AbacAttributeResolver
 	private final AbacEnvironment environment;
 
 	/**
-	 * Creates a resolver with no custom providers or ownership resolver and a
-	 * system UTC clock and empty environment.
+	 * Creates a resolver with no custom providers or ownership resolver and a system UTC
+	 * clock and empty environment.
 	 * @param registry attribute registry
 	 */
 	public DefaultAbacAttributeResolver(AbacAttributeRegistry registry) {
@@ -57,14 +58,13 @@ public final class DefaultAbacAttributeResolver implements AbacAttributeResolver
 	 * Creates a resolver.
 	 * @param registry attribute registry
 	 * @param providers ordered custom attribute providers
-	 * @param ownershipResolver optional ownership resolver; {@code null} leaves
-	 * ownership attributes unresolved
+	 * @param ownershipResolver optional ownership resolver; {@code null} leaves ownership
+	 * attributes unresolved
 	 * @param clock clock used for time attributes
 	 * @param environment trusted environment attributes
 	 */
-	public DefaultAbacAttributeResolver(AbacAttributeRegistry registry,
-			Iterable<? extends AttributeProvider> providers, OwnershipResolver ownershipResolver, Clock clock,
-			AbacEnvironment environment) {
+	public DefaultAbacAttributeResolver(AbacAttributeRegistry registry, Iterable<? extends AttributeProvider> providers,
+			OwnershipResolver ownershipResolver, Clock clock, AbacEnvironment environment) {
 		this.registry = Objects.requireNonNull(registry, "registry must not be null");
 		Objects.requireNonNull(providers, "providers must not be null");
 		List<AttributeProvider> providerCopy = new ArrayList<>();
@@ -161,8 +161,8 @@ public final class DefaultAbacAttributeResolver implements AbacAttributeResolver
 			case DEPARTMENT, DESIGNATION, ORGANIZATION -> request.principal().attributes().get(sourceKey);
 			case TENANT -> "id".equals(sourceKey) ? request.tenant().map(TenantContext::tenantId).orElse(null)
 					: request.attributes().get(sourceKey);
-			case GROUP -> "memberships".equals(sourceKey) ? request.principal().groups()
-					: request.attributes().get(sourceKey);
+			case GROUP ->
+				"memberships".equals(sourceKey) ? request.principal().groups() : request.attributes().get(sourceKey);
 			case RESOURCE -> resolveResource(sourceKey, request);
 			case OWNERSHIP -> owned;
 			case REQUEST -> resolveRequest(sourceKey, request);

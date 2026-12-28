@@ -15,13 +15,15 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
  * Converts an already validated {@link Jwt} into the immutable framework
- * {@link AuthenticationContext} using only trusted claims through
- * configurable role, group, and attribute converters.
+ * {@link AuthenticationContext} using only trusted claims through configurable role,
+ * group, and attribute converters.
  */
 public final class JwtAuthenticationContextFactory implements Converter<Jwt, AuthenticationContext> {
 
 	private final List<JwtRoleConverter> roleConverters;
+
 	private final List<JwtGroupConverter> groupConverters;
+
 	private final List<JwtAttributeConverter> attributeConverters;
 
 	public JwtAuthenticationContextFactory(List<JwtRoleConverter> roleConverters,
@@ -114,4 +116,5 @@ public final class JwtAuthenticationContextFactory implements Converter<Jwt, Aut
 	private static <T> List<T> nullToEmpty(List<T> values) {
 		return (values == null) ? List.of() : values;
 	}
+
 }

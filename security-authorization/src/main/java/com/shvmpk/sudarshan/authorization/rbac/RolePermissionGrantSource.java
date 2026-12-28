@@ -9,13 +9,15 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 import com.shvmpk.sudarshan.core.authorization.Permission;
 
 /**
- * Trusted permission-grant source translating role-to-permission mappings
- * into permission grants.
+ * Trusted permission-grant source translating role-to-permission mappings into permission
+ * grants.
  *
- * <p>Role grants are resolved per request and mappings are read from the
- * current immutable snapshot, so role, hierarchy, mapping, tenant, and
- * application scope changes are reflected immediately. A failing or invalid
- * role source propagates to fail-closed handling.</p>
+ * <p>
+ * Role grants are resolved per request and mappings are read from the current immutable
+ * snapshot, so role, hierarchy, mapping, tenant, and application scope changes are
+ * reflected immediately. A failing or invalid role source propagates to fail-closed
+ * handling.
+ * </p>
  */
 public final class RolePermissionGrantSource implements PermissionGrantSource {
 
@@ -32,8 +34,8 @@ public final class RolePermissionGrantSource implements PermissionGrantSource {
 	}
 
 	/**
-	 * Creates a source combining the default trusted role source with
-	 * additional configured trusted sources.
+	 * Creates a source combining the default trusted role source with additional
+	 * configured trusted sources.
 	 * @param registry role mapping registry
 	 * @param additionalSources additional trusted role sources
 	 */

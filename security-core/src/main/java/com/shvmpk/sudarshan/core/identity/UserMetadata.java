@@ -7,9 +7,11 @@ import java.util.Set;
 /**
  * Immutable identity-provider user metadata.
  *
- * <p>Attributes are copied defensively so mutation of caller collections never
- * changes this value. Attribute contents are counted instead of printed by
- * {@link #toString()} to avoid leaking personal data to logs.</p>
+ * <p>
+ * Attributes are copied defensively so mutation of caller collections never changes this
+ * value. Attribute contents are counted instead of printed by {@link #toString()} to
+ * avoid leaking personal data to logs.
+ * </p>
  *
  * @param attributes provider-managed attributes keyed by attribute name
  * @param requiredActions required actions that still apply to the user
@@ -31,8 +33,7 @@ public record UserMetadata(Map<String, List<String>> attributes, Set<String> req
 
 	@Override
 	public String toString() {
-		return "UserMetadata[attributes=" + attributes.size()
-				+ ", requiredActions=" + requiredActions.size() + "]";
+		return "UserMetadata[attributes=" + attributes.size() + ", requiredActions=" + requiredActions.size() + "]";
 	}
 
 }

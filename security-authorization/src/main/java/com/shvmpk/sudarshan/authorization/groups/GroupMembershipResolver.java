@@ -10,8 +10,8 @@ import java.util.Set;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 
 /**
- * Internal resolver combining the default trusted group source with ordered
- * additional group membership sources.
+ * Internal resolver combining the default trusted group source with ordered additional
+ * group membership sources.
  */
 final class GroupMembershipResolver {
 
@@ -53,4 +53,5 @@ final class GroupMembershipResolver {
 		}
 		return memberships;
 	}
+
 }

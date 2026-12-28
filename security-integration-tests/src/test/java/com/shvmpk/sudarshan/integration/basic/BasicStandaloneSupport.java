@@ -34,47 +34,39 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Shared helpers for the Basic standalone-operation tests: a minimal
- * starter-only consumer, filtered-classpath assertions, and MockMvc wiring.
+ * Shared helpers for the Basic standalone-operation tests: a minimal starter-only
+ * consumer, filtered-classpath assertions, and MockMvc wiring.
  */
 final class BasicStandaloneSupport {
 
 	private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
-	private static final List<String> OPTIONAL_BEAN_PACKAGES = List.of(
-			"com.shvmpk.sudarshan.authorization.",
-			"com.shvmpk.sudarshan.abac.",
-			"com.shvmpk.sudarshan.policy.",
-			"com.shvmpk.sudarshan.multitenancy.",
-			"com.shvmpk.sudarshan.audit.",
-			"org.springframework.data.redis.",
-			"org.flywaydb.",
-			"jakarta.persistence.",
-			"org.hibernate.",
-			"io.micrometer.",
-			"org.springdoc.",
-			"io.swagger.");
+	private static final List<String> OPTIONAL_BEAN_PACKAGES = List.of("com.shvmpk.sudarshan.authorization.",
+			"com.shvmpk.sudarshan.abac.", "com.shvmpk.sudarshan.policy.", "com.shvmpk.sudarshan.multitenancy.",
+			"com.shvmpk.sudarshan.audit.", "org.springframework.data.redis.", "org.flywaydb.", "jakarta.persistence.",
+			"org.hibernate.", "io.micrometer.", "org.springdoc.", "io.swagger.");
 
 	private static final List<String> OPTIONAL_ABSENT_CLASSES = List.of(
-			"com.shvmpk.sudarshan.authorization.AuthorizationModule",
-			"com.shvmpk.sudarshan.abac.AbacModule",
-			"com.shvmpk.sudarshan.policy.PolicyModule",
-			"com.shvmpk.sudarshan.multitenancy.MultitenancyModule",
+			"com.shvmpk.sudarshan.authorization.AuthorizationModule", "com.shvmpk.sudarshan.abac.AbacModule",
+			"com.shvmpk.sudarshan.policy.PolicyModule", "com.shvmpk.sudarshan.multitenancy.MultitenancyModule",
 			"com.shvmpk.sudarshan.audit.AuditModule",
-			"org.springframework.data.redis.connection.RedisConnectionFactory",
-			"org.flywaydb.core.Flyway",
-			"jakarta.persistence.EntityManagerFactory",
-			"io.micrometer.core.instrument.MeterRegistry",
-			"org.springdoc.core.customizers.OpenApiCustomizer",
-			"com.bisnode.opa.client.OpaClient");
+			"org.springframework.data.redis.connection.RedisConnectionFactory", "org.flywaydb.core.Flyway",
+			"jakarta.persistence.EntityManagerFactory", "io.micrometer.core.instrument.MeterRegistry",
+			"org.springdoc.core.customizers.OpenApiCustomizer", "com.bisnode.opa.client.OpaClient");
 
 	private BasicStandaloneSupport() {
 	}
 
 	static WebApplicationContextRunner basicConsumerRunner() {
-		return new WebApplicationContextRunner()
-			.withClassLoader(FilteredClassLoaderFixtures.withoutOptionalModules())
+		return new WebApplicationContextRunner().withClassLoader(FilteredClassLoaderFixtures.withoutOptionalModules())
 			.withUserConfiguration(MinimalBasicConsumer.class)
+			.withPropertyValues("spring.autoconfigure.exclude="
+					+ "org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration,"
+					+ "org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration,"
+					+ "org.springframework.boot.flyway.autoconfigure.FlywayAutoConfiguration,"
+					+ "org.springframework.boot.data.redis.autoconfigure.DataRedisAutoConfiguration,"
+					+ "org.springframework.boot.data.redis.autoconfigure.DataRedisReactiveAutoConfiguration,"
+					+ "org.springframework.boot.jdbc.autoconfigure.health.DataSourceHealthContributorAutoConfiguration")
 			.withInitializer(context -> {
 				SpringApplication application = new SpringApplication();
 				new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
@@ -94,8 +86,7 @@ final class BasicStandaloneSupport {
 
 	static void assertBasicOnlyClasspathAndBeans(ConfigurableWebApplicationContext context) {
 		ClassLoader classLoader = context.getBeanFactory().getBeanClassLoader();
-		for (String requiredBasicClass : List.of(
-				"com.shvmpk.sudarshan.core.error.SecurityErrorCode",
+		for (String requiredBasicClass : List.of("com.shvmpk.sudarshan.core.error.SecurityErrorCode",
 				"com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationConverter",
 				"com.shvmpk.sudarshan.keycloak.jwt.KeycloakRoleConverter",
 				"com.shvmpk.sudarshan.exceptions.SudarshanAuthenticationEntryPoint",

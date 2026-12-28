@@ -1,11 +1,12 @@
 package com.shvmpk.sudarshan.authorization.groups;
 
 /**
- * Safe, non-sensitive group authorization reason codes for logs and audit
- * events.
+ * Safe, non-sensitive group authorization reason codes for logs and audit events.
  *
- * <p>Group and role identifiers are application-defined and are never
- * interpolated into reason codes.</p>
+ * <p>
+ * Group and role identifiers are application-defined and are never interpolated into
+ * reason codes.
+ * </p>
  */
 public final class GroupReasonCodes {
 
@@ -41,4 +42,5 @@ public final class GroupReasonCodes {
 
 	private GroupReasonCodes() {
 	}
+
 }

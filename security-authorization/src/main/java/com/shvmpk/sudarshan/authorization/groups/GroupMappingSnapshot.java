@@ -19,13 +19,14 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
  * Immutable snapshot of group hierarchy links, group-to-role mappings, and
  * group-to-permission mappings.
  *
- * <p>Every mutation in the registry replaces the whole snapshot and increments
- * its revision. Derived group, role, and permission lookups are cached per
- * snapshot, so a mapping or hierarchy change can never reuse stale derived
- * results: the new snapshot has an empty cache and a higher revision, while
- * callers evaluating an old snapshot still observe an internally consistent
- * old mapping. Membership inputs are part of each cache key and are resolved
- * per evaluation, so membership changes also never reuse stale results.</p>
+ * <p>
+ * Every mutation in the registry replaces the whole snapshot and increments its revision.
+ * Derived group, role, and permission lookups are cached per snapshot, so a mapping or
+ * hierarchy change can never reuse stale derived results: the new snapshot has an empty
+ * cache and a higher revision, while callers evaluating an old snapshot still observe an
+ * internally consistent old mapping. Membership inputs are part of each cache key and are
+ * resolved per evaluation, so membership changes also never reuse stale results.
+ * </p>
  */
 public final class GroupMappingSnapshot {
 
@@ -84,9 +85,8 @@ public final class GroupMappingSnapshot {
 	}
 
 	/**
-	 * Resolves active direct memberships and the transitive hierarchy
-	 * implication closure for the request tenant. Slash-delimited group paths
-	 * also imply their parent paths.
+	 * Resolves active direct memberships and the transitive hierarchy implication closure
+	 * for the request tenant. Slash-delimited group paths also imply their parent paths.
 	 * @param memberships trusted group memberships
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective groups
@@ -133,8 +133,8 @@ public final class GroupMappingSnapshot {
 	}
 
 	/**
-	 * Resolves permissions granted by the effective groups for the request
-	 * tenant without an application scope.
+	 * Resolves permissions granted by the effective groups for the request tenant without
+	 * an application scope.
 	 * @param effectiveGroups effective groups
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective permissions
@@ -144,8 +144,8 @@ public final class GroupMappingSnapshot {
 	}
 
 	/**
-	 * Resolves permissions granted by the effective groups for the request
-	 * tenant and optional application scope.
+	 * Resolves permissions granted by the effective groups for the request tenant and
+	 * optional application scope.
 	 * @param effectiveGroups effective groups
 	 * @param requestTenant optional request tenant
 	 * @param requestApplicationId optional request application identifier
@@ -169,8 +169,8 @@ public final class GroupMappingSnapshot {
 	}
 
 	/**
-	 * Verifies that every required group is satisfied by an effective group
-	 * under the request tenant.
+	 * Verifies that every required group is satisfied by an effective group under the
+	 * request tenant.
 	 * @param effectiveGroups effective groups
 	 * @param requirements required groups (all must be satisfied)
 	 * @param requestTenant optional request tenant
@@ -259,8 +259,7 @@ public final class GroupMappingSnapshot {
 	}
 
 	static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
-		return scopedTenant.isEmpty()
-				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+		return scopedTenant.isEmpty() || (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
 	}
 
 	static boolean applicationActive(Optional<String> scopedApplicationId, Optional<String> requestApplicationId) {
@@ -325,4 +324,5 @@ public final class GroupMappingSnapshot {
 	private record PermissionLookupKey(Set<Group> effectiveGroups, Optional<TenantContext> tenant,
 			Optional<String> applicationId) {
 	}
+
 }

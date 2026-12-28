@@ -39,3 +39,17 @@ build/
 docs/Overview.md
 docs/Development-Plan.md
 AGENTS.md
+
+### Local Secrets & Generated Runtime Config ###
+.env
+docker/.env
+docker/keycloak/*-realm.json
+docker/keycloak/import/
+docker/prometheus/bearer_token
+
+### Docs Site Generated Artifacts ###
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+docs/public/swagger/
+

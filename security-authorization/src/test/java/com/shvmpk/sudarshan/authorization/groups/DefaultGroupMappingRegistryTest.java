@@ -50,8 +50,7 @@ class DefaultGroupMappingRegistryTest {
 		registry.mapRole(GroupRoleMapping.of(parent, Role.realm("REPORT_VIEWER")));
 		assertEquals(2, registry.revision());
 
-		GroupPermissionMapping permissionMapping = GroupPermissionMapping.of(parent,
-				Permission.of("REPORT_READ"));
+		GroupPermissionMapping permissionMapping = GroupPermissionMapping.of(parent, Permission.of("REPORT_READ"));
 		registry.mapPermission(permissionMapping);
 		assertEquals(3, registry.revision());
 		registry.mapPermission(permissionMapping);
@@ -82,8 +81,7 @@ class DefaultGroupMappingRegistryTest {
 		assertTrue(registry.snapshot().permissionMappings().isEmpty());
 
 		assertThrows(UnsupportedOperationException.class, () -> registry.snapshot().hierarchy().add(link));
-		assertThrows(UnsupportedOperationException.class,
-				() -> registry.snapshot().roleMappings().add(roleMapping));
+		assertThrows(UnsupportedOperationException.class, () -> registry.snapshot().roleMappings().add(roleMapping));
 		assertThrows(UnsupportedOperationException.class,
 				() -> registry.snapshot().permissionMappings().add(permissionMapping));
 		assertThrows(NullPointerException.class, () -> registry.addHierarchy(null));
@@ -128,8 +126,8 @@ class DefaultGroupMappingRegistryTest {
 		Set<Group> effective = registry.snapshot()
 			.effectiveGroups(List.of(GroupMembership.of("/finance/accounts/payable")), Optional.empty());
 
-		assertEquals(Set.of(Group.of("/finance/accounts/payable"), Group.of("/finance/accounts"),
-				Group.of("/finance")), effective);
+		assertEquals(Set.of(Group.of("/finance/accounts/payable"), Group.of("/finance/accounts"), Group.of("/finance")),
+				effective);
 		assertEquals(Set.of(Permission.of("FINANCE_READ"), Permission.of("PAYABLE_APPROVE")),
 				registry.snapshot().permissionsFor(effective, Optional.empty()));
 		assertTrue(registry.snapshot()
@@ -172,10 +170,10 @@ class DefaultGroupMappingRegistryTest {
 		assertEquals(Set.of(export, read), snapshot.permissionsFor(effectiveA, Optional.of(tenantA)));
 		assertEquals(Set.of(read), snapshot.permissionsFor(effectiveA, Optional.empty()));
 		assertEquals(Set.of(read), snapshot.permissionsFor(effectiveA, Optional.of(tenantB)));
-		assertTrue(snapshot.satisfiesGroups(effectiveA, List.of(GroupRequirement.group("FINANCE")),
+		assertTrue(
+				snapshot.satisfiesGroups(effectiveA, List.of(GroupRequirement.group("FINANCE")), Optional.of(tenantA)));
+		assertFalse(snapshot.satisfiesGroups(effectiveA, List.of(GroupRequirement.group("FINANCE").atTenant(tenantB)),
 				Optional.of(tenantA)));
-		assertFalse(snapshot.satisfiesGroups(effectiveA,
-				List.of(GroupRequirement.group("FINANCE").atTenant(tenantB)), Optional.of(tenantA)));
 		assertTrue(snapshot.satisfiesGroups(Set.of(child),
 				List.of(GroupRequirement.group("ACCOUNTS").atTenant(tenantA)), Optional.of(tenantA)));
 		assertFalse(snapshot.satisfiesGroups(Set.of(child),
@@ -228,8 +226,7 @@ class DefaultGroupMappingRegistryTest {
 				List.of(GroupRoleMapping.of(finance, Role.realm("VIEWER"))),
 				List.of(GroupPermissionMapping.of(finance, Permission.of("REPORT_READ"))));
 
-		assertEquals(Set.of(finance), snapshot.effectiveGroups(List.of(GroupMembership.of(finance)),
-				Optional.empty()));
+		assertEquals(Set.of(finance), snapshot.effectiveGroups(List.of(GroupMembership.of(finance)), Optional.empty()));
 		assertTrue(snapshot.effectiveGroups(List.of(), Optional.empty()).isEmpty());
 		assertThrows(NullPointerException.class, () -> snapshot.effectiveGroups(null, Optional.empty()));
 		assertThrows(NullPointerException.class, () -> snapshot.effectiveGroups(List.of(), null));
@@ -242,15 +239,13 @@ class DefaultGroupMappingRegistryTest {
 		assertThrows(NullPointerException.class, () -> snapshot.satisfiesGroups(List.of(), List.of(), null));
 		assertThrows(IllegalArgumentException.class,
 				() -> new GroupMappingSnapshot(-1, List.of(), List.of(), List.of()));
-		assertThrows(NullPointerException.class,
-				() -> new GroupMappingSnapshot(1, null, List.of(), List.of()));
-		assertThrows(NullPointerException.class,
-				() -> new GroupMappingSnapshot(1, List.of(), null, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> new GroupMappingSnapshot(1, List.of(), List.of(), null));
+		assertThrows(NullPointerException.class, () -> new GroupMappingSnapshot(1, null, List.of(), List.of()));
+		assertThrows(NullPointerException.class, () -> new GroupMappingSnapshot(1, List.of(), null, List.of()));
+		assertThrows(NullPointerException.class, () -> new GroupMappingSnapshot(1, List.of(), List.of(), null));
 		assertTrue(snapshot.satisfiesGroups(Set.of(finance), List.of(GroupRequirement.group("FINANCE")),
 				Optional.empty()));
-		assertFalse(snapshot.satisfiesGroups(Set.of(finance), List.of(GroupRequirement.group("OTHER")),
-				Optional.empty()));
+		assertFalse(
+				snapshot.satisfiesGroups(Set.of(finance), List.of(GroupRequirement.group("OTHER")), Optional.empty()));
 	}
+
 }

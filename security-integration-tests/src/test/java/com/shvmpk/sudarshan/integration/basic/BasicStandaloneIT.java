@@ -31,11 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * End-to-end Basic standalone verification against a real Keycloak container.
- * The minimal starter-only consumer runs with optional modules and optional
- * libraries filtered out, proving real tokens authenticate, deny-by-default
- * holds, and invalid/expired tokens are rejected without optional modules or
- * PostgreSQL, Redis, or OPA.
+ * End-to-end Basic standalone verification against a real Keycloak container. The minimal
+ * starter-only consumer runs with optional modules and optional libraries filtered out,
+ * proving real tokens authenticate, deny-by-default holds, and invalid/expired tokens are
+ * rejected without optional modules or PostgreSQL, Redis, or OPA.
  */
 @Tag("integration")
 @Testcontainers
@@ -55,23 +54,18 @@ class BasicStandaloneIT {
 
 	private static final JsonMapper JSON = JsonMapper.builder().build();
 
-	private static final HttpClient HTTP = HttpClient.newBuilder()
-		.connectTimeout(Duration.ofSeconds(5))
-		.build();
+	private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
 	@Container
 	static final KeycloakContainer KEYCLOAK = new KeycloakContainer(PinnedImages.KEYCLOAK)
-		.withRealmImportFiles(
-				"keycloak/customer-realm-realm.json",
-				"keycloak/expiring-realm-realm.json")
+		.withRealmImportFiles("keycloak/customer-realm-realm.json", "keycloak/expiring-realm-realm.json")
 		.withStartupTimeout(Duration.ofMinutes(3));
 
 	@Test
 	void realKeycloakTokenAuthenticatesAndAnonymousOrInvalidTokenRequestsAreDeniedWithBasicOnlyClasspath()
 			throws Exception {
 		BasicStandaloneSupport.basicConsumerRunner()
-			.withPropertyValues(
-					"enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
+			.withPropertyValues("enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
 					"enterprise.security.keycloak.realm=" + CUSTOMER_REALM,
 					"enterprise.security.keycloak.client-id=" + CUSTOMER_CLIENT,
 					"enterprise.security.keycloak.issuer-uri=" + KEYCLOAK.getIssuerUrl(CUSTOMER_REALM))
@@ -85,8 +79,8 @@ class BasicStandaloneIT {
 				assertEquals("Bearer", anonymous.getHeader(HttpHeaders.WWW_AUTHENTICATE));
 
 				String accessToken = accessToken(CUSTOMER_REALM, CUSTOMER_CLIENT, "alice");
-				MockHttpServletResponse authenticated = mvc.perform(get(PRIVATE_API)
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+				MockHttpServletResponse authenticated = mvc
+					.perform(get(PRIVATE_API).header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
 					.andReturn()
 					.getResponse();
 				assertEquals(200, authenticated.getStatus());
@@ -94,8 +88,8 @@ class BasicStandaloneIT {
 						authenticated.getContentAsString());
 
 				String invalidToken = "invalid-token-secret-value";
-				MockHttpServletResponse rejected = mvc.perform(get(PRIVATE_API)
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + invalidToken))
+				MockHttpServletResponse rejected = mvc
+					.perform(get(PRIVATE_API).header(HttpHeaders.AUTHORIZATION, "Bearer " + invalidToken))
 					.andReturn()
 					.getResponse();
 				BasicStandaloneSupport.assertSafeError(rejected, 401, "AUTHENTICATION_FAILED", PRIVATE_API);
@@ -107,8 +101,7 @@ class BasicStandaloneIT {
 	@Test
 	void expiredRealKeycloakTokenIsDenied() {
 		BasicStandaloneSupport.basicConsumerRunner()
-			.withPropertyValues(
-					"enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
+			.withPropertyValues("enterprise.security.keycloak.server-url=" + KEYCLOAK.getAuthServerUrl(),
 					"enterprise.security.keycloak.realm=" + EXPIRING_REALM,
 					"enterprise.security.keycloak.client-id=" + EXPIRING_CLIENT,
 					"enterprise.security.keycloak.issuer-uri=" + KEYCLOAK.getIssuerUrl(EXPIRING_REALM),
@@ -123,8 +116,8 @@ class BasicStandaloneIT {
 					.atMost(Duration.ofSeconds(10))
 					.pollInterval(Duration.ofMillis(250))
 					.untilAsserted(() -> {
-						MockHttpServletResponse response = mvc.perform(get(PRIVATE_API)
-							.header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
+						MockHttpServletResponse response = mvc
+							.perform(get(PRIVATE_API).header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken))
 							.andReturn()
 							.getResponse();
 						BasicStandaloneSupport.assertSafeError(response, 401, "AUTHENTICATION_FAILED", PRIVATE_API);
@@ -179,14 +172,13 @@ class BasicStandaloneIT {
 			throw new AssertionError("Interrupted while calling Keycloak token endpoint");
 		}
 		if (response.statusCode() != 200) {
-			throw new AssertionError("Keycloak token endpoint returned HTTP " + response.statusCode()
-					+ " for realm " + realm + " and client " + clientId);
+			throw new AssertionError("Keycloak token endpoint returned HTTP " + response.statusCode() + " for realm "
+					+ realm + " and client " + clientId);
 		}
 		try {
 			JsonNode json = JSON.readTree(response.body());
 			JsonNode accessTokenNode = json.get("access_token");
-			if (accessTokenNode == null || accessTokenNode.asString() == null
-					|| accessTokenNode.asString().isBlank()) {
+			if (accessTokenNode == null || accessTokenNode.asString() == null || accessTokenNode.asString().isBlank()) {
 				throw new AssertionError("Keycloak token response did not include a usable access token");
 			}
 			return accessTokenNode.asString();

@@ -26,8 +26,7 @@ public record UserRegistrationRequest(UserProfile profile, boolean enabled, User
 
 	@Override
 	public String toString() {
-		return "UserRegistrationRequest[profile=" + profile + ", enabled=" + enabled
-				+ ", metadata=" + metadata + "]";
+		return "UserRegistrationRequest[profile=" + profile + ", enabled=" + enabled + ", metadata=" + metadata + "]";
 	}
 
 }

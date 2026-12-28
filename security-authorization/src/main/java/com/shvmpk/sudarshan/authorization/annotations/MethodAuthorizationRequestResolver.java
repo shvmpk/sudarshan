@@ -8,10 +8,11 @@ import org.aopalliance.intercept.MethodInvocation;
 /**
  * Builds the base {@link AuthorizationRequest} for a secure method invocation.
  *
- * <p>Applications may replace the default resolver to supply tenant,
- * application, resource identifier, or trusted attributes. Values must come
- * from trusted framework or application data, never unvalidated client
- * input.</p>
+ * <p>
+ * Applications may replace the default resolver to supply tenant, application, resource
+ * identifier, or trusted attributes. Values must come from trusted framework or
+ * application data, never unvalidated client input.
+ * </p>
  */
 @FunctionalInterface
 public interface MethodAuthorizationRequestResolver {
@@ -23,4 +24,5 @@ public interface MethodAuthorizationRequestResolver {
 	 * @return authorization request; must not be {@code null}
 	 */
 	AuthorizationRequest resolve(AuthenticationContext principal, MethodInvocation invocation);
+
 }

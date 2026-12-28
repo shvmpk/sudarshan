@@ -11,9 +11,10 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * Optional Redis integration settings bound from
  * {@code enterprise.security.integrations.redis.*}.
  *
- * <p>Redis-backed features are optional and absent from the Basic tier. No
- * host, connection URL, or credential is hardcoded. The password is never
- * printed by {@link #toString()}.</p>
+ * <p>
+ * Redis-backed features are optional and absent from the Basic tier. No host, connection
+ * URL, or credential is hardcoded. The password is never printed by {@link #toString()}.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.integrations.redis")
 public class RedisIntegrationProperties {
@@ -24,22 +25,21 @@ public class RedisIntegrationProperties {
 	private boolean enabled = false;
 
 	/**
-	 * Redis connection URL, for example {@code rediss://redis.example:6379/0}.
-	 * Required when Redis integration is enabled.
+	 * Redis connection URL, for example {@code rediss://redis.example:6379/0}. Required
+	 * when Redis integration is enabled.
 	 */
-	@NotBlank(groups = ValidationGroups.RedisIntegration.class,
-			message = ValidationMessages.REDIS_URL_REQUIRED)
+	@NotBlank(groups = ValidationGroups.RedisIntegration.class, message = ValidationMessages.REDIS_URL_REQUIRED)
 	private String url;
 
 	/**
-	 * Optional Redis username. Usually supplied through an environment variable
-	 * or external secret manager placeholder.
+	 * Optional Redis username. Usually supplied through an environment variable or
+	 * external secret manager placeholder.
 	 */
 	private String username;
 
 	/**
-	 * Optional Redis password. Usually supplied through an environment variable
-	 * or external secret manager placeholder and never logged.
+	 * Optional Redis password. Usually supplied through an environment variable or
+	 * external secret manager placeholder and never logged.
 	 */
 	private String password;
 
@@ -77,9 +77,8 @@ public class RedisIntegrationProperties {
 
 	@Override
 	public String toString() {
-		return "RedisIntegrationProperties[enabled=" + enabled
-				+ ", urlConfigured=" + (url != null && !url.isBlank())
-				+ ", usernameConfigured=" + (username != null && !username.isBlank())
-				+ ", password=<redacted>]";
+		return "RedisIntegrationProperties[enabled=" + enabled + ", urlConfigured=" + (url != null && !url.isBlank())
+				+ ", usernameConfigured=" + (username != null && !username.isBlank()) + ", password=<redacted>]";
 	}
+
 }

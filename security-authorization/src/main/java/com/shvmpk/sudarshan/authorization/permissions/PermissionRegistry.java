@@ -3,13 +3,15 @@ package com.shvmpk.sudarshan.authorization.permissions;
 import java.util.Collection;
 
 /**
- * Mutable registry of application-defined permission definitions backed by
- * immutable versioned snapshots.
+ * Mutable registry of application-defined permission definitions backed by immutable
+ * versioned snapshots.
  *
- * <p>Implementations must apply updates atomically, increment
- * {@link #revision()} on every change, and never expose partially updated
- * definitions. Applications supply all resource, action, permission, tenant,
- * and application identifiers; none are predefined by the framework.</p>
+ * <p>
+ * Implementations must apply updates atomically, increment {@link #revision()} on every
+ * change, and never expose partially updated definitions. Applications supply all
+ * resource, action, permission, tenant, and application identifiers; none are predefined
+ * by the framework.
+ * </p>
  */
 public interface PermissionRegistry {
 
@@ -26,9 +28,8 @@ public interface PermissionRegistry {
 	PermissionSnapshot snapshot();
 
 	/**
-	 * Defines a permission. Defining a different mapping for the same
-	 * permission and scope overrides the previous definition; identical
-	 * definitions are idempotent.
+	 * Defines a permission. Defining a different mapping for the same permission and
+	 * scope overrides the previous definition; identical definitions are idempotent.
 	 * @param definition permission definition
 	 */
 	void define(PermissionDefinition definition);
@@ -42,8 +43,8 @@ public interface PermissionRegistry {
 
 	/**
 	 * Atomically replaces all permission definitions.
-	 * @param definitions permission definitions with unique permission and
-	 * scope combinations
+	 * @param definitions permission definitions with unique permission and scope
+	 * combinations
 	 */
 	void replaceDefinitions(Collection<PermissionDefinition> definitions);
 

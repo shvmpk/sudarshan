@@ -58,25 +58,23 @@ class PermissionAuthorizationGuardTest {
 		AuthorizationDecision denied = guard.authorize(principal, REPORT, READ, List.of(REPORT_EXPORT));
 		assertTrue(denied.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING), denied.reasonCodes());
-		assertThrows(AccessDeniedException.class,
-				() -> guard.check(principal, REPORT, READ, List.of(REPORT_EXPORT)));
+		assertThrows(AccessDeniedException.class, () -> guard.check(principal, REPORT, READ, List.of(REPORT_EXPORT)));
 
-		assertTrue(guard.authorize(principal, INVOICE, APPROVE, TENANT_A, "billing-app",
-				List.of(INVOICE_APPROVE)).isAllowed());
-		assertTrue(guard.authorize(principal, INVOICE, APPROVE, "billing-app", List.of(INVOICE_APPROVE))
+		assertTrue(guard.authorize(principal, INVOICE, APPROVE, TENANT_A, "billing-app", List.of(INVOICE_APPROVE))
+			.isAllowed());
+		assertTrue(guard.authorize(principal, INVOICE, APPROVE, "billing-app", List.of(INVOICE_APPROVE)).isDenied());
+		assertTrue(guard
+			.authorize(principal, INVOICE, APPROVE, TenantContext.of("tenant-b"), "billing-app",
+					List.of(INVOICE_APPROVE))
 			.isDenied());
-		assertTrue(guard.authorize(principal, INVOICE, APPROVE, TenantContext.of("tenant-b"), "billing-app",
-				List.of(INVOICE_APPROVE)).isDenied());
 		assertThrows(AccessDeniedException.class,
-				() -> guard.check(principal, INVOICE, APPROVE, TENANT_A, "billing-app",
-						List.of(REPORT_EXPORT)));
+				() -> guard.check(principal, INVOICE, APPROVE, TENANT_A, "billing-app", List.of(REPORT_EXPORT)));
 
 		AuthorizationRequest.Builder requestBuilder = AuthorizationRequest.builder(principal, REPORT, READ)
 			.attribute("trusted-fact", "value");
 		assertTrue(guard.authorize(requestBuilder.build(), List.of(REPORT_READ)).isAllowed());
 		assertFalse(guard.authorize(requestBuilder.build(), List.of(REPORT_EXPORT)).isAllowed());
-		assertThrows(AccessDeniedException.class,
-				() -> guard.check(requestBuilder.build(), List.of(REPORT_EXPORT)));
+		assertThrows(AccessDeniedException.class, () -> guard.check(requestBuilder.build(), List.of(REPORT_EXPORT)));
 	}
 
 	@Test
@@ -97,8 +95,7 @@ class PermissionAuthorizationGuardTest {
 		AuthorizationDecision nullResult = nullGuard.authorize(principal, REPORT, READ, List.of(REPORT_READ));
 		assertTrue(nullResult.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_GUARD_FAILED), nullResult.reasonCodes());
-		assertThrows(AccessDeniedException.class,
-				() -> nullGuard.check(principal, REPORT, READ, List.of(REPORT_READ)));
+		assertThrows(AccessDeniedException.class, () -> nullGuard.check(principal, REPORT, READ, List.of(REPORT_READ)));
 	}
 
 	@Test
@@ -123,8 +120,7 @@ class PermissionAuthorizationGuardTest {
 				() -> guard.authorize(principal, REPORT, READ, null, "billing-app", List.of(REPORT_READ)));
 		assertThrows(NullPointerException.class,
 				() -> guard.authorize(principal, REPORT, READ, TENANT_A, null, List.of(REPORT_READ)));
-		assertThrows(NullPointerException.class,
-				() -> guard.authorize(null, List.of(REPORT_READ)));
+		assertThrows(NullPointerException.class, () -> guard.authorize(null, List.of(REPORT_READ)));
 		assertThrows(NullPointerException.class,
 				() -> guard.authorize(AuthorizationRequest.builder(principal, REPORT, READ).build(), null));
 	}

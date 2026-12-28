@@ -60,27 +60,18 @@ class PermissionGrantSourcesTest {
 		roles.mapPermission(RolePermissionMapping.of(auditor, AUDIT_PERMISSION));
 		RolePermissionGrantSource source = new RolePermissionGrantSource(roles,
 				List.of(request -> List.of(RoleGrant.of(auditor))));
-		AuthenticationContext analystPrincipal = AuthenticationContext.builder("alice")
-			.role("ANALYST")
-			.build();
+		AuthenticationContext analystPrincipal = AuthenticationContext.builder("alice").role("ANALYST").build();
 		AuthenticationContext plainPrincipal = AuthenticationContext.of("bob");
 
 		assertEquals(Set.of(READ_PERMISSION, AUDIT_PERMISSION),
 				Set.copyOf(source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ).build())));
-		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION, AUDIT_PERMISSION),
-				Set.copyOf(source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ)
-					.tenant(tenantA)
-					.build())));
-		assertEquals(Set.of(READ_PERMISSION, AUDIT_PERMISSION),
-				Set.copyOf(source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ)
-					.tenant(tenantB)
-					.build())));
-		assertEquals(Set.of(READ_PERMISSION, APP_PERMISSION, AUDIT_PERMISSION),
-				Set.copyOf(source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ)
-					.applicationId("billing-app")
-					.build())));
-		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION, APP_PERMISSION, SCOPED_PERMISSION,
-						AUDIT_PERMISSION),
+		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION, AUDIT_PERMISSION), Set.copyOf(
+				source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ).tenant(tenantA).build())));
+		assertEquals(Set.of(READ_PERMISSION, AUDIT_PERMISSION), Set.copyOf(
+				source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ).tenant(tenantB).build())));
+		assertEquals(Set.of(READ_PERMISSION, APP_PERMISSION, AUDIT_PERMISSION), Set.copyOf(source.resolve(
+				AuthorizationRequest.builder(analystPrincipal, REPORT, READ).applicationId("billing-app").build())));
+		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION, APP_PERMISSION, SCOPED_PERMISSION, AUDIT_PERMISSION),
 				Set.copyOf(source.resolve(AuthorizationRequest.builder(analystPrincipal, REPORT, READ)
 					.tenant(tenantA)
 					.applicationId("billing-app")
@@ -107,14 +98,10 @@ class PermissionGrantSourcesTest {
 
 		assertEquals(Set.of(READ_PERMISSION),
 				Set.copyOf(source.resolve(AuthorizationRequest.builder(principal, REPORT, READ).build())));
-		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION),
-				Set.copyOf(source.resolve(AuthorizationRequest.builder(principal, REPORT, READ)
-					.tenant(tenantA)
-					.build())));
-		assertEquals(Set.of(READ_PERMISSION, APP_PERMISSION),
-				Set.copyOf(source.resolve(AuthorizationRequest.builder(principal, REPORT, READ)
-					.applicationId("billing-app")
-					.build())));
+		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION), Set
+			.copyOf(source.resolve(AuthorizationRequest.builder(principal, REPORT, READ).tenant(tenantA).build())));
+		assertEquals(Set.of(READ_PERMISSION, APP_PERMISSION), Set.copyOf(source
+			.resolve(AuthorizationRequest.builder(principal, REPORT, READ).applicationId("billing-app").build())));
 		assertEquals(Set.of(READ_PERMISSION, TENANT_PERMISSION, APP_PERMISSION, SCOPED_PERMISSION),
 				Set.copyOf(source.resolve(AuthorizationRequest.builder(principal, REPORT, READ)
 					.tenant(tenantA)
@@ -132,15 +119,14 @@ class PermissionGrantSourcesTest {
 		RoleGrantSource nullResult = request -> null;
 		DefaultPermissionRegistry permissions = new DefaultPermissionRegistry();
 		permissions.define(PermissionDefinition.of(READ_PERMISSION, REPORT, READ));
-		AuthorizationRequest request = AuthorizationRequest.builder(AuthenticationContext.of("alice"), REPORT,
-				READ)
+		AuthorizationRequest request = AuthorizationRequest.builder(AuthenticationContext.of("alice"), REPORT, READ)
 			.requiredPermission(READ_PERMISSION)
 			.build();
 
 		RolePermissionGrantSource failingSource = new RolePermissionGrantSource(roles, List.of(throwing));
 		assertThrows(RuntimeException.class, () -> failingSource.resolve(request));
-		PermissionAuthorizationContributor throwingContributor = new PermissionAuthorizationContributor(
-				permissions, List.of(failingSource));
+		PermissionAuthorizationContributor throwingContributor = new PermissionAuthorizationContributor(permissions,
+				List.of(failingSource));
 		AuthorizationDecision failure = throwingContributor.evaluate(request);
 		assertTrue(failure.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_SOURCE_FAILED), failure.reasonCodes());
@@ -170,8 +156,7 @@ class PermissionGrantSourcesTest {
 				roleMapping.hashCode());
 		assertTrue(roleMapping.toString().contains("billing-app"));
 
-		GroupPermissionMapping groupMapping = GroupPermissionMapping.of(group, READ_PERMISSION, tenant,
-				"billing-app");
+		GroupPermissionMapping groupMapping = GroupPermissionMapping.of(group, READ_PERMISSION, tenant, "billing-app");
 		assertEquals(group, groupMapping.group());
 		assertEquals(READ_PERMISSION, groupMapping.permission());
 		assertEquals(Optional.of(tenant), groupMapping.tenant());
@@ -186,18 +171,17 @@ class PermissionGrantSourcesTest {
 				() -> RolePermissionMapping.ofApplication(role, READ_PERMISSION, " "));
 		assertThrows(IllegalArgumentException.class,
 				() -> GroupPermissionMapping.ofApplication(group, READ_PERMISSION, " "));
-		assertThrows(NullPointerException.class, () -> RolePermissionMapping.ofApplication(null, READ_PERMISSION,
-				"billing-app"));
-		assertThrows(NullPointerException.class, () -> RolePermissionMapping.ofApplication(role, null,
-				"billing-app"));
-		assertThrows(NullPointerException.class, () -> RolePermissionMapping.ofApplication(role, READ_PERMISSION,
-				null));
-		assertThrows(NullPointerException.class, () -> GroupPermissionMapping.ofApplication(null, READ_PERMISSION,
-				"billing-app"));
-		assertThrows(NullPointerException.class, () -> GroupPermissionMapping.ofApplication(group, null,
-				"billing-app"));
-		assertThrows(NullPointerException.class, () -> GroupPermissionMapping.ofApplication(group,
-				READ_PERMISSION, null));
+		assertThrows(NullPointerException.class,
+				() -> RolePermissionMapping.ofApplication(null, READ_PERMISSION, "billing-app"));
+		assertThrows(NullPointerException.class, () -> RolePermissionMapping.ofApplication(role, null, "billing-app"));
+		assertThrows(NullPointerException.class,
+				() -> RolePermissionMapping.ofApplication(role, READ_PERMISSION, null));
+		assertThrows(NullPointerException.class,
+				() -> GroupPermissionMapping.ofApplication(null, READ_PERMISSION, "billing-app"));
+		assertThrows(NullPointerException.class,
+				() -> GroupPermissionMapping.ofApplication(group, null, "billing-app"));
+		assertThrows(NullPointerException.class,
+				() -> GroupPermissionMapping.ofApplication(group, READ_PERMISSION, null));
 	}
 
 }

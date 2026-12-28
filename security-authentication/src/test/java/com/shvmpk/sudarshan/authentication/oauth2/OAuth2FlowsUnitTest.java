@@ -72,28 +72,27 @@ class OAuth2FlowsUnitTest {
 		assertThrows(IllegalArgumentException.class,
 				() -> new PkceParameters(pkce.codeVerifier(), pkce.codeVerifier(), "plain"));
 		assertThrows(IllegalArgumentException.class, () -> PkceParameters.fromVerifier("short"));
-		assertThrows(IllegalArgumentException.class,
-				() -> PkceParameters.fromVerifier("a".repeat(42) + " "));
+		assertThrows(IllegalArgumentException.class, () -> PkceParameters.fromVerifier("a".repeat(42) + " "));
 	}
 
 	@Test
 	void clientRegistrationAndAuthorizationRequestEnforceSafeDefaultsAndRedaction() {
 		OAuth2ClientRegistration publicClient = publicRegistration();
 		assertFalse(publicClient.isConfidential());
-		assertThrows(IllegalArgumentException.class, () -> new OAuth2ClientRegistration(
-				"bad-public", this.baseUri, null, this.baseUri.resolve("/token"), null, null,
-				"pub", "must-not-have-secret", OAuth2ClientAuthenticationMethod.NONE, Set.of()));
-		assertThrows(IllegalArgumentException.class, () -> new OAuth2ClientRegistration(
-				"bad-conf", this.baseUri, null, this.baseUri.resolve("/token"), null, null,
-				"svc", " ", OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC, Set.of()));
+		assertThrows(IllegalArgumentException.class,
+				() -> new OAuth2ClientRegistration("bad-public", this.baseUri, null, this.baseUri.resolve("/token"),
+						null, null, "pub", "must-not-have-secret", OAuth2ClientAuthenticationMethod.NONE, Set.of()));
+		assertThrows(IllegalArgumentException.class,
+				() -> new OAuth2ClientRegistration("bad-conf", this.baseUri, null, this.baseUri.resolve("/token"), null,
+						null, "svc", " ", OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC, Set.of()));
 
 		OAuth2ClientRegistration confidential = confidentialRegistration(
 				OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
 		assertTrue(confidential.isConfidential());
 		assertFalse(confidential.toString().contains("super-client-secret"));
 
-		OAuth2AuthorizationRequest request = OAuth2AuthorizationRequestBuilder.build(
-				publicClient, URI.create("http://127.0.0.1:8080/callback"));
+		OAuth2AuthorizationRequest request = OAuth2AuthorizationRequestBuilder.build(publicClient,
+				URI.create("http://127.0.0.1:8080/callback"));
 		String query = request.authorizationUri().getRawQuery();
 		assertTrue(query.contains("response_type=code"));
 		assertTrue(query.contains("code_challenge_method=S256"));
@@ -114,9 +113,8 @@ class OAuth2FlowsUnitTest {
 				""";
 
 		PkceParameters pkce = PkceParameters.generate();
-		OAuth2TokenResponse exchanged = client.exchangeAuthorizationCode(
-				publicRegistration(), "auth-code-1", URI.create("http://127.0.0.1:8080/callback"),
-				pkce.codeVerifier());
+		OAuth2TokenResponse exchanged = client.exchangeAuthorizationCode(publicRegistration(), "auth-code-1",
+				URI.create("http://127.0.0.1:8080/callback"), pkce.codeVerifier());
 		assertEquals("acc-secret", exchanged.accessToken());
 		assertEquals("ref-secret", exchanged.refreshToken().orElseThrow());
 		assertFalse(exchanged.toString().contains("acc-secret"));
@@ -129,8 +127,8 @@ class OAuth2FlowsUnitTest {
 		OAuth2ClientRegistration basicConf = confidentialRegistration(
 				OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC);
 		client.clientCredentials(basicConf, Set.of("api.read"));
-		String expectedBasic = "Basic " + Base64.getEncoder()
-			.encodeToString("svc-client:super-client-secret".getBytes(StandardCharsets.UTF_8));
+		String expectedBasic = "Basic "
+				+ Base64.getEncoder().encodeToString("svc-client:super-client-secret".getBytes(StandardCharsets.UTF_8));
 		assertEquals(expectedBasic, this.lastAuthHeader.get());
 		assertTrue(this.lastBody.get().contains("grant_type=client_credentials"));
 		assertFalse(this.lastBody.get().contains("super-client-secret"));
@@ -179,31 +177,15 @@ class OAuth2FlowsUnitTest {
 	}
 
 	private OAuth2ClientRegistration publicRegistration() {
-		return new OAuth2ClientRegistration(
-				"public-web",
-				this.baseUri,
-				this.baseUri.resolve("/auth"),
-				this.baseUri.resolve("/token"),
-				this.baseUri.resolve("/revoke"),
-				this.baseUri.resolve("/logout"),
-				"pub-client",
-				null,
-				OAuth2ClientAuthenticationMethod.NONE,
-				Set.of("openid", "profile"));
+		return new OAuth2ClientRegistration("public-web", this.baseUri, this.baseUri.resolve("/auth"),
+				this.baseUri.resolve("/token"), this.baseUri.resolve("/revoke"), this.baseUri.resolve("/logout"),
+				"pub-client", null, OAuth2ClientAuthenticationMethod.NONE, Set.of("openid", "profile"));
 	}
 
 	private OAuth2ClientRegistration confidentialRegistration(OAuth2ClientAuthenticationMethod method) {
-		return new OAuth2ClientRegistration(
-				"service-app",
-				this.baseUri,
-				this.baseUri.resolve("/auth"),
-				this.baseUri.resolve("/token"),
-				this.baseUri.resolve("/revoke"),
-				this.baseUri.resolve("/logout"),
-				"svc-client",
-				"super-client-secret",
-				method,
-				Set.of("openid"));
+		return new OAuth2ClientRegistration("service-app", this.baseUri, this.baseUri.resolve("/auth"),
+				this.baseUri.resolve("/token"), this.baseUri.resolve("/revoke"), this.baseUri.resolve("/logout"),
+				"svc-client", "super-client-secret", method, Set.of("openid"));
 	}
 
 }

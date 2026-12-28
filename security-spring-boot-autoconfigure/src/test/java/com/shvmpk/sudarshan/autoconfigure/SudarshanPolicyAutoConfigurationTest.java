@@ -24,6 +24,7 @@ import com.shvmpk.sudarshan.core.policy.PolicyEngine;
 import com.shvmpk.sudarshan.core.policy.PolicyScope;
 import com.shvmpk.sudarshan.core.policy.PolicyStorage;
 import com.shvmpk.sudarshan.core.policy.PolicyVersion;
+import com.shvmpk.sudarshan.policy.cache.CachingPolicyEngine;
 import com.shvmpk.sudarshan.policy.DefaultPolicyEngine;
 import com.shvmpk.sudarshan.policy.InMemoryPolicyStorage;
 import com.shvmpk.sudarshan.policy.PolicyAttributeCondition;
@@ -53,10 +54,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional policy bean registration, storage and internal engine
- * wiring, custom engine override, configurable clock injection, lifecycle
- * effects on live decisions, deny-by-default composition, and startup
- * validation.
+ * Verifies conditional policy bean registration, storage and internal engine wiring,
+ * custom engine override, configurable clock injection, lifecycle effects on live
+ * decisions, deny-by-default composition, and startup validation.
  */
 class SudarshanPolicyAutoConfigurationTest {
 
@@ -100,12 +100,9 @@ class SudarshanPolicyAutoConfigurationTest {
 	@Test
 	void missingPolicyModuleFailsStartupWithoutClassLoadingError() {
 		this.contextRunner
-			.withClassLoader(new FilteredClassLoader(
-					name -> "com.shvmpk.sudarshan.policy.PolicyModule".equals(name)))
+			.withClassLoader(new FilteredClassLoader(name -> "com.shvmpk.sudarshan.policy.PolicyModule".equals(name)))
 			.withUserConfiguration(CustomStorageConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom")
+			.withPropertyValues("enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom")
 			.run(context -> {
 				assertNotNull(context.getStartupFailure());
 				SudarshanConfigurationException cause = findCause(context.getStartupFailure(),
@@ -116,8 +113,7 @@ class SudarshanPolicyAutoConfigurationTest {
 					.replace("{property}", "enterprise.security.policy.enabled")
 					.replace("{module}", "security-policy")
 					.replace("{className}", "com.shvmpk.sudarshan.policy.PolicyModule");
-				assertTrue(cause.getMessages().contains(expected),
-						() -> "unexpected messages: " + cause.getMessages());
+				assertTrue(cause.getMessages().contains(expected), () -> "unexpected messages: " + cause.getMessages());
 				Set<Throwable> seen = new HashSet<>();
 				for (Throwable current = context.getStartupFailure(); current != null
 						&& seen.add(current); current = current.getCause()) {
@@ -131,14 +127,12 @@ class SudarshanPolicyAutoConfigurationTest {
 	@Test
 	void enabledPolicyWiresInternalEngineLifecycleAndDenyByDefault() {
 		this.contextRunner.withUserConfiguration(CustomStorageConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom")
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				PolicyManager manager = context.getBean(PolicyManager.class);
-				DefaultPolicyEngine engine = assertInstanceOf(DefaultPolicyEngine.class,
+				CachingPolicyEngine engine = assertInstanceOf(CachingPolicyEngine.class,
 						context.getBean(PolicyEngine.class));
 				PolicyAuthorizationContributor contributor = context.getBean(PolicyAuthorizationContributor.class);
 				assertTrue(context.containsBean("policyManager"));
@@ -161,9 +155,11 @@ class SudarshanPolicyAutoConfigurationTest {
 				assertTrue(allowed.isAllowed(), allowed::toString);
 				assertEquals(List.of(PolicyReasonCodes.POLICY_ALLOWED), allowed.reasonCodes());
 
+				long epochAfterCreate = engine.currentEpoch();
 				PolicyVersion second = manager.update(definition("allow-report", PolicyEffect.DENY, NOW));
 				assertEquals(2L, second.version());
 				assertFalse(second.active());
+				assertTrue(engine.currentEpoch() > epochAfterCreate);
 				assertTrue(coordinator.authorize(request).isAllowed());
 
 				PolicyVersion activated = manager.activate("allow-report", 2);
@@ -171,6 +167,10 @@ class SudarshanPolicyAutoConfigurationTest {
 				AuthorizationDecision denied = coordinator.authorize(request);
 				assertTrue(denied.isDenied());
 				assertEquals(List.of(PolicyReasonCodes.POLICY_DENIED), denied.reasonCodes());
+
+				PolicyVersion rolledBack = manager.rollback("allow-report", 1);
+				assertEquals(1L, rolledBack.version());
+				assertTrue(coordinator.authorize(request).isAllowed());
 
 				assertTrue(manager.deactivate("allow-report"));
 				AuthorizationDecision deactivated = coordinator.authorize(request);
@@ -185,10 +185,8 @@ class SudarshanPolicyAutoConfigurationTest {
 	@Test
 	void customEngineOverridesInternalDefaultBean() {
 		this.contextRunner.withUserConfiguration(CustomStorageAndEngineConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom")
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				PolicyEngine engine = context.getBean(PolicyEngine.class);
@@ -207,10 +205,8 @@ class SudarshanPolicyAutoConfigurationTest {
 	@Test
 	void customProviderUsesCustomEngineAndFailsWhenEngineBeanIsMissing() {
 		this.contextRunner.withUserConfiguration(CustomStorageAndEngineConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom",
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom",
 					"enterprise.security.policy.provider=custom")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -221,9 +217,7 @@ class SudarshanPolicyAutoConfigurationTest {
 			});
 
 		this.contextRunner.withUserConfiguration(CustomStorageConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom",
+			.withPropertyValues("enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom",
 					"enterprise.security.policy.provider=custom")
 			.run(context -> {
 				assertNotNull(context.getStartupFailure());
@@ -238,9 +232,7 @@ class SudarshanPolicyAutoConfigurationTest {
 	@Test
 	void policyPropertiesBindConfiguredProviderAndStorage() {
 		this.contextRunner.withUserConfiguration(CustomStorageAndEngineConfiguration.class)
-			.withPropertyValues(
-					"enterprise.security.policy.enabled=true",
-					"enterprise.security.policy.storage=custom",
+			.withPropertyValues("enterprise.security.policy.enabled=true", "enterprise.security.policy.storage=custom",
 					"enterprise.security.policy.provider=custom")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -261,23 +253,22 @@ class SudarshanPolicyAutoConfigurationTest {
 	}
 
 	private static AuthorizationRequest request() {
-		return AuthorizationRequest.builder(AuthenticationContext.of("alice"), Resource.of("report", "report-1"),
-				Action.of("READ"))
+		return AuthorizationRequest
+			.builder(AuthenticationContext.of("alice"), Resource.of("report", "report-1"), Action.of("READ"))
 			.requiredPermissions(List.of(Permission.of("report:read")))
 			.build();
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	private static <T extends Throwable> T findCause(Throwable failure, Class<T> type) {

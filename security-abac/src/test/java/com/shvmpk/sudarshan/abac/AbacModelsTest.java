@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies immutable ABAC operands, conditions, requirements, environments,
- * evaluation contexts, and request attribute helpers.
+ * Verifies immutable ABAC operands, conditions, requirements, environments, evaluation
+ * contexts, and request attribute helpers.
  */
 class AbacModelsTest {
 
@@ -127,17 +127,16 @@ class AbacModelsTest {
 				() -> AbacCondition.of(null, "user.subject", AbacOperand.literal("alice")));
 		assertThrows(NullPointerException.class,
 				() -> AbacCondition.of(AbacOperator.EQUALS, null, AbacOperand.literal("alice")));
-		assertThrows(IllegalArgumentException.class,
-				() -> AbacCondition.of(AbacOperator.EQUALS, "user.subject", AbacOperand.literal("alice"),
-						AbacOperand.literal("bob")));
+		assertThrows(IllegalArgumentException.class, () -> AbacCondition.of(AbacOperator.EQUALS, "user.subject",
+				AbacOperand.literal("alice"), AbacOperand.literal("bob")));
 		assertThrows(IllegalArgumentException.class,
 				() -> AbacCondition.of(AbacOperator.EXISTS, "user.subject", AbacOperand.literal("alice")));
 		assertThrows(IllegalArgumentException.class,
 				() -> AbacCondition.of(AbacOperator.BETWEEN, "time.now", AbacOperand.literal(NOW)));
 		assertThrows(NullPointerException.class,
 				() -> AbacCondition.of(AbacOperator.EQUALS, "user.subject", AbacOperand.literal("alice"), null));
-		assertThrows(NullPointerException.class, () -> AbacCondition.of(AbacOperator.EQUALS, "user.subject",
-				(AbacOperand[]) null));
+		assertThrows(NullPointerException.class,
+				() -> AbacCondition.of(AbacOperator.EQUALS, "user.subject", (AbacOperand[]) null));
 		assertThrows(NullPointerException.class,
 				() -> AbacCondition.of(AbacOperator.EQUALS, "user.subject", (List<AbacOperand>) null));
 
@@ -190,8 +189,8 @@ class AbacModelsTest {
 	@Test
 	void authorizationAttributesStoreRequirementsWithoutTrustingMalformedValues() {
 		AuthenticationContext principal = AuthenticationContext.builder("alice").role("MANAGER").build();
-		AuthorizationRequest base = AuthorizationRequest.builder(principal,
-				Resource.of("employee-record", "emp-7"), Action.of("READ"))
+		AuthorizationRequest base = AuthorizationRequest
+			.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 			.tenant(TenantContext.of("tenant-a"))
 			.applicationId("hr-app")
 			.correlationId(new CorrelationId("corr-1"))
@@ -200,10 +199,9 @@ class AbacModelsTest {
 			.build();
 		assertTrue(AbacAuthorizationAttributes.requirements(base).isEmpty());
 
-		AbacRequirement requirement = AbacRequirement.allOf(
-				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT, "employee.department"));
-		AbacRequirement second = AbacRequirement.allOf(
-				AbacCondition.equalsAttribute("user.subject", "alice"));
+		AbacRequirement requirement = AbacRequirement
+			.allOf(AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT, "employee.department"));
+		AbacRequirement second = AbacRequirement.allOf(AbacCondition.equalsAttribute("user.subject", "alice"));
 		AuthorizationRequest withRequirements = AbacAuthorizationAttributes.withRequirements(base,
 				List.of(requirement));
 		assertEquals(List.of(requirement), AbacAuthorizationAttributes.requirements(withRequirements));
@@ -219,37 +217,34 @@ class AbacModelsTest {
 
 		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal,
 				Resource.of("employee-record", "emp-7"), Action.of("READ"));
-		assertEquals(builder, AbacAuthorizationAttributes.require(builder,
-				AbacCondition.equalsAttribute("user.subject", "alice")));
+		assertEquals(builder,
+				AbacAuthorizationAttributes.require(builder, AbacCondition.equalsAttribute("user.subject", "alice")));
 		AuthorizationRequest required = builder.build();
 		assertEquals(1, AbacAuthorizationAttributes.requirements(required).size());
 		AuthorizationRequest.Builder secondBuilder = AuthorizationRequest.builder(principal,
 				Resource.of("employee-record", "emp-7"), Action.of("READ"));
 		AbacAuthorizationAttributes.requirements(secondBuilder, List.of(requirement, second));
-		assertEquals(List.of(requirement, second),
-				AbacAuthorizationAttributes.requirements(secondBuilder.build()));
+		assertEquals(List.of(requirement, second), AbacAuthorizationAttributes.requirements(secondBuilder.build()));
 
 		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.requirements(null));
-		assertThrows(NullPointerException.class,
-				() -> AbacAuthorizationAttributes.requirements(builder, null));
+		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.requirements(builder, null));
 		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.require(null));
-		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.require(builder,
-				(AbacCondition[]) null));
+		assertThrows(NullPointerException.class,
+				() -> AbacAuthorizationAttributes.require(builder, (AbacCondition[]) null));
 		assertThrows(IllegalArgumentException.class, () -> AbacAuthorizationAttributes.require(builder));
 		assertThrows(NullPointerException.class,
 				() -> AbacAuthorizationAttributes.withRequirements(null, List.of(requirement)));
-		assertThrows(NullPointerException.class,
-				() -> AbacAuthorizationAttributes.withRequirements(required, null));
+		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.withRequirements(required, null));
 		assertThrows(NullPointerException.class, () -> AbacAuthorizationAttributes.requirements(builder,
 				java.util.Arrays.asList((AbacRequirement) null)));
 
-		AuthorizationRequest wrongType = AuthorizationRequest.builder(principal,
-				Resource.of("employee-record", "emp-7"), Action.of("READ"))
+		AuthorizationRequest wrongType = AuthorizationRequest
+			.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 			.attribute(AbacAuthorizationAttributes.REQUIREMENTS, "invalid")
 			.build();
 		assertThrows(IllegalArgumentException.class, () -> AbacAuthorizationAttributes.requirements(wrongType));
-		AuthorizationRequest wrongElement = AuthorizationRequest.builder(principal,
-				Resource.of("employee-record", "emp-7"), Action.of("READ"))
+		AuthorizationRequest wrongElement = AuthorizationRequest
+			.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 			.attribute(AbacAuthorizationAttributes.REQUIREMENTS, List.of("invalid"))
 			.build();
 		assertThrows(IllegalArgumentException.class, () -> AbacAuthorizationAttributes.requirements(wrongElement));
@@ -258,8 +253,8 @@ class AbacModelsTest {
 	@Test
 	void evaluationContextExposesRequestAndResolvedAttributesSafely() {
 		AuthenticationContext principal = AuthenticationContext.of("alice");
-		AuthorizationRequest request = AuthorizationRequest.of(principal,
-				Resource.of("employee-record"), Action.of("READ"));
+		AuthorizationRequest request = AuthorizationRequest.of(principal, Resource.of("employee-record"),
+				Action.of("READ"));
 		AbacResolvedAttributes resolved = new AbacResolvedAttributes(Map.of("user.subject", "alice"));
 		AbacEvaluationContext context = new AbacEvaluationContext(request, resolved);
 

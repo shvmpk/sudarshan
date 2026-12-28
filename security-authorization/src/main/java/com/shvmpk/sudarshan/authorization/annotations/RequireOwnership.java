@@ -9,11 +9,13 @@ import java.lang.annotation.Target;
 /**
  * Requires the authenticated principal to own the requested resource.
  *
- * <p>Ownership is delegated to the configured ownership SPI
- * ({@code com.shvmpk.sudarshan.core.authorization.OwnershipResolver}); the
- * owning capability normally comes from ABAC. Missing ownership support or a
- * non-owning principal denies. Optional {@link #resource()} and
- * {@link #action()} values identify the requested resource and action.</p>
+ * <p>
+ * Ownership is delegated to the configured ownership SPI
+ * ({@code com.shvmpk.sudarshan.core.authorization.OwnershipResolver}); the owning
+ * capability normally comes from ABAC. Missing ownership support or a non-owning
+ * principal denies. Optional {@link #resource()} and {@link #action()} values identify
+ * the requested resource and action.
+ * </p>
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
@@ -31,4 +33,5 @@ public @interface RequireOwnership {
 	 * @return action name
 	 */
 	String action() default "";
+
 }

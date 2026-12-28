@@ -5,6 +5,7 @@ import java.util.List;
 import com.shvmpk.sudarshan.authentication.jwt.JwtAuthenticationContextFactory;
 import com.shvmpk.sudarshan.authentication.web.AuthorizeHttpRequestsCustomizer;
 import com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode;
+import com.shvmpk.sudarshan.authentication.web.PostAuthenticationFilter;
 import com.shvmpk.sudarshan.authentication.web.SudarshanCorsConfigurationFactory;
 import com.shvmpk.sudarshan.authentication.web.SudarshanCsrfProtectionMatcher;
 import com.shvmpk.sudarshan.authentication.web.SudarshanJwtAuthenticationConverter;
@@ -41,12 +42,13 @@ import org.springframework.web.cors.CorsConfigurationSource;
  * Basic deny-by-default {@link SecurityFilterChain} and API security baseline
  * auto-configuration.
  *
- * <p>Runs after configuration binding, error handling, and JWT decoder setup,
- * and before Spring Boot's default servlet web security auto-configuration.
- * Enforces explicit CORS, mode-appropriate CSRF protection without blanket
- * disabling, secure HTTP headers, disabled-by-default OpenAPI endpoints,
- * optional {@link RateLimiter} filtering, and the standardized 401/403 error
- * contract.</p>
+ * <p>
+ * Runs after configuration binding, error handling, and JWT decoder setup, and before
+ * Spring Boot's default servlet web security auto-configuration. Enforces explicit CORS,
+ * mode-appropriate CSRF protection without blanket disabling, secure HTTP headers,
+ * disabled-by-default OpenAPI endpoints, optional {@link RateLimiter} filtering, and the
+ * standardized 401/403 error contract.
+ * </p>
  */
 @AutoConfiguration(
 		after = { SudarshanAutoConfiguration.class, SudarshanErrorHandlingAutoConfiguration.class,
@@ -59,8 +61,8 @@ import org.springframework.web.cors.CorsConfigurationSource;
 public class SudarshanSecurityFilterChainAutoConfiguration {
 
 	/**
-	 * Deny-by-default CORS configuration source built from explicit validated
-	 * origins only.
+	 * Deny-by-default CORS configuration source built from explicit validated origins
+	 * only.
 	 * @param cors CORS properties
 	 * @return CORS configuration source
 	 */
@@ -71,8 +73,8 @@ public class SudarshanSecurityFilterChainAutoConfiguration {
 	}
 
 	/**
-	 * Converts validated JWTs into {@code SudarshanJwtAuthenticationToken}
-	 * instances carrying the immutable framework authentication context.
+	 * Converts validated JWTs into {@code SudarshanJwtAuthenticationToken} instances
+	 * carrying the immutable framework authentication context.
 	 * @param contextFactory JWT authentication context factory
 	 * @return JWT authentication converter
 	 */
@@ -101,30 +103,22 @@ public class SudarshanSecurityFilterChainAutoConfiguration {
 	 */
 	@Bean
 	@ConditionalOnMissingBean(SecurityFilterChain.class)
-	SecurityFilterChain sudarshanSecurityFilterChain(
-			HttpSecurity http,
-			CorsConfigurationSource corsConfigurationSource,
-			JwtDecoder jwtDecoder,
-			SudarshanJwtAuthenticationConverter jwtAuthenticationConverter,
-			SudarshanAuthenticationEntryPoint entryPoint,
-			SudarshanAccessDeniedHandler accessDeniedHandler,
-			ErrorResponseWriter errorResponseWriter,
-			ApiProperties api,
-			OpenApiProperties openApi,
+	SecurityFilterChain sudarshanSecurityFilterChain(HttpSecurity http, CorsConfigurationSource corsConfigurationSource,
+			JwtDecoder jwtDecoder, SudarshanJwtAuthenticationConverter jwtAuthenticationConverter,
+			SudarshanAuthenticationEntryPoint entryPoint, SudarshanAccessDeniedHandler accessDeniedHandler,
+			ErrorResponseWriter errorResponseWriter, ApiProperties api, OpenApiProperties openApi,
 			ObjectProvider<RateLimiter> rateLimiterProvider,
-			ObjectProvider<AuthorizeHttpRequestsCustomizer> authorizeCustomizers) throws Exception {
-		CsrfProtectionMode csrfMode = (api.getCsrfMode() != null)
-				? api.getCsrfMode()
+			ObjectProvider<AuthorizeHttpRequestsCustomizer> authorizeCustomizers,
+			ObjectProvider<PostAuthenticationFilter> postAuthenticationFilters) throws Exception {
+		CsrfProtectionMode csrfMode = (api.getCsrfMode() != null) ? api.getCsrfMode()
 				: CsrfProtectionMode.STATELESS_BEARER;
 
 		CookieCsrfTokenRepository csrfTokenRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
 		csrfTokenRepository.setCookieCustomizer(cookie -> cookie.sameSite("Lax"));
-		RequestMatcher csrfMatcher = (csrfMode == CsrfProtectionMode.COOKIE_SESSION)
-				? CsrfFilter.DEFAULT_CSRF_MATCHER
+		RequestMatcher csrfMatcher = (csrfMode == CsrfProtectionMode.COOKIE_SESSION) ? CsrfFilter.DEFAULT_CSRF_MATCHER
 				: new SudarshanCsrfProtectionMatcher();
 
-		http
-			.httpBasic(basic -> basic.disable())
+		http.httpBasic(basic -> basic.disable())
 			.formLogin(form -> form.disable())
 			.logout(logout -> logout.disable())
 			.cors(cors -> cors.configurationSource(corsConfigurationSource))
@@ -133,7 +127,8 @@ public class SudarshanSecurityFilterChainAutoConfiguration {
 				csrf.csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler());
 				csrf.requireCsrfProtectionMatcher(csrfMatcher);
 				// Prevent OAuth2ResourceServerConfigurer's default bearer CSRF override
-				// from bypassing CSRF in cookie-session mode or when an HttpSession exists.
+				// from bypassing CSRF in cookie-session mode or when an HttpSession
+				// exists.
 				csrf.addObjectPostProcessor(new ObjectPostProcessor<CsrfFilter>() {
 					@Override
 					public <O extends CsrfFilter> O postProcess(O filter) {
@@ -152,8 +147,7 @@ public class SudarshanSecurityFilterChainAutoConfiguration {
 				}
 			})
 			.headers(SudarshanSecurityHeaders::apply)
-			.exceptionHandling(exceptions -> exceptions
-				.authenticationEntryPoint(entryPoint)
+			.exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(entryPoint)
 				.accessDeniedHandler(accessDeniedHandler))
 			.oauth2ResourceServer(oauth2 -> oauth2
 				.jwt(jwt -> jwt.decoder(jwtDecoder).jwtAuthenticationConverter(jwtAuthenticationConverter))
@@ -164,6 +158,13 @@ public class SudarshanSecurityFilterChainAutoConfiguration {
 		if (rateLimiter != null) {
 			http.addFilterBefore(new RateLimitFilter(rateLimiter, errorResponseWriter),
 					BearerTokenAuthenticationFilter.class);
+		}
+
+		// Register in reverse order because Spring Security's addFilterAfter places each
+		// newly added filter immediately after the anchor filter.
+		List<PostAuthenticationFilter> postFilters = postAuthenticationFilters.orderedStream().toList();
+		for (int i = postFilters.size() - 1; i >= 0; i--) {
+			http.addFilterAfter(postFilters.get(i).filter(), BearerTokenAuthenticationFilter.class);
 		}
 
 		List<AuthorizeHttpRequestsCustomizer> customizers = authorizeCustomizers.orderedStream().toList();

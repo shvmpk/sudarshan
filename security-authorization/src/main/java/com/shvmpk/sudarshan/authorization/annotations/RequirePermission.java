@@ -10,12 +10,13 @@ import java.lang.annotation.Target;
  * Requires the authenticated principal to hold every listed application-defined
  * permission.
  *
- * <p>Permissions are evaluated dynamically through the configured permission
- * registry and grant sources via method security. Missing, unknown, or
- * inapplicable permissions deny. Optional {@link #resource()} and
- * {@link #action()} values identify the requested resource and action; when
- * omitted, the configured method authorization request resolver supplies them
- * from the declaring class and method.</p>
+ * <p>
+ * Permissions are evaluated dynamically through the configured permission registry and
+ * grant sources via method security. Missing, unknown, or inapplicable permissions deny.
+ * Optional {@link #resource()} and {@link #action()} values identify the requested
+ * resource and action; when omitted, the configured method authorization request resolver
+ * supplies them from the declaring class and method.
+ * </p>
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
@@ -39,4 +40,5 @@ public @interface RequirePermission {
 	 * @return action name
 	 */
 	String action() default "";
+
 }

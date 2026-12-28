@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies generated Spring configuration metadata covers every property in
- * the tracked configuration reference and every typed feature property class.
+ * Verifies generated Spring configuration metadata covers every property in the tracked
+ * configuration reference and every typed feature property class.
  */
 class ConfigurationMetadataTest {
 
@@ -121,4 +121,5 @@ class ConfigurationMetadataTest {
 			return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
 		}
 	}
+
 }

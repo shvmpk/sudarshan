@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Verifies fail-closed authorization, validation, and audit behavior of the
- * identity administration executor independently of the web layer.
+ * Verifies fail-closed authorization, validation, and audit behavior of the identity
+ * administration executor independently of the web layer.
  */
 class IdentityAdministrationExecutorTest {
 
@@ -71,8 +71,8 @@ class IdentityAdministrationExecutorTest {
 		assertEquals(AuditOutcome.DENIED, this.events.get(0).outcome());
 
 		this.events.clear();
-		IdentityAdministrationExecutor noResolver = new IdentityAdministrationExecutor(CLIENT,
-				this.allowingCoordinator, null, this.publisher);
+		IdentityAdministrationExecutor noResolver = new IdentityAdministrationExecutor(CLIENT, this.allowingCoordinator,
+				null, this.publisher);
 		assertError(SecurityErrorCode.FORBIDDEN,
 				() -> noResolver.execute(OPERATION, AUTHENTICATION, this.request, null, () -> "never"));
 
@@ -164,10 +164,7 @@ class IdentityAdministrationExecutorTest {
 	}
 
 	private static SudarshanJwtAuthenticationToken authentication() {
-		Jwt jwt = Jwt.withTokenValue("test-token")
-			.header("alg", "RS256")
-			.subject(PRINCIPAL.subject())
-			.build();
+		Jwt jwt = Jwt.withTokenValue("test-token").header("alg", "RS256").subject(PRINCIPAL.subject()).build();
 		return new SudarshanJwtAuthenticationToken(jwt, List.of(), PRINCIPAL);
 	}
 

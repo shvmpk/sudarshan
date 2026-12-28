@@ -18,9 +18,12 @@ import com.shvmpk.sudarshan.authentication.jwt.SudarshanJwtDecoderFactory;
 import com.shvmpk.sudarshan.autoconfigure.config.JwtProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties;
 import com.shvmpk.sudarshan.autoconfigure.config.KeycloakProperties.Client;
+import com.shvmpk.sudarshan.autoconfigure.config.MultitenancyProperties;
 import com.shvmpk.sudarshan.keycloak.jwt.KeycloakAttributeConverter;
 import com.shvmpk.sudarshan.keycloak.jwt.KeycloakGroupConverter;
 import com.shvmpk.sudarshan.keycloak.jwt.KeycloakRoleConverter;
+
+import org.springframework.beans.factory.ObjectProvider;
 
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
@@ -31,10 +34,12 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 /**
  * Basic JWT resource-server validation auto-configuration.
  *
- * <p>Runs after configuration binding/startup validation and before Spring
- * Boot's OAuth2 resource-server auto-configuration, so the framework decoder
- * and claim converters become the secure defaults while remaining
- * replaceable via {@code @ConditionalOnMissingBean}.</p>
+ * <p>
+ * Runs after configuration binding/startup validation and before Spring Boot's OAuth2
+ * resource-server auto-configuration, so the framework decoder and claim converters
+ * become the secure defaults while remaining replaceable via
+ * {@code @ConditionalOnMissingBean}.
+ * </p>
  */
 @AutoConfiguration(after = SudarshanAutoConfiguration.class, before = SudarshanOptionalFeatureAutoConfiguration.class,
 		beforeName = "org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration")
@@ -42,9 +47,9 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 public class SudarshanJwtAutoConfiguration {
 
 	/**
-	 * Framework JWT decoder configured with allowed algorithms, issuer,
-	 * audience, timestamp, required-claim, and token type/use validation.
-	 * Supports multiple configured realms/clients by routing on issuer.
+	 * Framework JWT decoder configured with allowed algorithms, issuer, audience,
+	 * timestamp, required-claim, and token type/use validation. Supports multiple
+	 * configured realms/clients by routing on issuer.
 	 * @param keycloak Keycloak connection settings
 	 * @param jwt JWT validation settings
 	 * @return JWT decoder
@@ -56,8 +61,8 @@ public class SudarshanJwtAutoConfiguration {
 	}
 
 	/**
-	 * Default Keycloak role extractor. Extracts realm roles and client roles
-	 * for configured client identifiers only.
+	 * Default Keycloak role extractor. Extracts realm roles and client roles for
+	 * configured client identifiers only.
 	 * @param keycloak Keycloak client registrations
 	 * @return role converter
 	 */
@@ -78,14 +83,25 @@ public class SudarshanJwtAutoConfiguration {
 	}
 
 	/**
-	 * Default Keycloak attribute extractor copying an explicit safe claim
-	 * allowlist only.
+	 * Default Keycloak attribute extractor copying an explicit safe claim allowlist only.
+	 * When multi-tenancy is enabled with a configured {@code claim-name}, that claim is
+	 * included automatically so token-based tenant resolution and membership validation
+	 * work without overriding the converter bean.
+	 * @param multitenancyProvider optional multi-tenancy properties
 	 * @return attribute converter
 	 */
 	@Bean
 	@ConditionalOnMissingBean(JwtAttributeConverter.class)
-	JwtAttributeConverter keycloakAttributeConverter() {
-		return new KeycloakAttributeConverter();
+	JwtAttributeConverter keycloakAttributeConverter(ObjectProvider<MultitenancyProperties> multitenancyProvider) {
+		List<String> claims = new ArrayList<>(List.of("acr", "amr", "scope"));
+		MultitenancyProperties multitenancy = multitenancyProvider.getIfAvailable();
+		if (multitenancy != null && multitenancy.isEnabled() && !isBlank(multitenancy.getClaimName())) {
+			String tenantClaim = multitenancy.getClaimName().trim();
+			if (!claims.contains(tenantClaim)) {
+				claims.add(tenantClaim);
+			}
+		}
+		return new KeycloakAttributeConverter(claims);
 	}
 
 	/**
@@ -194,4 +210,5 @@ public class SudarshanJwtAutoConfiguration {
 
 	private record Registration(String jwkSetUri, Set<String> audiences) {
 	}
+
 }

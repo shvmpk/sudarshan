@@ -4,8 +4,8 @@ package com.shvmpk.sudarshan.core.ratelimit;
  * Immutable decision returned by a {@link RateLimiter} evaluation.
  *
  * @param allowed whether the request is permitted to proceed
- * @param retryAfterSeconds optional non-negative retry delay in seconds when
- * denied ({@code 0} omits the {@code Retry-After} header)
+ * @param retryAfterSeconds optional non-negative retry delay in seconds when denied
+ * ({@code 0} omits the {@code Retry-After} header)
  */
 public record RateLimitDecision(boolean allowed, long retryAfterSeconds) {
 

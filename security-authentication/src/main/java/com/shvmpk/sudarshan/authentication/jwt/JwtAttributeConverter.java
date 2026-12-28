@@ -5,9 +5,9 @@ import java.util.Map;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * Configurable extractor for identity attributes from an already validated
- * {@link Jwt}. Implementations must read only trusted claims and must not
- * expose tokens, secrets, or sensitive personal data.
+ * Configurable extractor for identity attributes from an already validated {@link Jwt}.
+ * Implementations must read only trusted claims and must not expose tokens, secrets, or
+ * sensitive personal data.
  */
 @FunctionalInterface
 public interface JwtAttributeConverter {
@@ -18,4 +18,5 @@ public interface JwtAttributeConverter {
 	 * @return attributes; an empty map when none apply
 	 */
 	Map<String, Object> convert(Jwt jwt);
+
 }

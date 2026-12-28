@@ -18,8 +18,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies ownership request attributes and fail-closed ownership contributor
- * behavior through the ownership SPI.
+ * Verifies ownership request attributes and fail-closed ownership contributor behavior
+ * through the ownership SPI.
  */
 class OwnershipAuthorizationContributorTest {
 
@@ -51,15 +51,13 @@ class OwnershipAuthorizationContributorTest {
 
 	@Test
 	void abstainsWhenOwnershipIsNotRequired() {
-		OwnershipAuthorizationContributor contributor = new OwnershipAuthorizationContributor(
-				request -> true);
+		OwnershipAuthorizationContributor contributor = new OwnershipAuthorizationContributor(request -> true);
 		AuthorizationRequest request = AuthorizationRequest.builder(ALICE, DOCUMENT, DELETE).build();
 
 		assertFalse(OwnershipAuthorizationAttributes.requiresOwnership(request));
 		AuthorizationDecision decision = contributor.evaluate(request);
 		assertTrue(decision.isAbstained());
-		assertEquals(List.of(OwnershipReasonCodes.OWNERSHIP_REQUIREMENT_NOT_APPLICABLE),
-				decision.reasonCodes());
+		assertEquals(List.of(OwnershipReasonCodes.OWNERSHIP_REQUIREMENT_NOT_APPLICABLE), decision.reasonCodes());
 	}
 
 	@Test
@@ -81,8 +79,7 @@ class OwnershipAuthorizationContributorTest {
 		AuthorizationRequest malformed = AuthorizationRequest.builder(ALICE, DOCUMENT, DELETE)
 			.attribute(OwnershipAuthorizationAttributes.REQUIRE_OWNERSHIP, "not-a-boolean")
 			.build();
-		AuthorizationDecision invalid = new OwnershipAuthorizationContributor(candidate -> true)
-			.evaluate(malformed);
+		AuthorizationDecision invalid = new OwnershipAuthorizationContributor(candidate -> true).evaluate(malformed);
 		assertTrue(invalid.isDenied());
 		assertEquals(List.of(OwnershipReasonCodes.OWNERSHIP_EVALUATION_FAILED), invalid.reasonCodes());
 
@@ -97,8 +94,8 @@ class OwnershipAuthorizationContributorTest {
 		assertThrows(NullPointerException.class, () -> new OwnershipAuthorizationContributor().evaluate(null));
 		assertThrows(NullPointerException.class, () -> OwnershipAuthorizationAttributes.requiredOwnership(null));
 		assertThrows(NullPointerException.class, () -> OwnershipAuthorizationAttributes.requiresOwnership(null));
-		assertFalse(OwnershipAuthorizationAttributes.requiresOwnership(
-				AuthorizationRequest.builder(ALICE, DOCUMENT, DELETE).build()));
+		assertFalse(OwnershipAuthorizationAttributes
+			.requiresOwnership(AuthorizationRequest.builder(ALICE, DOCUMENT, DELETE).build()));
 		assertTrue(OwnershipAuthorizationAttributes.requiresOwnership(ownershipRequest()));
 
 		DefaultAuthorizationCoordinator ownerCoordinator = new DefaultAuthorizationCoordinator(

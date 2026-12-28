@@ -18,67 +18,28 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
  */
 public final class ConfigurationTestSupport {
 
-	public static final List<Class<?>> ALL_PROPERTIES_CLASSES = List.of(
-			SudarshanSecurityProperties.class,
-			ProviderProperties.class,
-			KeycloakProperties.class,
-			KeycloakAdminProperties.class,
-			JwtProperties.class,
-			OAuth2Properties.class,
-			OidcProperties.class,
-			SsoProperties.class,
-			FederationProperties.class,
-			CorsProperties.class,
-			ApiProperties.class,
-			OpenApiProperties.class,
-			AuthorizationProperties.class,
-			RbacProperties.class,
-			GroupsProperties.class,
-			PermissionsProperties.class,
-			AnnotationsProperties.class,
-			AbacProperties.class,
-			IdentityManagementProperties.class,
-			AuditProperties.class,
-			MetricsProperties.class,
-			TracingProperties.class,
-			MfaProperties.class,
-			PolicyProperties.class,
-			MultitenancyProperties.class,
-			OpaIntegrationProperties.class,
-			RedisIntegrationProperties.class);
+	public static final List<Class<?>> ALL_PROPERTIES_CLASSES = List.of(SudarshanSecurityProperties.class,
+			ProviderProperties.class, KeycloakProperties.class, KeycloakAdminProperties.class, JwtProperties.class,
+			OAuth2Properties.class, OidcProperties.class, SsoProperties.class, FederationProperties.class,
+			CorsProperties.class, ApiProperties.class, OpenApiProperties.class, AuthorizationProperties.class,
+			RbacProperties.class, GroupsProperties.class, PermissionsProperties.class, AnnotationsProperties.class,
+			AbacProperties.class, IdentityManagementProperties.class, AuditProperties.class, MetricsProperties.class,
+			TracingProperties.class, MfaProperties.class, PolicyProperties.class, MultitenancyProperties.class,
+			OpaIntegrationProperties.class, RedisIntegrationProperties.class);
 
 	private ConfigurationTestSupport() {
 	}
 
-	@EnableConfigurationProperties({
-			SudarshanSecurityProperties.class,
-			ProviderProperties.class,
-			KeycloakProperties.class,
-			KeycloakAdminProperties.class,
-			JwtProperties.class,
-			OAuth2Properties.class,
-			OidcProperties.class,
-			SsoProperties.class,
-			FederationProperties.class,
-			CorsProperties.class,
-			ApiProperties.class,
-			OpenApiProperties.class,
-			AuthorizationProperties.class,
-			RbacProperties.class,
-			GroupsProperties.class,
-			PermissionsProperties.class,
-			AnnotationsProperties.class,
-			AbacProperties.class,
-			IdentityManagementProperties.class,
-			AuditProperties.class,
-			MetricsProperties.class,
-			TracingProperties.class,
-			MfaProperties.class,
-			PolicyProperties.class,
-			MultitenancyProperties.class,
-			OpaIntegrationProperties.class,
+	@EnableConfigurationProperties({ SudarshanSecurityProperties.class, ProviderProperties.class,
+			KeycloakProperties.class, KeycloakAdminProperties.class, JwtProperties.class, OAuth2Properties.class,
+			OidcProperties.class, SsoProperties.class, FederationProperties.class, CorsProperties.class,
+			ApiProperties.class, OpenApiProperties.class, AuthorizationProperties.class, RbacProperties.class,
+			GroupsProperties.class, PermissionsProperties.class, AnnotationsProperties.class, AbacProperties.class,
+			IdentityManagementProperties.class, AuditProperties.class, MetricsProperties.class, TracingProperties.class,
+			MfaProperties.class, PolicyProperties.class, MultitenancyProperties.class, OpaIntegrationProperties.class,
 			RedisIntegrationProperties.class })
 	public static class AllPropertiesConfiguration {
+
 	}
 
 	static Map<String, Object> allPropertyValues() {
@@ -89,8 +50,7 @@ public final class ConfigurationTestSupport {
 		values.put("enterprise.security.keycloak.server-url", "https://keycloak.example.test");
 		values.put("enterprise.security.keycloak.realm", "customer-realm");
 		values.put("enterprise.security.keycloak.client-id", "customer-api");
-		values.put("enterprise.security.keycloak.issuer-uri",
-				"https://keycloak.example.test/realms/customer-realm");
+		values.put("enterprise.security.keycloak.issuer-uri", "https://keycloak.example.test/realms/customer-realm");
 		values.put("enterprise.security.keycloak.clients[0].realm", "partner-realm");
 		values.put("enterprise.security.keycloak.clients[0].client-id", "partner-api");
 		values.put("enterprise.security.keycloak.clients[0].issuer-uri",
@@ -167,13 +127,13 @@ public final class ConfigurationTestSupport {
 	static Path configurationReference() {
 		Path current = Path.of("").toAbsolutePath();
 		while (current != null) {
-			Path candidate = current.resolve("docs/Configuration-Reference.md");
+			Path candidate = current.resolve("docs/configuration.md");
 			if (Files.isRegularFile(candidate)) {
 				return candidate;
 			}
 			current = current.getParent();
 		}
-		throw new IllegalStateException("docs/Configuration-Reference.md not found from working directory");
+		throw new IllegalStateException("docs/configuration.md not found from working directory");
 	}
 
 	static String readConfigurationReference() {
@@ -195,8 +155,7 @@ public final class ConfigurationTestSupport {
 
 	static List<String> documentedPropertyTableNames(String document) {
 		String section = section(document, "## 2. Complete Property Reference", "## 3. Enumerated Values");
-		Matcher matcher = Pattern.compile("(?m)^\\| `(enterprise\\.security\\.[^`]+)` \\|")
-			.matcher(section);
+		Matcher matcher = Pattern.compile("(?m)^\\| `(enterprise\\.security\\.[^`]+)` \\|").matcher(section);
 		List<String> names = new ArrayList<>();
 		while (matcher.find()) {
 			names.add(matcher.group(1));
@@ -209,8 +168,8 @@ public final class ConfigurationTestSupport {
 
 	static Map<String, PropertyRow> documentedPropertyRows(String document) {
 		String section = section(document, "## 2. Complete Property Reference", "## 3. Enumerated Values");
-		Matcher matcher = Pattern.compile(
-				"(?m)^\\| `(enterprise\\.security\\.[^`]+)` \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\|$")
+		Matcher matcher = Pattern
+			.compile("(?m)^\\| `(enterprise\\.security\\.[^`]+)` \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\| ([^|]+) \\|$")
 			.matcher(section);
 		Map<String, PropertyRow> rows = new LinkedHashMap<>();
 		while (matcher.find()) {
@@ -224,4 +183,5 @@ public final class ConfigurationTestSupport {
 	static String unquoteCode(String value) {
 		return value.replace("`", "").trim();
 	}
+
 }

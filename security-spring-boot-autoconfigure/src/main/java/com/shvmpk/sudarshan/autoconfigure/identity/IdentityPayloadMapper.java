@@ -25,9 +25,9 @@ import com.shvmpk.sudarshan.core.identity.UserRegistrationRequest;
 import com.shvmpk.sudarshan.core.identity.UserSearchQuery;
 
 /**
- * Converts validated HTTP payloads into immutable identity administration
- * models. Validation failures map to the safe {@code VALIDATION_FAILED}
- * contract without echoing supplied values.
+ * Converts validated HTTP payloads into immutable identity administration models.
+ * Validation failures map to the safe {@code VALIDATION_FAILED} contract without echoing
+ * supplied values.
  */
 public final class IdentityPayloadMapper {
 
@@ -63,8 +63,9 @@ public final class IdentityPayloadMapper {
 		if (payload == null) {
 			return UserMetadata.empty();
 		}
-		return convert(() -> new UserMetadata(payload.attributes() == null ? Map.<String, List<String>>of()
-				: payload.attributes(), payload.requiredActions() == null ? Set.of() : payload.requiredActions()));
+		return convert(() -> new UserMetadata(
+				payload.attributes() == null ? Map.<String, List<String>>of() : payload.attributes(),
+				payload.requiredActions() == null ? Set.of() : payload.requiredActions()));
 	}
 
 	public static RoleDefinition toRoleDefinition(RoleDefinitionPayload payload) {

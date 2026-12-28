@@ -3,8 +3,10 @@ package com.shvmpk.sudarshan.autoconfigure.validation;
 /**
  * Sanitized configuration validation messages.
  *
- * <p>Messages identify property names, valid values, and remediation only.
- * They never interpolate credentials, URLs, tokens, or user-supplied values.</p>
+ * <p>
+ * Messages identify property names, valid values, and remediation only. They never
+ * interpolate credentials, URLs, tokens, or user-supplied values.
+ * </p>
  */
 public final class ValidationMessages {
 
@@ -116,4 +118,5 @@ public final class ValidationMessages {
 	public static final String AUDIT_ASYNC_REQUIRES_AUDIT_ENABLED = "enterprise.security.audit.async=true requires enterprise.security.audit.enabled=true";
 
 	public static final String FEATURE_MODULE_CLASS_MISSING_TEMPLATE = "{feature} cannot start because {property}=true requires module {module} and class {className}, which are absent from the classpath; add module {module} or disable {property}";
+
 }

@@ -3,8 +3,10 @@ package com.shvmpk.sudarshan.authorization.annotations;
 /**
  * Safe, non-sensitive reason codes for authorization annotation evaluation.
  *
- * <p>Annotation values, method names, and principal data are never
- * interpolated into reason codes.</p>
+ * <p>
+ * Annotation values, method names, and principal data are never interpolated into reason
+ * codes.
+ * </p>
  */
 public final class AnnotationReasonCodes {
 
@@ -25,4 +27,5 @@ public final class AnnotationReasonCodes {
 
 	private AnnotationReasonCodes() {
 	}
+
 }

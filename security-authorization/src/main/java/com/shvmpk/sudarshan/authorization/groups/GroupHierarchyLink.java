@@ -6,13 +6,15 @@ import java.util.Optional;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * Immutable group hierarchy implication: holding {@link #group()} also grants
- * membership in {@link #impliedGroup()}.
+ * Immutable group hierarchy implication: holding {@link #group()} also grants membership
+ * in {@link #impliedGroup()}.
  *
- * <p>Hierarchy links model nested groups and group inheritance independently
- * of group names; slash-delimited paths additionally inherit their parent
- * paths automatically. Evaluators handle cycles safely. An optional tenant
- * restricts the implication to that tenant context.</p>
+ * <p>
+ * Hierarchy links model nested groups and group inheritance independently of group names;
+ * slash-delimited paths additionally inherit their parent paths automatically. Evaluators
+ * handle cycles safely. An optional tenant restricts the implication to that tenant
+ * context.
+ * </p>
  */
 public final class GroupHierarchyLink {
 
@@ -83,4 +85,5 @@ public final class GroupHierarchyLink {
 		return "GroupHierarchyLink[group=" + group + ", impliedGroup=" + impliedGroup + ", tenant="
 				+ tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

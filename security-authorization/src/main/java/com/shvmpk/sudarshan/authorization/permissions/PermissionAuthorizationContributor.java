@@ -14,17 +14,17 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 import com.shvmpk.sudarshan.core.authorization.Permission;
 
 /**
- * Permission {@link AuthorizationContributor} evaluating application-defined
- * permissions through a versioned permission registry and trusted permission
- * grant sources.
+ * Permission {@link AuthorizationContributor} evaluating application-defined permissions
+ * through a versioned permission registry and trusted permission grant sources.
  *
- * <p>Requests may carry explicit required permissions or rely on the registry
- * resolving permissions from the requested resource and action. Every required
- * permission must be defined for the request tenant/application scope and must
- * apply to the requested resource and action; unknown or inapplicable
- * permissions deny. Grants are resolved from trusted sources such as role
- * mappings, group mappings, or application-provided grant sources. Missing,
- * invalid, or failing sources deny rather than abstain into an allow.</p>
+ * <p>
+ * Requests may carry explicit required permissions or rely on the registry resolving
+ * permissions from the requested resource and action. Every required permission must be
+ * defined for the request tenant/application scope and must apply to the requested
+ * resource and action; unknown or inapplicable permissions deny. Grants are resolved from
+ * trusted sources such as role mappings, group mappings, or application-provided grant
+ * sources. Missing, invalid, or failing sources deny rather than abstain into an allow.
+ * </p>
  */
 public final class PermissionAuthorizationContributor implements AuthorizationContributor {
 
@@ -41,8 +41,7 @@ public final class PermissionAuthorizationContributor implements AuthorizationCo
 	}
 
 	/**
-	 * Creates a contributor combining the registry with trusted permission
-	 * grant sources.
+	 * Creates a contributor combining the registry with trusted permission grant sources.
 	 * @param registry permission registry
 	 * @param permissionSources additional trusted permission sources
 	 */
@@ -66,8 +65,8 @@ public final class PermissionAuthorizationContributor implements AuthorizationCo
 			var requestApplicationId = request.applicationId();
 			Set<Permission> required = new LinkedHashSet<>(request.requiredPermissions());
 			if (required.isEmpty()) {
-				required.addAll(snapshot.resolve(request.resource(), request.action(), requestTenant,
-						requestApplicationId));
+				required.addAll(
+						snapshot.resolve(request.resource(), request.action(), requestTenant, requestApplicationId));
 			}
 			if (required.isEmpty()) {
 				return AuthorizationDecision.abstain(PermissionReasonCodes.PERMISSION_REQUIREMENT_NOT_APPLICABLE);

@@ -15,17 +15,23 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
  * Immutable identity information established by the framework after a trusted
  * authentication has succeeded.
  *
- * <p>This context represents an authenticated principal only. Anonymous
- * requests are not represented as an authenticated context and remain denied
- * by default.</p>
+ * <p>
+ * This context represents an authenticated principal only. Anonymous requests are not
+ * represented as an authenticated context and remain denied by default.
+ * </p>
  */
 public final class AuthenticationContext {
 
 	private final String subject;
+
 	private final Optional<String> issuer;
+
 	private final Optional<String> clientId;
+
 	private final Set<String> roles;
+
 	private final Set<String> groups;
+
 	private final Map<String, Object> attributes;
 
 	private AuthenticationContext(Builder builder) {
@@ -77,12 +83,8 @@ public final class AuthenticationContext {
 		if (!(other instanceof AuthenticationContext that)) {
 			return false;
 		}
-		return subject.equals(that.subject)
-				&& issuer.equals(that.issuer)
-				&& clientId.equals(that.clientId)
-				&& roles.equals(that.roles)
-				&& groups.equals(that.groups)
-				&& attributes.equals(that.attributes);
+		return subject.equals(that.subject) && issuer.equals(that.issuer) && clientId.equals(that.clientId)
+				&& roles.equals(that.roles) && groups.equals(that.groups) && attributes.equals(that.attributes);
 	}
 
 	@Override
@@ -92,20 +94,23 @@ public final class AuthenticationContext {
 
 	@Override
 	public String toString() {
-		return "AuthenticationContext[subject=<redacted>, issuer=" + issuer.orElse("none")
-				+ ", clientId=" + clientId.orElse("none")
-				+ ", roles=" + roles.size()
-				+ ", groups=" + groups.size()
-				+ ", attributes=" + attributes.size() + "]";
+		return "AuthenticationContext[subject=<redacted>, issuer=" + issuer.orElse("none") + ", clientId="
+				+ clientId.orElse("none") + ", roles=" + roles.size() + ", groups=" + groups.size() + ", attributes="
+				+ attributes.size() + "]";
 	}
 
 	public static final class Builder {
 
 		private final String subject;
+
 		private String issuer;
+
 		private String clientId;
+
 		private final Set<String> roles = new LinkedHashSet<>();
+
 		private final Set<String> groups = new LinkedHashSet<>();
+
 		private final Map<String, Object> attributes = new LinkedHashMap<>();
 
 		private Builder(String subject) {
@@ -162,5 +167,7 @@ public final class AuthenticationContext {
 		public AuthenticationContext build() {
 			return new AuthenticationContext(this);
 		}
+
 	}
+
 }

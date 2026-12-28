@@ -9,6 +9,5 @@ import jakarta.validation.constraints.Size;
  * @param name role name
  * @param description optional role description
  */
-public record RoleDefinitionPayload(@NotBlank @Size(max = 255) String name,
-		@Size(max = 1024) String description) {
+public record RoleDefinitionPayload(@NotBlank @Size(max = 255) String name, @Size(max = 1024) String description) {
 }

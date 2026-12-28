@@ -11,8 +11,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies the Compose smoke hook builds deterministic commands and resolves
- * its default assets without invoking Docker.
+ * Verifies the Compose smoke hook builds deterministic commands and resolves its default
+ * assets without invoking Docker.
  */
 class ComposeSmokeHooksTest {
 

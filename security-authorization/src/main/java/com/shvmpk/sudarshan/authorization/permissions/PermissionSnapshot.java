@@ -19,11 +19,12 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 /**
  * Immutable snapshot of application-defined permission definitions.
  *
- * <p>Every registry mutation publishes a new snapshot with an incremented
- * revision. Effective definition scoping and resource/action resolutions are
- * cached per snapshot, so a definition change can never reuse stale derived
- * results. Within a snapshot, at most one definition may exist for the same
- * permission and scope.</p>
+ * <p>
+ * Every registry mutation publishes a new snapshot with an incremented revision.
+ * Effective definition scoping and resource/action resolutions are cached per snapshot,
+ * so a definition change can never reuse stale derived results. Within a snapshot, at
+ * most one definition may exist for the same permission and scope.
+ * </p>
  */
 public final class PermissionSnapshot {
 
@@ -68,8 +69,8 @@ public final class PermissionSnapshot {
 	}
 
 	/**
-	 * Returns the effective definitions for the request scope after applying
-	 * scope override precedence.
+	 * Returns the effective definitions for the request scope after applying scope
+	 * override precedence.
 	 * @param requestTenant optional request tenant
 	 * @param requestApplicationId optional request application identifier
 	 * @return immutable effective definitions keyed by permission
@@ -100,8 +101,8 @@ public final class PermissionSnapshot {
 	}
 
 	/**
-	 * Returns whether a permission is defined and applies to the requested
-	 * resource and action in the request scope.
+	 * Returns whether a permission is defined and applies to the requested resource and
+	 * action in the request scope.
 	 * @param permission permission identifier
 	 * @param resource requested resource
 	 * @param action requested action
@@ -119,8 +120,8 @@ public final class PermissionSnapshot {
 	}
 
 	/**
-	 * Resolves the effective permissions mapped to the requested resource and
-	 * action for the request scope.
+	 * Resolves the effective permissions mapped to the requested resource and action for
+	 * the request scope.
 	 * @param resource requested resource
 	 * @param action requested action
 	 * @param requestTenant optional request tenant
@@ -156,8 +157,8 @@ public final class PermissionSnapshot {
 		return Collections.unmodifiableMap(new LinkedHashMap<>(effective));
 	}
 
-	private Set<Permission> resolvePermissions(Resource resource, Action action,
-			Optional<TenantContext> requestTenant, Optional<String> requestApplicationId) {
+	private Set<Permission> resolvePermissions(Resource resource, Action action, Optional<TenantContext> requestTenant,
+			Optional<String> requestApplicationId) {
 		Set<Permission> resolved = new LinkedHashSet<>();
 		for (PermissionDefinition definition : effectiveDefinitions(requestTenant, requestApplicationId).values()) {
 			if (definition.matches(resource, action)) {
@@ -175,8 +176,7 @@ public final class PermissionSnapshot {
 			Objects.requireNonNull(definition, "definition element must not be null");
 			DefinitionKey key = DefinitionKey.of(definition);
 			if (!keys.add(key)) {
-				throw new IllegalArgumentException(
-						"duplicate permission definition for the same permission and scope");
+				throw new IllegalArgumentException("duplicate permission definition for the same permission and scope");
 			}
 			copy.add(definition);
 		}

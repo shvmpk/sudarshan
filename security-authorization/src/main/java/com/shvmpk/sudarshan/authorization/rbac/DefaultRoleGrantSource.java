@@ -10,10 +10,11 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 /**
  * Default trusted role-grant source.
  *
- * <p>When the request carries explicit trusted role grants (for example
- * realm/client roles extracted from a validated JWT), those grants are used.
- * Otherwise the flat roles on the authenticated {@code AuthenticationContext}
- * are treated as configured roles.</p>
+ * <p>
+ * When the request carries explicit trusted role grants (for example realm/client roles
+ * extracted from a validated JWT), those grants are used. Otherwise the flat roles on the
+ * authenticated {@code AuthenticationContext} are treated as configured roles.
+ * </p>
  */
 public final class DefaultRoleGrantSource implements RoleGrantSource {
 
@@ -30,4 +31,5 @@ public final class DefaultRoleGrantSource implements RoleGrantSource {
 		}
 		return List.copyOf(grants);
 	}
+
 }

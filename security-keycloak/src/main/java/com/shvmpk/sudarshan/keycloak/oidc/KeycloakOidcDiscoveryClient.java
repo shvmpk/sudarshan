@@ -20,8 +20,10 @@ import tools.jackson.databind.json.JsonMapper;
  * Discovers and validates Keycloak OpenID Connect realm metadata via Spring
  * {@link RestClient}.
  *
- * <p>Performs strict issuer equality verification so discovery responses cannot
- * redirect token or JWK exchanges to an untrusted issuer.</p>
+ * <p>
+ * Performs strict issuer equality verification so discovery responses cannot redirect
+ * token or JWK exchanges to an untrusted issuer.
+ * </p>
  */
 public class KeycloakOidcDiscoveryClient {
 
@@ -123,8 +125,8 @@ public class KeycloakOidcDiscoveryClient {
 	private static void validateHttpUri(URI uri) {
 		String scheme = uri.getScheme();
 		if (!uri.isAbsolute() || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))
-				|| uri.getHost() == null || uri.getHost().isBlank()
-				|| uri.getRawUserInfo() != null || uri.getRawFragment() != null) {
+				|| uri.getHost() == null || uri.getHost().isBlank() || uri.getRawUserInfo() != null
+				|| uri.getRawFragment() != null) {
 			throw new IllegalArgumentException("Discovery endpoint must be an absolute http(s) URI");
 		}
 	}

@@ -28,13 +28,14 @@ import org.springframework.web.util.UriUtils;
 /**
  * Internal HTTP transport for Keycloak Admin REST calls.
  *
- * <p>Acquires and caches a short-lived service-account token using Client
- * Credentials against the configured realm, retries once on a 401 response,
- * encodes all path and query values, and maps provider failures to safe
- * {@link SudarshanException} codes without exposing credentials, tokens, or
- * provider error bodies.</p>
+ * <p>
+ * Acquires and caches a short-lived service-account token using Client Credentials
+ * against the configured realm, retries once on a 401 response, encodes all path and
+ * query values, and maps provider failures to safe {@link SudarshanException} codes
+ * without exposing credentials, tokens, or provider error bodies.
+ * </p>
  */
-final class KeycloakAdminTransport {
+public final class KeycloakAdminTransport {
 
 	private static final long TOKEN_REFRESH_SKEW_SECONDS = 30L;
 
@@ -72,12 +73,21 @@ final class KeycloakAdminTransport {
 			throw new IllegalArgumentException("clientSecret must not contain control characters");
 		}
 		URI tokenEndpoint = URI.create(normalizedServerUri + "/realms/"
-				+ UriUtils.encodePathSegment(this.realm, StandardCharsets.UTF_8)
-				+ "/protocol/openid-connect/token");
+				+ UriUtils.encodePathSegment(this.realm, StandardCharsets.UTF_8) + "/protocol/openid-connect/token");
 		this.tokenRegistration = new OAuth2ClientRegistration("keycloak-admin", tokenEndpoint, tokenEndpoint,
 				tokenEndpoint, null, null, normalizedClientId, clientSecret,
 				OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC, Set.of());
 		this.tokenClient = new RestClientOAuth2TokenClient(this.restClient);
+	}
+
+	/**
+	 * Executes a POST with no body against encoded path segments under the configured
+	 * realm (used for session termination endpoints).
+	 * @param pathSegments path segments beneath {@code /realms/{realm}}
+	 */
+	public void postNoContent(List<String> pathSegments) {
+		Objects.requireNonNull(pathSegments, "pathSegments must not be null");
+		execute(HttpMethod.POST, pathSegments, Map.of(), null, false);
 	}
 
 	TransportResponse execute(HttpMethod method, List<String> pathSegments, Map<String, String> queryParameters,
@@ -94,8 +104,7 @@ final class KeycloakAdminTransport {
 				if (jsonBody != null) {
 					request.contentType(JSON);
 				}
-				ResponseEntity<String> response = ((jsonBody == null) ? request : request.body(jsonBody))
-					.retrieve()
+				ResponseEntity<String> response = ((jsonBody == null) ? request : request.body(jsonBody)).retrieve()
 					.toEntity(String.class);
 				if (!response.getStatusCode().is2xxSuccessful()) {
 					throw new SudarshanException(SecurityErrorCode.INTEGRATION_UNAVAILABLE);
@@ -213,7 +222,8 @@ final class KeycloakAdminTransport {
 		if (!uri.isAbsolute() || (!"https".equalsIgnoreCase(scheme) && !"http".equalsIgnoreCase(scheme))
 				|| uri.getHost() == null || uri.getHost().isBlank() || uri.getRawUserInfo() != null
 				|| uri.getRawQuery() != null || uri.getRawFragment() != null) {
-			throw new IllegalArgumentException(field + " must be an absolute http(s) URI without credentials, query, or fragment");
+			throw new IllegalArgumentException(
+					field + " must be an absolute http(s) URI without credentials, query, or fragment");
 		}
 		return uri;
 	}

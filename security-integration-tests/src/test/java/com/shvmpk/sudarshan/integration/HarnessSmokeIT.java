@@ -10,8 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Integration-profile smoke test proving the Failsafe/tagged-integration
- * wiring and Testcontainers test dependencies are on the test classpath.
+ * Integration-profile smoke test proving the Failsafe/tagged-integration wiring and
+ * Testcontainers test dependencies are on the test classpath.
  */
 @Tag("integration")
 class HarnessSmokeIT {

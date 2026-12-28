@@ -7,8 +7,10 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable request metadata passed to a {@link RateLimiter} integration.
  *
- * <p>Tokens, credentials, cookies, and query strings are intentionally excluded
- * so rate-limiter implementations never receive sensitive request secrets.</p>
+ * <p>
+ * Tokens, credentials, cookies, and query strings are intentionally excluded so
+ * rate-limiter implementations never receive sensitive request secrets.
+ * </p>
  */
 public final class RateLimitRequest {
 
@@ -45,9 +47,9 @@ public final class RateLimitRequest {
 
 	@Override
 	public String toString() {
-		return "RateLimitRequest[method=" + method + ", path=" + path
-				+ ", remoteAddress=" + (remoteAddress.isPresent() ? "<present>" : "none")
-				+ ", correlationId=" + correlationId.orElse("none") + "]";
+		return "RateLimitRequest[method=" + method + ", path=" + path + ", remoteAddress="
+				+ (remoteAddress.isPresent() ? "<present>" : "none") + ", correlationId=" + correlationId.orElse("none")
+				+ "]";
 	}
 
 }

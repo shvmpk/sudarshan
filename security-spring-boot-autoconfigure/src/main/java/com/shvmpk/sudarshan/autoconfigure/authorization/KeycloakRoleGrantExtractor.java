@@ -16,15 +16,15 @@ import com.shvmpk.sudarshan.keycloak.jwt.KeycloakClaimNames;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * Resolves RBAC role grants with realm/client provenance from a validated
- * Keycloak JWT for roles already accepted into the authenticated
- * {@link AuthenticationContext}.
+ * Resolves RBAC role grants with realm/client provenance from a validated Keycloak JWT
+ * for roles already accepted into the authenticated {@link AuthenticationContext}.
  *
- * <p>Only roles present in the authentication context are granted: JWT claims
- * restore provenance for realm roles and configured clients' client roles,
- * while flat roles not present in those claims are treated as configured
- * roles. Roles from unconfigured clients and malformed claim entries are
- * ignored.</p>
+ * <p>
+ * Only roles present in the authentication context are granted: JWT claims restore
+ * provenance for realm roles and configured clients' client roles, while flat roles not
+ * present in those claims are treated as configured roles. Roles from unconfigured
+ * clients and malformed claim entries are ignored.
+ * </p>
  */
 public final class KeycloakRoleGrantExtractor {
 
@@ -116,4 +116,5 @@ public final class KeycloakRoleGrantExtractor {
 		}
 		return roles;
 	}
+
 }

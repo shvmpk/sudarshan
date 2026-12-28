@@ -7,9 +7,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Small business controller in the minimal test consumer. Uses standard Spring
- * Security types only, so it proves the framework authentication integration
- * without relying on optional modules or custom security wiring.
+ * Small business controller in the minimal test consumer. Uses standard Spring Security
+ * types only, so it proves the framework authentication integration without relying on
+ * optional modules or custom security wiring.
  */
 @RestController
 class MinimalBasicController {

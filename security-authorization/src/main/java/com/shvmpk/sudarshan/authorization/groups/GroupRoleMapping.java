@@ -9,9 +9,10 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 /**
  * Immutable group-to-role mapping with optional tenant scope.
  *
- * <p>Applications define all group and role identifiers; the framework
- * hardcodes none. A tenant-scoped mapping applies only when the request
- * tenant matches.</p>
+ * <p>
+ * Applications define all group and role identifiers; the framework hardcodes none. A
+ * tenant-scoped mapping applies only when the request tenant matches.
+ * </p>
  */
 public final class GroupRoleMapping {
 
@@ -82,4 +83,5 @@ public final class GroupRoleMapping {
 		return "GroupRoleMapping[group=" + group + ", role=" + role + ", tenant="
 				+ tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

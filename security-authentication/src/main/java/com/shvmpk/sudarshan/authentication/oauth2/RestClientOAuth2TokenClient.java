@@ -27,10 +27,12 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Spring {@link RestClient}-backed {@link OAuth2TokenClient}.
  *
- * <p>Never logs or embeds tokens, client secrets, or raw IdP error bodies in
- * thrown exceptions. Uses bounded connect/read timeouts and supports only
- * Authorization Code + PKCE, Client Credentials, Refresh Token, RFC 7009
- * revocation, and OIDC back-channel logout.</p>
+ * <p>
+ * Never logs or embeds tokens, client secrets, or raw IdP error bodies in thrown
+ * exceptions. Uses bounded connect/read timeouts and supports only Authorization Code +
+ * PKCE, Client Credentials, Refresh Token, RFC 7009 revocation, and OIDC back-channel
+ * logout.
+ * </p>
  */
 public class RestClientOAuth2TokenClient implements OAuth2TokenClient {
 
@@ -142,8 +144,8 @@ public class RestClientOAuth2TokenClient implements OAuth2TokenClient {
 		executePost(endpoint, registration, form, false);
 	}
 
-	private String executePost(URI endpoint, OAuth2ClientRegistration registration,
-			MultiValueMap<String, String> form, boolean expectBody) {
+	private String executePost(URI endpoint, OAuth2ClientRegistration registration, MultiValueMap<String, String> form,
+			boolean expectBody) {
 		applyClientAuthentication(registration, form);
 		RestClient.RequestBodySpec request = this.restClient.post()
 			.uri(endpoint)
@@ -203,13 +205,9 @@ public class RestClientOAuth2TokenClient implements OAuth2TokenClient {
 			if (expiresIn < 0L) {
 				expiresIn = 0L;
 			}
-			return new OAuth2TokenResponse(
-					accessToken,
-					tokenType,
-					expiresIn,
+			return new OAuth2TokenResponse(accessToken, tokenType, expiresIn,
 					Optional.ofNullable(textOrNull(json, "refresh_token")),
-					Optional.ofNullable(textOrNull(json, "id_token")),
-					Optional.ofNullable(textOrNull(json, "scope")));
+					Optional.ofNullable(textOrNull(json, "id_token")), Optional.ofNullable(textOrNull(json, "scope")));
 		}
 		catch (JacksonException ex) {
 			throw new SudarshanException(SecurityErrorCode.INTEGRATION_UNAVAILABLE);

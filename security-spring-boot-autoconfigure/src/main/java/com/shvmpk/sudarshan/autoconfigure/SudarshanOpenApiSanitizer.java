@@ -13,26 +13,18 @@ import io.swagger.v3.oas.models.media.Schema;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 
 /**
- * SpringDoc {@link OpenApiCustomizer} that removes internal paths, internal
- * schemas, and sensitive credential/token schema properties.
+ * SpringDoc {@link OpenApiCustomizer} that removes internal paths, internal schemas, and
+ * sensitive credential/token schema properties.
  *
- * <p>Kept in its own top-level class so Swagger/SpringDoc types are never
- * referenced during auto-configuration introspection when SpringDoc is absent.</p>
+ * <p>
+ * Kept in its own top-level class so Swagger/SpringDoc types are never referenced during
+ * auto-configuration introspection when SpringDoc is absent.
+ * </p>
  */
 final class SudarshanOpenApiSanitizer implements OpenApiCustomizer {
 
-	private static final Set<String> SENSITIVE_PROPERTY_NAMES = Set.of(
-			"password",
-			"clientsecret",
-			"secret",
-			"accesstoken",
-			"refreshtoken",
-			"idtoken",
-			"token",
-			"credential",
-			"credentials",
-			"privatekey",
-			"apikey");
+	private static final Set<String> SENSITIVE_PROPERTY_NAMES = Set.of("password", "clientsecret", "secret",
+			"accesstoken", "refreshtoken", "idtoken", "token", "credential", "credentials", "privatekey", "apikey");
 
 	@Override
 	@SuppressWarnings("rawtypes")
@@ -68,11 +60,8 @@ final class SudarshanOpenApiSanitizer implements OpenApiCustomizer {
 	}
 
 	private static boolean isInternalPath(String path) {
-		return path != null && (path.equals("/error")
-				|| path.equals("/internal")
-				|| path.startsWith("/internal/")
-				|| path.equals("/actuator")
-				|| path.startsWith("/actuator/"));
+		return path != null && (path.equals("/error") || path.equals("/internal") || path.startsWith("/internal/")
+				|| path.equals("/actuator") || path.startsWith("/actuator/"));
 	}
 
 	private static boolean isInternalSchema(String schemaName) {

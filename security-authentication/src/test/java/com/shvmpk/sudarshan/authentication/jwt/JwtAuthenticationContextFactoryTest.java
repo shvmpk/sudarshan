@@ -45,9 +45,8 @@ class JwtAuthenticationContextFactoryTest {
 		};
 		JwtAttributeConverter secondAttributes = token -> null;
 
-		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(
-				List.of(firstRoles, secondRoles), List.of(firstGroups, secondGroups),
-				List.of(firstAttributes, secondAttributes));
+		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(List.of(firstRoles, secondRoles),
+				List.of(firstGroups, secondGroups), List.of(firstAttributes, secondAttributes));
 		AuthenticationContext context = factory.convert(jwt);
 
 		assertEquals("alice", context.subject());
@@ -90,8 +89,7 @@ class JwtAuthenticationContextFactoryTest {
 
 	@Test
 	void rejectsMissingOrBlankSubjectAndNullToken() {
-		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(List.of(), List.of(),
-				List.of());
+		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(List.of(), List.of(), List.of());
 		Jwt blankSubject = Jwt.withTokenValue("raw-token-value").header("typ", "JWT").subject(" ").build();
 		Jwt missingSubject = Jwt.withTokenValue("raw-token-value").header("typ", "JWT").claim("scope", "read").build();
 
@@ -126,4 +124,5 @@ class JwtAuthenticationContextFactoryTest {
 		assertThrows(NullPointerException.class, () -> new JwtAuthenticationContextFactory(List.of(role),
 				List.of(group), Arrays.asList(attribute, null)));
 	}
+
 }

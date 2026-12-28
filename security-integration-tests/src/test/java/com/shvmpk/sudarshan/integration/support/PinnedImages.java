@@ -6,9 +6,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Finalized, explicitly pinned container image baseline shared by integration
- * and Compose tests. Tags must never float to {@code latest} or a major-only
- * tag.
+ * Finalized, explicitly pinned container image baseline shared by integration and Compose
+ * tests. Tags must never float to {@code latest} or a major-only tag.
  */
 public final class PinnedImages {
 
@@ -33,7 +32,6 @@ public final class PinnedImages {
 
 	/**
 	 * Returns the pinned image baseline keyed by service role.
-	 *
 	 * @return immutable role-to-image map
 	 */
 	public static Map<String, String> byRole() {

@@ -8,8 +8,10 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable application-defined role identity with trusted provenance.
  *
- * <p>No role names are predefined by the framework. Narrow tenant or
- * permission scoping is carried by the surrounding models.</p>
+ * <p>
+ * No role names are predefined by the framework. Narrow tenant or permission scoping is
+ * carried by the surrounding models.
+ * </p>
  */
 public final class Role {
 
@@ -51,8 +53,7 @@ public final class Role {
 	 */
 	public static Role client(String clientId, String name) {
 		Objects.requireNonNull(clientId, "clientId must not be null");
-		return new Role(name, RoleScope.CLIENT,
-				Optional.of(ImmutableData.requireText(clientId, "clientId", 512)));
+		return new Role(name, RoleScope.CLIENT, Optional.of(ImmutableData.requireText(clientId, "clientId", 512)));
 	}
 
 	/**
@@ -105,4 +106,5 @@ public final class Role {
 	public String toString() {
 		return "Role[name=" + name + ", scope=" + scope + ", clientId=" + clientId.orElse("none") + "]";
 	}
+
 }

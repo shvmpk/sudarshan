@@ -18,74 +18,76 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * JWT validation settings bound from {@code enterprise.security.jwt.*}.
  *
- * <p>Validation is deny-by-default and secure-by-default: only asymmetric
- * JWS signature algorithms listed in {@code allowed-algorithms} are accepted,
- * issuer and audience validation cannot be disabled, and clock skew is
- * bounded. Values are validated with the always-active Basic group so startup
- * fails before any decoder bean is created when settings are unsafe.</p>
+ * <p>
+ * Validation is deny-by-default and secure-by-default: only asymmetric JWS signature
+ * algorithms listed in {@code allowed-algorithms} are accepted, issuer and audience
+ * validation cannot be disabled, and clock skew is bounded. Values are validated with the
+ * always-active Basic group so startup fails before any decoder bean is created when
+ * settings are unsafe.
+ * </p>
  */
 @ConfigurationProperties(prefix = "enterprise.security.jwt")
 public class JwtProperties {
 
-	private static final Set<String> ALLOWED_SIGNATURE_ALGORITHMS = Set.of(
-			"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512");
+	private static final Set<String> ALLOWED_SIGNATURE_ALGORITHMS = Set.of("RS256", "RS384", "RS512", "PS256", "PS384",
+			"PS512", "ES256", "ES384", "ES512");
 
 	private static final Duration MAX_CLOCK_SKEW = Duration.ofMinutes(5);
 
 	/**
-	 * Validates the token issuer against the configured issuer. This is a
-	 * locked Basic protection and cannot be disabled.
+	 * Validates the token issuer against the configured issuer. This is a locked Basic
+	 * protection and cannot be disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.JWT_VALIDATE_ISSUER_LOCKED)
 	private boolean validateIssuer = true;
 
 	/**
-	 * Validates the token audience against the configured client/audience.
-	 * This is a locked Basic protection and cannot be disabled.
+	 * Validates the token audience against the configured client/audience. This is a
+	 * locked Basic protection and cannot be disabled.
 	 */
 	@AssertTrue(groups = ValidationGroups.Basic.class, message = ValidationMessages.JWT_VALIDATE_AUDIENCE_LOCKED)
 	private boolean validateAudience = true;
 
 	/**
-	 * Allowed JWS signature algorithm names. Defaults to {@code RS256}.
-	 * {@code none} and shared-secret HMAC algorithms are never allowed.
+	 * Allowed JWS signature algorithm names. Defaults to {@code RS256}. {@code none} and
+	 * shared-secret HMAC algorithms are never allowed.
 	 */
 	private List<String> allowedAlgorithms = new ArrayList<>(List.of("RS256"));
 
 	/**
-	 * Optional explicit JWK Set URI. When omitted, the decoder resolves the
-	 * JWK Set URI through OIDC discovery at the configured issuer.
+	 * Optional explicit JWK Set URI. When omitted, the decoder resolves the JWK Set URI
+	 * through OIDC discovery at the configured issuer.
 	 */
 	private String jwkSetUri;
 
 	/**
-	 * Maximum accepted clock skew when validating time-based claims. Defaults
-	 * to 30 seconds and must be between zero and five minutes.
+	 * Maximum accepted clock skew when validating time-based claims. Defaults to 30
+	 * seconds and must be between zero and five minutes.
 	 */
 	private Duration clockSkew = Duration.ofSeconds(30);
 
 	/**
-	 * Claim names that must be present and non-empty in every access token.
-	 * Defaults to {@code sub} and {@code exp}; both are always required.
+	 * Claim names that must be present and non-empty in every access token. Defaults to
+	 * {@code sub} and {@code exp}; both are always required.
 	 */
 	private List<String> requiredClaims = new ArrayList<>(List.of("sub", "exp"));
 
 	/**
-	 * Allowed JOSE header {@code typ} values. Defaults to {@code JWT} and
-	 * {@code at+jwt}; a missing header type is rejected.
+	 * Allowed JOSE header {@code typ} values. Defaults to {@code JWT} and {@code at+jwt};
+	 * a missing header type is rejected.
 	 */
 	private List<String> allowedTokenTypes = new ArrayList<>(List.of("JWT", "at+jwt"));
 
 	/**
-	 * Expected payload {@code typ} claim identifying an access token. Keycloak
-	 * access tokens carry {@code typ=Bearer}; ID tokens must not be accepted.
+	 * Expected payload {@code typ} claim identifying an access token. Keycloak access
+	 * tokens carry {@code typ=Bearer}; ID tokens must not be accepted.
 	 */
 	private String tokenType = "Bearer";
 
 	/**
 	 * Accepted token audiences. When empty, the configured
-	 * {@code enterprise.security.keycloak.client-id} (or the matching additional
-	 * client registration) is the required audience.
+	 * {@code enterprise.security.keycloak.client-id} (or the matching additional client
+	 * registration) is the required audience.
 	 */
 	private List<String> audiences = new ArrayList<>();
 
@@ -152,8 +154,8 @@ public class JwtProperties {
 			URI uri = URI.create(jwkSetUri);
 			String scheme = uri.getScheme();
 			return uri.isAbsolute() && ("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
-					&& uri.getHost() != null && !uri.getHost().isBlank()
-					&& uri.getRawUserInfo() == null && uri.getRawQuery() == null && uri.getRawFragment() == null;
+					&& uri.getHost() != null && !uri.getHost().isBlank() && uri.getRawUserInfo() == null
+					&& uri.getRawQuery() == null && uri.getRawFragment() == null;
 		}
 		catch (IllegalArgumentException ex) {
 			return false;
@@ -276,14 +278,11 @@ public class JwtProperties {
 
 	@Override
 	public String toString() {
-		return "JwtProperties[validateIssuer=" + validateIssuer
-				+ ", validateAudience=" + validateAudience
-				+ ", allowedAlgorithms=" + allowedAlgorithms.size()
-				+ ", jwkSetUriConfigured=" + (jwkSetUri != null && !jwkSetUri.isBlank())
-				+ ", clockSkew=" + clockSkew
-				+ ", requiredClaims=" + requiredClaims.size()
-				+ ", allowedTokenTypes=" + allowedTokenTypes.size()
-				+ ", tokenTypeConfigured=" + (tokenType != null && !tokenType.isBlank())
-				+ ", audiences=" + audiences.size() + "]";
+		return "JwtProperties[validateIssuer=" + validateIssuer + ", validateAudience=" + validateAudience
+				+ ", allowedAlgorithms=" + allowedAlgorithms.size() + ", jwkSetUriConfigured="
+				+ (jwkSetUri != null && !jwkSetUri.isBlank()) + ", clockSkew=" + clockSkew + ", requiredClaims="
+				+ requiredClaims.size() + ", allowedTokenTypes=" + allowedTokenTypes.size() + ", tokenTypeConfigured="
+				+ (tokenType != null && !tokenType.isBlank()) + ", audiences=" + audiences.size() + "]";
 	}
+
 }

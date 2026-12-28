@@ -1,0 +1,1311 @@
+openapi: 3.1.0
+info:
+  title: Sudarshan Enterprise Security Framework API
+  version: 1.0.0
+  summary: Conditional security administration and sample consumer endpoints
+  description: |
+    Authoritative OpenAPI 3.1 contract for Sudarshan's conditional administrative REST APIs
+    and the reference sample application.
+
+    - **Authentication:** Every endpoint except `GET /api/public/info` requires a valid
+      Keycloak-issued Bearer JWT (`RS256` / `PS256` / `ES256`, strict issuer & audience checks).
+    - **Authorization:** Administrative endpoints enforce explicit application-defined
+      permission resolvers via the central `AuthorizationCoordinator` (deny by default).
+    - **Tenant Isolation:** When multi-tenancy is enabled, tenant-scoped principals are
+      confined to their validated tenant; platform-wide operations require an explicit
+      `PlatformAdministrationAuthorizer` bean.
+    - **Auditing:** Mutating administrative writes enforce pre-commit fail-closed auditing
+      (`503 AUDIT_FAILURE` if the required audit sink is unavailable).
+    - **Runtime Swagger UI:** Disabled by default (`enterprise.security.openapi.enabled=false`).
+  contact:
+    name: Sudarshan Maintainers
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: http://localhost:8080
+    description: Local Docker Compose runtime (sample-app)
+
+tags:
+  - name: Sample Public & Identity
+    description: Reference Basic-tier endpoints always active in `security-example-app`.
+  - name: Sample Business
+    description: Reference endpoints active under `advanced` and `enterprise` profiles demonstrating declarative annotations, tenant isolation, and MFA step-up.
+  - name: Identity Users
+    description: Keycloak-backed user lifecycle APIs (`enterprise.security.identity-management.enabled=true`).
+  - name: Identity Roles
+    description: Keycloak-backed realm and client role APIs (`enterprise.security.identity-management.enabled=true`).
+  - name: Identity Groups
+    description: Keycloak-backed group hierarchy APIs (`enterprise.security.identity-management.enabled=true`).
+  - name: Dynamic Policies
+    description: Policy CRUD, versioning, atomic rollback, simulation, and declarative test APIs (`enterprise.security.policy.enabled=true`).
+  - name: Tenants
+    description: Tenant registration and lifecycle APIs (`enterprise.security.multitenancy.enabled=true`).
+  - name: Audit
+    description: Tamper-evident audit search, hash-chain verification, export, and retention purge APIs (`enterprise.security.audit.enabled=true`).
+
+security:
+  - bearerJwt: []
+
+paths:
+  /api/public/info:
+    get:
+      tags: [Sample Public & Identity]
+      summary: Public service info
+      operationId: getPublicInfo
+      security: []
+      responses:
+        '200':
+          description: Service metadata
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: { type: string, example: sudarshan-example-app }
+                  status: { type: string, example: ok }
+
+  /api/me:
+    get:
+      tags: [Sample Public & Identity]
+      summary: Authenticated caller summary
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: Validated caller identity projection
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  subject: { type: string }
+                  roles: { type: array, items: { type: string } }
+                  groups: { type: array, items: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/business/reports:
+    get:
+      tags: [Sample Business]
+      summary: Role-protected reports endpoint (`@RequireAnyRole`)
+      operationId: getReports
+      responses:
+        '200': { $ref: '#/components/responses/GenericGrant' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/business/finance/summary:
+    get:
+      tags: [Sample Business]
+      summary: Group-protected finance summary (`@RequireGroup`)
+      operationId: getFinanceSummary
+      responses:
+        '200': { $ref: '#/components/responses/GenericGrant' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/business/reports/export:
+    post:
+      tags: [Sample Business]
+      summary: Permission-protected report export (`@RequirePermission`)
+      operationId: exportReports
+      responses:
+        '200': { $ref: '#/components/responses/GenericGrant' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/business/documents/{ownerId}:
+    get:
+      tags: [Sample Business]
+      summary: Ownership-protected document read (`@RequireOwnership`)
+      operationId: readOwnedDocument
+      parameters:
+        - name: ownerId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/GenericGrant' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/business/tenant-records:
+    get:
+      tags: [Sample Business]
+      summary: Tenant-isolated records endpoint
+      operationId: getTenantRecords
+      responses:
+        '200':
+          description: Active validated tenant context
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  tenantId: { type: string }
+                  isolation: { type: string, example: enforced }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/business/mfa-protected:
+    get:
+      tags: [Sample Business]
+      summary: Step-up MFA protected endpoint (`enterprise` profile)
+      operationId: getMfaProtected
+      responses:
+        '200':
+          description: Step-up verification satisfied
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  resource: { type: string, example: mfa-protected }
+                  stepUp: { type: string, example: verified }
+        '401': { $ref: '#/components/responses/MfaRequired' }
+
+  /api/admin/identity/users:
+    post:
+      tags: [Identity Users]
+      summary: Register a user in Keycloak
+      operationId: registerIdentityUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterUserPayload' }
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityUserResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    get:
+      tags: [Identity Users]
+      summary: Search users in Keycloak
+      operationId: searchIdentityUsers
+      parameters:
+        - { name: username, in: query, schema: { type: string } }
+        - { name: email, in: query, schema: { type: string } }
+        - { name: search, in: query, schema: { type: string } }
+        - { name: enabled, in: query, schema: { type: boolean } }
+        - { name: exact, in: query, schema: { type: boolean, default: false } }
+        - { name: first, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: max, in: query, schema: { type: integer, default: 100, minimum: 1, maximum: 1000 } }
+      responses:
+        '200':
+          description: Matching users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/IdentityUserResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /api/admin/identity/users/sync:
+    put:
+      tags: [Identity Users]
+      summary: Synchronize authoritative user profile & metadata into Keycloak
+      operationId: syncIdentityUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterUserPayload' }
+      responses:
+        '200':
+          description: User synchronized
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityUserResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /api/admin/identity/users/by-username/{username}:
+    get:
+      tags: [Identity Users]
+      summary: Find user by username
+      operationId: findIdentityUserByUsername
+      parameters:
+        - { name: username, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Found user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityUserResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/identity/users/{userId}:
+    get:
+      tags: [Identity Users]
+      summary: Find user by ID
+      operationId: findIdentityUserById
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+      responses:
+        '200':
+          description: Found user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityUserResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Identity Users]
+      summary: Delete user
+      operationId: deleteIdentityUser
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+      responses:
+        '204': { description: Deleted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+
+  /api/admin/identity/users/{userId}/invite:
+    post:
+      tags: [Identity Users]
+      summary: Send required-actions invitation email
+      operationId: inviteIdentityUser
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/InviteUserPayload' }
+      responses:
+        '204': { description: Invitation triggered }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/profile:
+    get:
+      tags: [Identity Users]
+      summary: Get user profile
+      operationId: getIdentityUserProfile
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: User profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfileResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Identity Users]
+      summary: Update user profile
+      operationId: updateIdentityUserProfile
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserProfilePayload' }
+      responses:
+        '200':
+          description: Updated profile
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfileResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/activate:
+    post:
+      tags: [Identity Users]
+      summary: Activate user account
+      operationId: activateIdentityUser
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '204': { description: Activated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/deactivate:
+    post:
+      tags: [Identity Users]
+      summary: Deactivate user account
+      operationId: deactivateIdentityUser
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '204': { description: Deactivated }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/status:
+    get:
+      tags: [Identity Users]
+      summary: Get user account status
+      operationId: getIdentityUserStatus
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: Account status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountStatusResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/metadata:
+    get:
+      tags: [Identity Users]
+      summary: Get user metadata
+      operationId: getIdentityUserMetadata
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: Metadata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserMetadataPayload' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    put:
+      tags: [Identity Users]
+      summary: Update user metadata
+      operationId: updateIdentityUserMetadata
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserMetadataPayload' }
+      responses:
+        '200':
+          description: Updated metadata
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserMetadataPayload' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/roles:
+    get:
+      tags: [Identity Users]
+      summary: List user roles
+      operationId: getIdentityUserRoles
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: Assigned roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/IdentityRoleResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/roles/realm/{roleName}:
+    put:
+      tags: [Identity Users]
+      summary: Assign realm role to user
+      operationId: assignUserRealmRole
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Assigned }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Identity Users]
+      summary: Remove realm role from user
+      operationId: removeUserRealmRole
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/roles/clients/{clientId}/{roleName}:
+    put:
+      tags: [Identity Users]
+      summary: Assign client role to user
+      operationId: assignUserClientRole
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: clientId, in: path, required: true, schema: { type: string } }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Assigned }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Identity Users]
+      summary: Remove client role from user
+      operationId: removeUserClientRole
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: clientId, in: path, required: true, schema: { type: string } }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/groups:
+    get:
+      tags: [Identity Users]
+      summary: List user groups
+      operationId: getIdentityUserGroups
+      parameters: [{ $ref: '#/components/parameters/UserId' }]
+      responses:
+        '200':
+          description: Assigned groups
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/IdentityGroupResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/users/{userId}/groups/{groupId}:
+    put:
+      tags: [Identity Users]
+      summary: Assign user to group
+      operationId: assignUserGroup
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: groupId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Assigned }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Identity Users]
+      summary: Remove user from group
+      operationId: removeUserGroup
+      parameters:
+        - { $ref: '#/components/parameters/UserId' }
+        - { name: groupId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/roles/realm:
+    post:
+      tags: [Identity Roles]
+      summary: Create realm role
+      operationId: createRealmRole
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoleDefinitionPayload' }
+      responses:
+        '201':
+          description: Created role
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityRoleResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/roles/realm/{roleName}:
+    get:
+      tags: [Identity Roles]
+      summary: Find realm role
+      operationId: findRealmRole
+      parameters: [{ name: roleName, in: path, required: true, schema: { type: string } }]
+      responses:
+        '200':
+          description: Role
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityRoleResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Identity Roles]
+      summary: Delete realm role
+      operationId: deleteRealmRole
+      parameters: [{ name: roleName, in: path, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: Deleted }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/identity/roles/clients/{clientId}:
+    post:
+      tags: [Identity Roles]
+      summary: Create client role
+      operationId: createClientRole
+      parameters: [{ name: clientId, in: path, required: true, schema: { type: string } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RoleDefinitionPayload' }
+      responses:
+        '201':
+          description: Created client role
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityRoleResponse' }
+
+  /api/admin/identity/roles/clients/{clientId}/{roleName}:
+    get:
+      tags: [Identity Roles]
+      summary: Find client role
+      operationId: findClientRole
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string } }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Client role
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityRoleResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Identity Roles]
+      summary: Delete client role
+      operationId: deleteClientRole
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: string } }
+        - { name: roleName, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted }
+
+  /api/admin/identity/groups:
+    post:
+      tags: [Identity Groups]
+      summary: Create group
+      operationId: createIdentityGroup
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GroupDefinitionPayload' }
+      responses:
+        '201':
+          description: Group created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityGroupResponse' }
+    get:
+      tags: [Identity Groups]
+      summary: Find group by path
+      operationId: findIdentityGroupByPath
+      parameters: [{ name: path, in: query, required: true, schema: { type: string, example: /FINANCE/PAYROLL } }]
+      responses:
+        '200':
+          description: Group found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IdentityGroupResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/identity/groups/{groupId}:
+    delete:
+      tags: [Identity Groups]
+      summary: Delete group
+      operationId: deleteIdentityGroup
+      parameters: [{ name: groupId, in: path, required: true, schema: { type: string } }]
+      responses:
+        '204': { description: Deleted }
+
+  /api/admin/policies:
+    post:
+      tags: [Dynamic Policies]
+      summary: Create policy (version 1 active)
+      operationId: createPolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyDefinitionPayload' }
+      responses:
+        '201':
+          description: Created policy version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+    get:
+      tags: [Dynamic Policies]
+      summary: List active policies by scope
+      operationId: listPolicies
+      parameters:
+        - { name: tenantId, in: query, schema: { type: string } }
+        - { name: applicationId, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Active policy versions
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PolicyVersionResponse' }
+
+  /api/admin/policies/{policyId}:
+    get:
+      tags: [Dynamic Policies]
+      summary: Get active version of a policy
+      operationId: getActivePolicy
+      parameters: [{ $ref: '#/components/parameters/PolicyId' }]
+      responses:
+        '200':
+          description: Active policy version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Dynamic Policies]
+      summary: Delete a policy and all versions
+      operationId: deletePolicy
+      parameters: [{ $ref: '#/components/parameters/PolicyId' }]
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/policies/{policyId}/versions:
+    get:
+      tags: [Dynamic Policies]
+      summary: List full version history
+      operationId: getPolicyHistory
+      parameters: [{ $ref: '#/components/parameters/PolicyId' }]
+      responses:
+        '200':
+          description: Policy version history
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PolicyVersionResponse' }
+    post:
+      tags: [Dynamic Policies]
+      summary: Append new inactive version
+      operationId: updatePolicy
+      parameters: [{ $ref: '#/components/parameters/PolicyId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyDefinitionPayload' }
+      responses:
+        '201':
+          description: Appended version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+
+  /api/admin/policies/{policyId}/versions/{version}:
+    get:
+      tags: [Dynamic Policies]
+      summary: Get specific policy version
+      operationId: getPolicyVersion
+      parameters:
+        - { $ref: '#/components/parameters/PolicyId' }
+        - { name: version, in: path, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Policy version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/policies/{policyId}/versions/{version}/activate:
+    post:
+      tags: [Dynamic Policies]
+      summary: Activate a policy version and broadcast cache invalidation
+      operationId: activatePolicyVersion
+      parameters:
+        - { $ref: '#/components/parameters/PolicyId' }
+        - { name: version, in: path, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Activated version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+
+  /api/admin/policies/{policyId}/versions/{version}/rollback:
+    post:
+      tags: [Dynamic Policies]
+      summary: Atomically roll back to a prior version
+      operationId: rollbackPolicyVersion
+      parameters:
+        - { $ref: '#/components/parameters/PolicyId' }
+        - { name: version, in: path, required: true, schema: { type: integer, format: int64, minimum: 1 } }
+      responses:
+        '200':
+          description: Active rolled-back version
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyVersionResponse' }
+
+  /api/admin/policies/{policyId}/deactivate:
+    post:
+      tags: [Dynamic Policies]
+      summary: Deactivate policy
+      operationId: deactivatePolicy
+      parameters: [{ $ref: '#/components/parameters/PolicyId' }]
+      responses:
+        '204': { description: Deactivated }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/policies/simulate:
+    post:
+      tags: [Dynamic Policies]
+      summary: Dry-run simulate a candidate or active policies
+      operationId: simulatePolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicySimulatePayload' }
+      responses:
+        '200':
+          description: Simulated authorization decision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionResponse' }
+
+  /api/admin/policies/test:
+    post:
+      tags: [Dynamic Policies]
+      summary: Run declarative test suite against a candidate policy
+      operationId: testPolicy
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PolicyTestSuitePayload' }
+      responses:
+        '200':
+          description: Test report
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PolicyTestReportResponse' }
+
+  /api/admin/tenants:
+    post:
+      tags: [Tenants]
+      summary: Register a tenant (platform scope)
+      operationId: registerTenant
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TenantRegisterPayload' }
+      responses:
+        '201':
+          description: Registered tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Tenants]
+      summary: List all tenants (platform scope)
+      operationId: listTenants
+      responses:
+        '200':
+          description: Tenant list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TenantResponse' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/tenants/{tenantId}:
+    get:
+      tags: [Tenants]
+      summary: Get tenant metadata
+      operationId: getTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200':
+          description: Tenant record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Tenants]
+      summary: Update tenant metadata
+      operationId: updateTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TenantUpdatePayload' }
+      responses:
+        '200':
+          description: Updated tenant record
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+    delete:
+      tags: [Tenants]
+      summary: Delete tenant (platform scope)
+      operationId: deleteTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/tenants/{tenantId}/activate:
+    post:
+      tags: [Tenants]
+      summary: Transition tenant to ACTIVE
+      operationId: activateTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200':
+          description: Activated tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+
+  /api/admin/tenants/{tenantId}/suspend:
+    post:
+      tags: [Tenants]
+      summary: Transition tenant to SUSPENDED
+      operationId: suspendTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200':
+          description: Suspended tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+
+  /api/admin/tenants/{tenantId}/deactivate:
+    post:
+      tags: [Tenants]
+      summary: Transition tenant to DEACTIVATED
+      operationId: deactivateTenant
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200':
+          description: Deactivated tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantResponse' }
+
+  /api/admin/audit/events:
+    get:
+      tags: [Audit]
+      summary: Query redacted audit events
+      operationId: searchAuditEvents
+      parameters:
+        - { name: tenantId, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: outcome, in: query, schema: { type: string, enum: [SUCCESS, FAILURE, DENIED, ERROR] } }
+        - { name: actorId, in: query, schema: { type: string } }
+        - { name: correlationId, in: query, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: offset, in: query, schema: { type: integer, default: 0, minimum: 0 } }
+        - { name: limit, in: query, schema: { type: integer, default: 100, minimum: 1, maximum: 1000 } }
+      responses:
+        '200':
+          description: Matching audit events
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AuditEventResponse' }
+
+  /api/admin/audit/verify:
+    get:
+      tags: [Audit]
+      summary: Verify SHA-256 tamper-evident audit hash chain (platform scope)
+      operationId: verifyAuditChain
+      responses:
+        '200':
+          description: Verification outcome
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuditVerificationResult' }
+
+  /api/admin/audit/export:
+    get:
+      tags: [Audit]
+      summary: Export redacted audit events as JSONL or formula-safe CSV
+      operationId: exportAuditEvents
+      parameters:
+        - { name: format, in: query, schema: { type: string, enum: [jsonl, csv], default: jsonl } }
+        - { name: tenantId, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: outcome, in: query, schema: { type: string, enum: [SUCCESS, FAILURE, DENIED, ERROR] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: limit, in: query, schema: { type: integer, default: 500, minimum: 1, maximum: 1000 } }
+      responses:
+        '200':
+          description: Exported audit records
+          content:
+            application/x-ndjson: { schema: { type: string } }
+            text/csv: { schema: { type: string } }
+
+  /api/admin/audit/retention/purge:
+    post:
+      tags: [Audit]
+      summary: Purge expired audit records past retention window (platform scope)
+      operationId: purgeExpiredAuditEvents
+      responses:
+        '200':
+          description: Purge count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  purgedCount: { type: integer, format: int64 }
+
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Keycloak-issued asymmetric OAuth 2.0 access token.
+
+  parameters:
+    UserId: { name: userId, in: path, required: true, schema: { type: string } }
+    PolicyId: { name: policyId, in: path, required: true, schema: { type: string } }
+    TenantId: { name: tenantId, in: path, required: true, schema: { type: string } }
+
+  responses:
+    GenericGrant:
+      description: Access granted
+      content:
+        application/json:
+          schema: { type: object, additionalProperties: true }
+    BadRequest:
+      description: Validation or request error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    Unauthorized:
+      description: Missing, invalid, or expired bearer token
+      headers:
+        WWW-Authenticate:
+          description: RFC 6750 bearer challenge
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    MfaRequired:
+      description: Step-up authentication required
+      headers:
+        WWW-Authenticate:
+          description: RFC 9470 insufficient_user_authentication challenge
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    Forbidden:
+      description: Access denied or cross-tenant isolation enforced
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    Conflict:
+      description: Resource conflict
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+    ServiceUnavailable:
+      description: Audit sink or upstream integration unavailable (fail closed)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiErrorResponse' }
+
+  schemas:
+    ApiErrorResponse:
+      type: object
+      required: [timestamp, status, error, message, path, correlationId]
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer, example: 403 }
+        error: { type: string, example: FORBIDDEN }
+        message: { type: string, example: Insufficient permissions. }
+        path: { type: string, example: /api/business/reports }
+        correlationId: { type: string }
+
+    UserProfilePayload:
+      type: object
+      required: [username]
+      properties:
+        username: { type: string, maxLength: 255 }
+        email: { type: string, maxLength: 320 }
+        firstName: { type: string, maxLength: 255 }
+        lastName: { type: string, maxLength: 255 }
+        emailVerified: { type: boolean }
+
+    UserProfileResponse:
+      type: object
+      properties:
+        username: { type: string }
+        email: { type: [string, 'null'] }
+        firstName: { type: [string, 'null'] }
+        lastName: { type: [string, 'null'] }
+        emailVerified: { type: boolean }
+
+    UserMetadataPayload:
+      type: object
+      properties:
+        attributes:
+          type: object
+          additionalProperties: { type: array, items: { type: string } }
+        requiredActions:
+          type: array
+          items: { type: string }
+
+    RegisterUserPayload:
+      type: object
+      required: [profile]
+      properties:
+        profile: { $ref: '#/components/schemas/UserProfilePayload' }
+        enabled: { type: boolean, default: true }
+        metadata: { $ref: '#/components/schemas/UserMetadataPayload' }
+
+    InviteUserPayload:
+      type: object
+      required: [actions]
+      properties:
+        actions: { type: array, items: { type: string }, minItems: 1, maxItems: 20 }
+        redirectUri: { type: string, maxLength: 2048 }
+        clientId: { type: string, maxLength: 255 }
+
+    IdentityUserResponse:
+      type: object
+      properties:
+        id: { type: string }
+        profile: { $ref: '#/components/schemas/UserProfileResponse' }
+        enabled: { type: boolean }
+        metadata: { $ref: '#/components/schemas/UserMetadataPayload' }
+
+    AccountStatusResponse:
+      type: object
+      properties:
+        userId: { type: string }
+        username: { type: string }
+        enabled: { type: boolean }
+        emailVerified: { type: boolean }
+        requiredActions: { type: array, items: { type: string } }
+
+    RoleDefinitionPayload:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 255 }
+        description: { type: string, maxLength: 1024 }
+
+    IdentityRoleResponse:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        clientId: { type: [string, 'null'] }
+
+    GroupDefinitionPayload:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 255 }
+        parentGroupId: { type: string, maxLength: 255 }
+
+    IdentityGroupResponse:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        path: { type: string }
+
+    PolicyDefinitionPayload:
+      type: object
+      required: [policyId, name, priority, effect, specification]
+      properties:
+        policyId: { type: string, maxLength: 255 }
+        name: { type: string, maxLength: 255 }
+        tenantId: { type: [string, 'null'], maxLength: 255 }
+        applicationId: { type: [string, 'null'], maxLength: 255 }
+        priority: { type: integer, example: 100 }
+        effect: { type: string, enum: [ALLOW, DENY] }
+        specification:
+          type: object
+          properties:
+            rules:
+              type: array
+              items: { type: object, additionalProperties: true }
+
+    PolicyVersionResponse:
+      type: object
+      properties:
+        policyId: { type: string }
+        version: { type: integer, format: int64 }
+        name: { type: string }
+        tenantId: { type: [string, 'null'] }
+        applicationId: { type: [string, 'null'] }
+        priority: { type: integer }
+        effect: { type: string, enum: [ALLOW, DENY] }
+        specification: { type: object, additionalProperties: true }
+        active: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    SimulationRequestPayload:
+      type: object
+      required: [principal, resourceType, action]
+      properties:
+        principal:
+          type: object
+          required: [subject]
+          properties:
+            subject: { type: string }
+            issuer: { type: string }
+            clientId: { type: string }
+            roles: { type: array, items: { type: string } }
+            groups: { type: array, items: { type: string } }
+            attributes: { type: object, additionalProperties: true }
+        resourceType: { type: string }
+        resourceId: { type: string }
+        action: { type: string }
+        requiredPermissions: { type: array, items: { type: string } }
+        tenantId: { type: string }
+        applicationId: { type: string }
+        attributes: { type: object, additionalProperties: true }
+
+    PolicySimulatePayload:
+      type: object
+      required: [request]
+      properties:
+        candidate: { $ref: '#/components/schemas/PolicyDefinitionPayload' }
+        request: { $ref: '#/components/schemas/SimulationRequestPayload' }
+
+    DecisionResponse:
+      type: object
+      properties:
+        outcome: { type: string, enum: [ALLOW, DENY, ABSTAIN] }
+        reasonCodes: { type: array, items: { type: string } }
+
+    PolicyTestSuitePayload:
+      type: object
+      required: [candidate, testCases]
+      properties:
+        candidate: { $ref: '#/components/schemas/PolicyDefinitionPayload' }
+        testCases:
+          type: array
+          items:
+            type: object
+            required: [name, request, expectedOutcome]
+            properties:
+              name: { type: string }
+              request: { $ref: '#/components/schemas/SimulationRequestPayload' }
+              expectedOutcome: { type: string, enum: [ALLOW, DENY, ABSTAIN] }
+              expectedReasonCode: { type: string }
+
+    PolicyTestReportResponse:
+      type: object
+      properties:
+        passed: { type: boolean }
+        totalCount: { type: integer }
+        passedCount: { type: integer }
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string }
+              passed: { type: boolean }
+              expectedOutcome: { type: string, enum: [ALLOW, DENY, ABSTAIN] }
+              actualDecision: { $ref: '#/components/schemas/DecisionResponse' }
+
+    TenantRegisterPayload:
+      type: object
+      required: [tenantId, displayName]
+      properties:
+        tenantId: { type: string, maxLength: 255 }
+        displayName: { type: string, maxLength: 255 }
+        realmName: { type: string, maxLength: 255 }
+        clientId: { type: string, maxLength: 255 }
+        idpAlias: { type: string, maxLength: 255 }
+        config: { type: object, additionalProperties: true }
+
+    TenantUpdatePayload:
+      type: object
+      required: [displayName]
+      properties:
+        displayName: { type: string, maxLength: 255 }
+        realmName: { type: string, maxLength: 255 }
+        clientId: { type: string, maxLength: 255 }
+        idpAlias: { type: string, maxLength: 255 }
+        config: { type: object, additionalProperties: true }
+
+    TenantResponse:
+      type: object
+      properties:
+        tenantId: { type: string }
+        displayName: { type: string }
+        status: { type: string, enum: [ACTIVE, SUSPENDED, DEACTIVATED] }
+        realmName: { type: [string, 'null'] }
+        clientId: { type: [string, 'null'] }
+        idpAlias: { type: [string, 'null'] }
+        isolationMode: { type: string, enum: [SHARED_SCHEMA, SCHEMA_PER_TENANT, DATABASE_PER_TENANT] }
+        isolationKey: { type: string }
+        config: { type: object, additionalProperties: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    AuditEventResponse:
+      type: object
+      properties:
+        eventId: { type: string }
+        timestamp: { type: string, format: date-time }
+        category: { type: string }
+        action: { type: string }
+        outcome: { type: string, enum: [SUCCESS, FAILURE, DENIED, ERROR] }
+        actorId: { type: [string, 'null'] }
+        target: { type: [string, 'null'] }
+        tenantId: { type: [string, 'null'] }
+        applicationId: { type: [string, 'null'] }
+        sourceIp: { type: [string, 'null'] }
+        correlationId: { type: [string, 'null'] }
+        metadata: { type: object, additionalProperties: true }
+
+    AuditVerificationResult:
+      type: object
+      properties:
+        intact: { type: boolean }
+        checkedCount: { type: integer, format: int64 }
+        brokenAtSequence: { type: [integer, 'null'], format: int64 }
+        brokenEventId: { type: [string, 'null'] }

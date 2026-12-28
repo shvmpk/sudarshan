@@ -3,12 +3,13 @@ package com.shvmpk.sudarshan.core.identity;
 import java.util.Objects;
 
 /**
- * Immutable request to synchronize authoritative user master data into the
- * identity provider.
+ * Immutable request to synchronize authoritative user master data into the identity
+ * provider.
  *
- * <p>Synchronization creates the user when absent or updates the existing user
- * found by username. Role and group assignments are managed through their
- * dedicated operations.</p>
+ * <p>
+ * Synchronization creates the user when absent or updates the existing user found by
+ * username. Role and group assignments are managed through their dedicated operations.
+ * </p>
  *
  * @param profile desired profile and username lookup key
  * @param enabled desired account enabled state
@@ -32,8 +33,7 @@ public record IdentitySyncRequest(UserProfile profile, boolean enabled, UserMeta
 
 	@Override
 	public String toString() {
-		return "IdentitySyncRequest[profile=" + profile + ", enabled=" + enabled
-				+ ", metadata=" + metadata + "]";
+		return "IdentitySyncRequest[profile=" + profile + ", enabled=" + enabled + ", metadata=" + metadata + "]";
 	}
 
 }

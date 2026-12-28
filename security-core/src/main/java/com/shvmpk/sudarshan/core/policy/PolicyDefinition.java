@@ -8,9 +8,11 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable policy content and metadata stored as a new version when changed.
  *
- * <p>The {@code specification} map is an opaque, immutable structured
- * definition interpreted by the selected {@link PolicyEngine}. It must not
- * contain credentials, tokens, or unnecessary personal data.</p>
+ * <p>
+ * The {@code specification} map is an opaque, immutable structured definition interpreted
+ * by the selected {@link PolicyEngine}. It must not contain credentials, tokens, or
+ * unnecessary personal data.
+ * </p>
  *
  * @param policyId stable policy identifier
  * @param name human-readable policy name
@@ -19,12 +21,7 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
  * @param effect effect applied when the policy matches
  * @param specification immutable structured policy definition
  */
-public record PolicyDefinition(
-		String policyId,
-		String name,
-		PolicyScope scope,
-		int priority,
-		PolicyEffect effect,
+public record PolicyDefinition(String policyId, String name, PolicyScope scope, int priority, PolicyEffect effect,
 		Map<String, Object> specification) {
 
 	public PolicyDefinition {
@@ -37,11 +34,7 @@ public record PolicyDefinition(
 
 	@Override
 	public String toString() {
-		return "PolicyDefinition[policyId=" + policyId
-				+ ", name=" + name
-				+ ", scope=" + scope
-				+ ", priority=" + priority
-				+ ", effect=" + effect
-				+ ", specificationKeys=" + specification.size() + "]";
+		return "PolicyDefinition[policyId=" + policyId + ", name=" + name + ", scope=" + scope + ", priority="
+				+ priority + ", effect=" + effect + ", specificationKeys=" + specification.size() + "]";
 	}
 }

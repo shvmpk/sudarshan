@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Thread-safe in-memory {@link RoleMappingRegistry} that publishes immutable
- * snapshots atomically.
+ * Thread-safe in-memory {@link RoleMappingRegistry} that publishes immutable snapshots
+ * atomically.
  */
 public final class DefaultRoleMappingRegistry implements RoleMappingRegistry {
 
@@ -35,8 +35,7 @@ public final class DefaultRoleMappingRegistry implements RoleMappingRegistry {
 			}
 			Set<RoleHierarchyLink> updated = new LinkedHashSet<>(current.hierarchy());
 			updated.add(link);
-			this.snapshot = new RoleMappingSnapshot(current.revision() + 1, updated,
-					current.permissionMappings());
+			this.snapshot = new RoleMappingSnapshot(current.revision() + 1, updated, current.permissionMappings());
 		}
 	}
 
@@ -50,8 +49,7 @@ public final class DefaultRoleMappingRegistry implements RoleMappingRegistry {
 			}
 			Set<RoleHierarchyLink> updated = new LinkedHashSet<>(current.hierarchy());
 			updated.remove(link);
-			this.snapshot = new RoleMappingSnapshot(current.revision() + 1, updated,
-					current.permissionMappings());
+			this.snapshot = new RoleMappingSnapshot(current.revision() + 1, updated, current.permissionMappings());
 			return true;
 		}
 	}
@@ -116,4 +114,5 @@ public final class DefaultRoleMappingRegistry implements RoleMappingRegistry {
 		registry.replaceMappings(hierarchy, permissionMappings);
 		return registry;
 	}
+
 }

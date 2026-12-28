@@ -24,11 +24,12 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
  * ABAC {@link AuthorizationContributor} evaluating requests carrying
  * {@link AbacRequirement}s through a resolved attribute context.
  *
- * <p>Requests without ABAC requirements abstain. Applicable requirements
- * resolve registered attributes from trusted context and evaluate built-in or
- * custom conditions; missing attributes, invalid values, unavailable
- * evaluators, provider/ownership failures, and unsatisfied conditions all deny
- * explicitly so they never abstain into an allow.</p>
+ * <p>
+ * Requests without ABAC requirements abstain. Applicable requirements resolve registered
+ * attributes from trusted context and evaluate built-in or custom conditions; missing
+ * attributes, invalid values, unavailable evaluators, provider/ownership failures, and
+ * unsatisfied conditions all deny explicitly so they never abstain into an allow.
+ * </p>
  */
 public final class AbacAuthorizationContributor implements AuthorizationContributor {
 
@@ -45,8 +46,7 @@ public final class AbacAuthorizationContributor implements AuthorizationContribu
 	}
 
 	/**
-	 * Creates a contributor with custom condition evaluators registered by
-	 * type.
+	 * Creates a contributor with custom condition evaluators registered by type.
 	 * @param resolver attribute resolver
 	 * @param customEvaluators custom condition evaluators
 	 */
@@ -56,8 +56,7 @@ public final class AbacAuthorizationContributor implements AuthorizationContribu
 		Objects.requireNonNull(customEvaluators, "customEvaluators must not be null");
 		Map<String, AbacConditionEvaluator> evaluatorMap = new LinkedHashMap<>();
 		for (AbacConditionEvaluator evaluator : customEvaluators) {
-			AbacConditionEvaluator nonNull = Objects.requireNonNull(evaluator,
-					"condition evaluator must not be null");
+			AbacConditionEvaluator nonNull = Objects.requireNonNull(evaluator, "condition evaluator must not be null");
 			String type = ImmutableData.requireToken(nonNull.type(), "condition evaluator type", 128);
 			if (evaluatorMap.putIfAbsent(type, nonNull) != null) {
 				throw new IllegalArgumentException("duplicate condition evaluator type: " + type);
@@ -181,8 +180,8 @@ public final class AbacAuthorizationContributor implements AuthorizationContribu
 			case CONTAINS -> contains(subject, operands.get(0));
 			case STARTS_WITH -> textCheck(subject, operands.get(0), true);
 			case ENDS_WITH -> textCheck(subject, operands.get(0), false);
-			case GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL -> numericCompare(operator,
-					subject, operands.get(0));
+			case GREATER_THAN, GREATER_THAN_OR_EQUAL, LESS_THAN, LESS_THAN_OR_EQUAL ->
+				numericCompare(operator, subject, operands.get(0));
 			case BEFORE, AFTER -> instantCompare(operator, subject, operands.get(0));
 			case BETWEEN -> between(subject, operands.get(0), operands.get(1));
 			case EXISTS -> booleanResult(true);
@@ -325,7 +324,9 @@ public final class AbacAuthorizationContributor implements AuthorizationContribu
 	}
 
 	private enum ConditionResult {
+
 		MATCH, NO_MATCH, MISSING, INVALID, EVALUATOR_MISSING, FAILED
+
 	}
 
 }

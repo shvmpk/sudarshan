@@ -11,13 +11,14 @@ import com.shvmpk.sudarshan.authorization.rbac.RoleGrantSource;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 
 /**
- * Trusted role-grant source translating group-to-role mappings into role
- * grants for RBAC evaluation.
+ * Trusted role-grant source translating group-to-role mappings into role grants for RBAC
+ * evaluation.
  *
- * <p>Memberships are resolved per request and mappings are read from the
- * current immutable snapshot, so membership, mapping, and hierarchy changes
- * are reflected immediately. A failing or invalid membership source propagates
- * to RBAC fail-closed handling.</p>
+ * <p>
+ * Memberships are resolved per request and mappings are read from the current immutable
+ * snapshot, so membership, mapping, and hierarchy changes are reflected immediately. A
+ * failing or invalid membership source propagates to RBAC fail-closed handling.
+ * </p>
  */
 public final class GroupRoleGrantSource implements RoleGrantSource {
 
@@ -34,8 +35,8 @@ public final class GroupRoleGrantSource implements RoleGrantSource {
 	}
 
 	/**
-	 * Creates a source combining the default trusted group source with
-	 * additional configured trusted sources.
+	 * Creates a source combining the default trusted group source with additional
+	 * configured trusted sources.
 	 * @param registry group mapping registry
 	 * @param additionalSources additional trusted group membership sources
 	 */
@@ -58,4 +59,5 @@ public final class GroupRoleGrantSource implements RoleGrantSource {
 		}
 		return List.copyOf(grants);
 	}
+
 }

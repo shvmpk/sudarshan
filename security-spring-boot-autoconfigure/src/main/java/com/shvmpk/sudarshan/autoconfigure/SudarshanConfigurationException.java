@@ -5,9 +5,11 @@ import java.util.List;
 /**
  * Sanitized startup configuration failure.
  *
- * <p>Messages identify property names, valid values, and remediation only. Raw
- * binding exceptions are intentionally not attached as causes because they can
- * contain rejected user-supplied values, credentials, or service URLs.</p>
+ * <p>
+ * Messages identify property names, valid values, and remediation only. Raw binding
+ * exceptions are intentionally not attached as causes because they can contain rejected
+ * user-supplied values, credentials, or service URLs.
+ * </p>
  */
 public class SudarshanConfigurationException extends RuntimeException {
 
@@ -25,8 +27,7 @@ public class SudarshanConfigurationException extends RuntimeException {
 	}
 
 	/**
-	 * Returns every sanitized validation message collected before startup was
-	 * aborted.
+	 * Returns every sanitized validation message collected before startup was aborted.
 	 * @return immutable list of sanitized messages
 	 */
 	public List<String> getMessages() {

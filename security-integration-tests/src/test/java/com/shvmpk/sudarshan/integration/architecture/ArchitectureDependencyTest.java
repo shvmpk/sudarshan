@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Architecture and dependency boundary checks derived from the approved
- * multi-module dependency rules. Runs as a unit test and needs no Docker.
+ * Architecture and dependency boundary checks derived from the approved multi-module
+ * dependency rules. Runs as a unit test and needs no Docker.
  */
 class ArchitectureDependencyTest {
 
@@ -39,40 +39,19 @@ class ArchitectureDependencyTest {
 
 	private static final String GROUP_ID = "com.shvmpk.sudarshan";
 
-	private static final Set<String> MODULE_NAMES = Set.of(
-			"security-core",
-			"security-authentication",
-			"security-authorization",
-			"security-abac",
-			"security-policy",
-			"security-multitenancy",
-			"security-keycloak",
-			"security-audit",
-			"security-exceptions",
-			"security-spring-boot-autoconfigure",
-			"security-spring-boot-starter",
-			"security-example-app",
-			"security-integration-tests");
+	private static final Set<String> MODULE_NAMES = Set.of("security-core", "security-authentication",
+			"security-authorization", "security-abac", "security-policy", "security-multitenancy", "security-keycloak",
+			"security-audit", "security-exceptions", "security-spring-boot-autoconfigure",
+			"security-spring-boot-starter", "security-example-app", "security-integration-tests");
 
-	private static final Set<String> OPTIONAL_MODULES = Set.of(
-			"security-authorization",
-			"security-abac",
-			"security-policy",
-			"security-multitenancy",
-			"security-audit");
+	private static final Set<String> OPTIONAL_MODULES = Set.of("security-authorization", "security-abac",
+			"security-policy", "security-multitenancy", "security-audit");
 
-	private static final Set<String> BASIC_MODULES = Set.of(
-			"security-core",
-			"security-authentication",
-			"security-keycloak",
-			"security-exceptions");
+	private static final Set<String> BASIC_MODULES = Set.of("security-core", "security-authentication",
+			"security-keycloak", "security-exceptions");
 
-	private static final Set<String> BASIC_ONLY_RUNTIME_MODULES = Set.of(
-			"security-core",
-			"security-authentication",
-			"security-keycloak",
-			"security-exceptions",
-			"security-spring-boot-autoconfigure",
+	private static final Set<String> BASIC_ONLY_RUNTIME_MODULES = Set.of("security-core", "security-authentication",
+			"security-keycloak", "security-exceptions", "security-spring-boot-autoconfigure",
 			"security-spring-boot-starter");
 
 	@Test
@@ -86,8 +65,7 @@ class ArchitectureDependencyTest {
 			Document modulePom = parse(modulePom(module));
 			Element project = modulePom.getDocumentElement();
 			Element parent = firstChild(project, "parent");
-			assertEquals(module, childText(project, "artifactId"),
-					() -> module + " directory and artifactId differ");
+			assertEquals(module, childText(project, "artifactId"), () -> module + " directory and artifactId differ");
 			String effectiveGroupId = childText(project, "groupId");
 			if (effectiveGroupId == null) {
 				effectiveGroupId = childText(parent, "groupId");
@@ -111,16 +89,16 @@ class ArchitectureDependencyTest {
 		expected.put("security-keycloak", Set.of("security-core", "security-authentication"));
 		expected.put("security-audit", Set.of("security-core"));
 		expected.put("security-exceptions", Set.of("security-core"));
-		expected.put("security-spring-boot-autoconfigure", Set.of("security-core", "security-authentication",
-				"security-keycloak", "security-exceptions", "security-authorization", "security-abac",
-				"security-policy", "security-multitenancy", "security-audit"));
-		expected.put("security-spring-boot-starter", Set.of("security-core", "security-authentication",
-				"security-authorization", "security-abac", "security-policy", "security-multitenancy",
-				"security-keycloak", "security-audit", "security-exceptions",
-				"security-spring-boot-autoconfigure"));
+		expected.put("security-spring-boot-autoconfigure",
+				Set.of("security-core", "security-authentication", "security-keycloak", "security-exceptions",
+						"security-authorization", "security-abac", "security-policy", "security-multitenancy",
+						"security-audit"));
+		expected.put("security-spring-boot-starter",
+				Set.of("security-core", "security-authentication", "security-authorization", "security-abac",
+						"security-policy", "security-multitenancy", "security-keycloak", "security-audit",
+						"security-exceptions", "security-spring-boot-autoconfigure"));
 		expected.put("security-example-app", Set.of("security-spring-boot-starter"));
-		expected.put("security-integration-tests",
-				Set.of("security-spring-boot-starter", "security-example-app"));
+		expected.put("security-integration-tests", Set.of("security-spring-boot-starter", "security-example-app"));
 
 		assertEquals(expected, actual);
 		assertAcyclic(actual);
@@ -172,28 +150,24 @@ class ArchitectureDependencyTest {
 		Set<String> basicThirdPartyDependencies = new TreeSet<>();
 		for (String module : BASIC_ONLY_RUNTIME_MODULES) {
 			for (Dependency dependency : projectDependencies(module)) {
-				if (GROUP_ID.equals(dependency.groupId())
-						|| "test".equals(dependency.scope()) || dependency.optional()) {
+				if (GROUP_ID.equals(dependency.groupId()) || "test".equals(dependency.scope())
+						|| dependency.optional()) {
 					continue;
 				}
 				basicThirdPartyDependencies.add(dependency.groupId() + ":" + dependency.artifactId());
 			}
 		}
-		assertEquals(Set.of(
-				"org.springframework.boot:spring-boot-starter-security-oauth2-resource-server",
+		assertEquals(Set.of("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server",
 				"org.springframework.boot:spring-boot-starter-webmvc",
 				"org.springframework.boot:spring-boot-autoconfigure",
-				"org.springframework.boot:spring-boot-starter-validation",
-				"tools.jackson.core:jackson-databind",
-				"org.springframework.security:spring-security-web",
-				"org.slf4j:slf4j-api",
-				"jakarta.validation:jakarta.validation-api",
-				"jakarta.servlet:jakarta.servlet-api"), basicThirdPartyDependencies,
+				"org.springframework.boot:spring-boot-starter-validation", "tools.jackson.core:jackson-databind",
+				"org.springframework.security:spring-security-web", "org.slf4j:slf4j-api",
+				"jakarta.validation:jakarta.validation-api", "jakarta.servlet:jakarta.servlet-api"),
+				basicThirdPartyDependencies,
 				"Basic-only dependency graph must not include JPA, Flyway, PostgreSQL, Redis, OPA, Micrometer, or SpringDoc");
 
-		String reference = Files.readString(ROOT.resolve("docs/Configuration-Reference.md"));
-		assertTrue(reference.contains("### 5.1 Basic-only dependency graph"),
-				"Basic-only dependency graph must be documented");
+		String reference = Files.readString(ROOT.resolve("docs/configuration.md"));
+		assertTrue(reference.contains("Basic-only dependency graph"), "Basic-only dependency graph must be documented");
 		for (String module : BASIC_ONLY_RUNTIME_MODULES) {
 			assertTrue(reference.contains("`" + module + "`"),
 					() -> "Basic dependency graph documentation is missing " + module);
@@ -222,11 +196,12 @@ class ArchitectureDependencyTest {
 						() -> dependency.artifactId() + " is a Basic dependency and must remain transitive");
 			}
 		}
-		assertEquals(OPTIONAL_MODULES, dependencies.stream()
-			.filter(dependency -> GROUP_ID.equals(dependency.groupId()))
-			.filter(Dependency::optional)
-			.map(Dependency::artifactId)
-			.collect(java.util.stream.Collectors.toSet()));
+		assertEquals(OPTIONAL_MODULES,
+				dependencies.stream()
+					.filter(dependency -> GROUP_ID.equals(dependency.groupId()))
+					.filter(Dependency::optional)
+					.map(Dependency::artifactId)
+					.collect(java.util.stream.Collectors.toSet()));
 	}
 
 	@Test
@@ -234,9 +209,10 @@ class ArchitectureDependencyTest {
 		List<Dependency> starterDependencies = projectDependencies("security-spring-boot-starter");
 		assertTrue(starterDependencies.stream().allMatch(dependency -> GROUP_ID.equals(dependency.groupId())),
 				"starter must not declare third-party runtime dependencies directly");
-		assertEquals(Set.of("security-core", "security-authentication", "security-authorization", "security-abac",
-				"security-policy", "security-multitenancy", "security-keycloak", "security-audit",
-				"security-exceptions", "security-spring-boot-autoconfigure"),
+		assertEquals(
+				Set.of("security-core", "security-authentication", "security-authorization", "security-abac",
+						"security-policy", "security-multitenancy", "security-keycloak", "security-audit",
+						"security-exceptions", "security-spring-boot-autoconfigure"),
 				starterDependencies.stream().map(Dependency::artifactId).collect(java.util.stream.Collectors.toSet()));
 
 		List<Dependency> exampleDependencies = projectDependencies("security-example-app");
@@ -245,11 +221,12 @@ class ArchitectureDependencyTest {
 			.map(Dependency::artifactId)
 			.collect(java.util.stream.Collectors.toSet());
 		assertEquals(Set.of("security-spring-boot-starter"), exampleInternal);
-		assertEquals("compile", exampleDependencies.stream()
-			.filter(dependency -> "security-spring-boot-starter".equals(dependency.artifactId()))
-			.findFirst()
-			.orElseThrow()
-			.scope());
+		assertEquals("compile",
+				exampleDependencies.stream()
+					.filter(dependency -> "security-spring-boot-starter".equals(dependency.artifactId()))
+					.findFirst()
+					.orElseThrow()
+					.scope());
 
 		List<Dependency> integrationDependencies = projectDependencies("security-integration-tests");
 		List<Dependency> integrationInternal = integrationDependencies.stream()
@@ -293,8 +270,9 @@ class ArchitectureDependencyTest {
 			if ("security-integration-tests".equals(module)) {
 				continue;
 			}
-			assertTrue(projectDependencies(module).stream()
-				.noneMatch(dependency -> "testcontainers-keycloak".equals(dependency.artifactId())),
+			assertTrue(
+					projectDependencies(module).stream()
+						.noneMatch(dependency -> "testcontainers-keycloak".equals(dependency.artifactId())),
 					() -> "testcontainers-keycloak must be confined to security-integration-tests");
 		}
 
@@ -303,9 +281,10 @@ class ArchitectureDependencyTest {
 		assertNotNull(dependencyManagement);
 		Element managedDependencies = firstChild(dependencyManagement, "dependencies");
 		List<Element> managed = childElements(managedDependencies, "dependency");
-		assertTrue(managed.stream().anyMatch(dependency -> "com.github.dasniko".equals(childText(dependency, "groupId"))
-				&& "testcontainers-keycloak".equals(childText(dependency, "artifactId"))
-				&& "${testcontainers-keycloak.version}".equals(childText(dependency, "version"))));
+		assertTrue(managed.stream()
+			.anyMatch(dependency -> "com.github.dasniko".equals(childText(dependency, "groupId"))
+					&& "testcontainers-keycloak".equals(childText(dependency, "artifactId"))
+					&& "${testcontainers-keycloak.version}".equals(childText(dependency, "version"))));
 		assertEquals("4.4.1", rootProperty(root, "testcontainers-keycloak.version"));
 	}
 
@@ -316,14 +295,11 @@ class ArchitectureDependencyTest {
 			.map(dependency -> dependency.groupId() + ":" + dependency.artifactId())
 			.collect(java.util.stream.Collectors.toSet());
 
-		assertTrue(testDependencies.containsAll(Set.of(
-				"org.springframework.boot:spring-boot-starter-test",
-				"org.junit.jupiter:junit-jupiter",
-				"org.mockito:mockito-core",
-				"org.awaitility:awaitility",
-				"org.testcontainers:testcontainers-junit-jupiter",
-				"org.testcontainers:testcontainers-postgresql",
-				"com.github.dasniko:testcontainers-keycloak")),
+		assertTrue(
+				testDependencies.containsAll(Set.of("org.springframework.boot:spring-boot-starter-test",
+						"org.junit.jupiter:junit-jupiter", "org.mockito:mockito-core", "org.awaitility:awaitility",
+						"org.testcontainers:testcontainers-junit-jupiter",
+						"org.testcontainers:testcontainers-postgresql", "com.github.dasniko:testcontainers-keycloak")),
 				() -> "missing testing dependencies: " + testDependencies);
 	}
 
@@ -347,8 +323,7 @@ class ArchitectureDependencyTest {
 		assertTrue(surefireExcludeValues.containsAll(Set.of("**/*IT.java", "**/*ITCase.java")));
 		assertFalse(surefireExcludeValues.contains("**/*IntegrationTest.java"),
 				"untagged SpringApplication IntegrationTest classes stay in the unit suite; @Tag(\"integration\") excludes real ITs");
-		Element surefireSystemProperties = firstChild(firstChild(surefire, "configuration"),
-				"systemPropertyVariables");
+		Element surefireSystemProperties = firstChild(firstChild(surefire, "configuration"), "systemPropertyVariables");
 		assertEquals("${maven.multiModuleProjectDirectory}", childText(surefireSystemProperties, "sudarshan.root"));
 		assertEquals("${sudarshan.compose.smoke.enabled}",
 				childText(surefireSystemProperties, "sudarshan.compose.smoke.enabled"));
@@ -462,10 +437,7 @@ class ArchitectureDependencyTest {
 		Document root = parse(ROOT.resolve("pom.xml"));
 		Element modules = firstChild(root.getDocumentElement(), "modules");
 		assertNotNull(modules, "root pom must declare modules");
-		return childElements(modules, "module").stream()
-			.map(Element::getTextContent)
-			.map(String::trim)
-			.toList();
+		return childElements(modules, "module").stream().map(Element::getTextContent).map(String::trim).toList();
 	}
 
 	private static List<Dependency> projectDependencies(String module) {
@@ -566,8 +538,10 @@ class ArchitectureDependencyTest {
 		if (groupId.startsWith("com.nimbusds")) {
 			return true;
 		}
-		if ("org.keycloak".equals(groupId) && Set.of("keycloak-admin-client", "keycloak-spring-security-adapter",
-				"keycloak-spring-boot-adapter", "keycloak-spring-boot-starter").contains(artifactId)) {
+		if ("org.keycloak".equals(groupId) && Set
+			.of("keycloak-admin-client", "keycloak-spring-security-adapter", "keycloak-spring-boot-adapter",
+					"keycloak-spring-boot-starter")
+			.contains(artifactId)) {
 			return true;
 		}
 		return false;

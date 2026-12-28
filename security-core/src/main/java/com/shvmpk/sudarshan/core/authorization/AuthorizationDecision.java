@@ -14,11 +14,12 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable authorization decision with safe, non-sensitive reason codes.
  *
- * <p>Decision combination follows the framework's deny-by-default semantics:
- * any explicit {@link DecisionOutcome#DENY} wins; otherwise at least one
- * {@link DecisionOutcome#ALLOW} is required; an empty result or only
- * {@link DecisionOutcome#ABSTAIN} decisions deny with
- * {@link #NO_EXPLICIT_ALLOW}.</p>
+ * <p>
+ * Decision combination follows the framework's deny-by-default semantics: any explicit
+ * {@link DecisionOutcome#DENY} wins; otherwise at least one {@link DecisionOutcome#ALLOW}
+ * is required; an empty result or only {@link DecisionOutcome#ABSTAIN} decisions deny
+ * with {@link #NO_EXPLICIT_ALLOW}.
+ * </p>
  */
 public final class AuthorizationDecision {
 
@@ -35,6 +36,7 @@ public final class AuthorizationDecision {
 	public static final String CONTRIBUTOR_NULL_DECISION = "CONTRIBUTOR_NULL_DECISION";
 
 	private final DecisionOutcome outcome;
+
 	private final List<String> reasonCodes;
 
 	private AuthorizationDecision(DecisionOutcome outcome, Collection<String> reasonCodes) {
@@ -80,7 +82,6 @@ public final class AuthorizationDecision {
 
 	/**
 	 * Combines contributor decisions using fail-closed authorization semantics.
-	 *
 	 * @param decisions contributor decisions
 	 * @return a combined decision; never {@link DecisionOutcome#ABSTAIN}
 	 */
@@ -161,4 +162,5 @@ public final class AuthorizationDecision {
 	public String toString() {
 		return "AuthorizationDecision[outcome=" + outcome + ", reasonCodes=" + reasonCodes + "]";
 	}
+
 }

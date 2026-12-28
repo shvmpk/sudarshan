@@ -23,14 +23,15 @@ import com.shvmpk.sudarshan.core.policy.PolicyVersion;
 /**
  * Framework-provided centralized {@link PolicyEngine}.
  *
- * <p>Applies all active policies inherited from global, tenant, application,
- * and tenant+application scopes. Among matching policies, precedence is higher
- * priority first and more specific scope second; when multiple matching
- * policies share the top precedence, an explicit DENY wins. No matching policy
- * abstains with {@link PolicyReasonCodes#POLICY_NOT_APPLICABLE}, which composes
- * with deny-by-default coordination. Storage failures, malformed stored
- * policies, and attribute condition errors deny with safe reason codes and
- * never allow.</p>
+ * <p>
+ * Applies all active policies inherited from global, tenant, application, and
+ * tenant+application scopes. Among matching policies, precedence is higher priority first
+ * and more specific scope second; when multiple matching policies share the top
+ * precedence, an explicit DENY wins. No matching policy abstains with
+ * {@link PolicyReasonCodes#POLICY_NOT_APPLICABLE}, which composes with deny-by-default
+ * coordination. Storage failures, malformed stored policies, and attribute condition
+ * errors deny with safe reason codes and never allow.
+ * </p>
  */
 public final class DefaultPolicyEngine implements PolicyEngine {
 
@@ -40,7 +41,6 @@ public final class DefaultPolicyEngine implements PolicyEngine {
 
 	/**
 	 * Creates an engine using the system UTC clock.
-	 *
 	 * @param storage policy storage
 	 */
 	public DefaultPolicyEngine(PolicyStorage storage) {
@@ -49,7 +49,6 @@ public final class DefaultPolicyEngine implements PolicyEngine {
 
 	/**
 	 * Creates an engine with an explicit clock for time attribute conditions.
-	 *
 	 * @param storage policy storage
 	 * @param clock clock used for {@code time.now}
 	 */
@@ -87,8 +86,8 @@ public final class DefaultPolicyEngine implements PolicyEngine {
 					}
 				}
 				if (matched) {
-					matching.add(new MatchingPolicy(definition.policyId(), definition.effect(),
-							definition.priority(), scopeSpecificity(definition.scope())));
+					matching.add(new MatchingPolicy(definition.policyId(), definition.effect(), definition.priority(),
+							scopeSpecificity(definition.scope())));
 				}
 			}
 			if (matching.isEmpty()) {
@@ -127,8 +126,7 @@ public final class DefaultPolicyEngine implements PolicyEngine {
 				throw evaluationFailure(PolicyReasonCodes.POLICY_STORAGE_FAILED);
 			}
 			for (PolicyVersion version : versions) {
-				if (version == null || !version.active()
-						|| !version.definition().scope().equals(scope)) {
+				if (version == null || !version.active() || !version.definition().scope().equals(scope)) {
 					throw evaluationFailure(PolicyReasonCodes.POLICY_STORAGE_FAILED);
 				}
 				String policyId = version.policyId();
@@ -159,34 +157,28 @@ public final class DefaultPolicyEngine implements PolicyEngine {
 		request.applicationId()
 			.ifPresent(application -> attributes.put(PolicyAttributes.REQUEST_APPLICATION_ID, application));
 		request.correlationId()
-			.ifPresent(correlation -> attributes.put(PolicyAttributes.REQUEST_CORRELATION_ID,
-					correlation.value()));
+			.ifPresent(correlation -> attributes.put(PolicyAttributes.REQUEST_CORRELATION_ID, correlation.value()));
 		attributes.put(PolicyAttributes.TIME_NOW, this.clock.instant());
 		return Collections.unmodifiableMap(attributes);
 	}
 
 	private static boolean matchesSelectors(PolicyRule rule, AuthorizationRequest request) {
-		if (rule.resourceType().isPresent()
-				&& !rule.resourceType().get().equals(request.resource().type())) {
+		if (rule.resourceType().isPresent() && !rule.resourceType().get().equals(request.resource().type())) {
 			return false;
 		}
-		if (rule.resourceId().isPresent()
-				&& !rule.resourceId().get().equals(request.resource().id().orElse(null))) {
+		if (rule.resourceId().isPresent() && !rule.resourceId().get().equals(request.resource().id().orElse(null))) {
 			return false;
 		}
 		if (rule.action().isPresent() && !rule.action().get().equals(request.action().name())) {
 			return false;
 		}
-		if (rule.permission().isPresent()
-				&& !request.requiredPermissions().contains(rule.permission().get())) {
+		if (rule.permission().isPresent() && !request.requiredPermissions().contains(rule.permission().get())) {
 			return false;
 		}
-		if (!rule.roles().isEmpty()
-				&& rule.roles().stream().noneMatch(request.principal().roles()::contains)) {
+		if (!rule.roles().isEmpty() && rule.roles().stream().noneMatch(request.principal().roles()::contains)) {
 			return false;
 		}
-		if (!rule.groups().isEmpty()
-				&& rule.groups().stream().noneMatch(request.principal().groups()::contains)) {
+		if (!rule.groups().isEmpty() && rule.groups().stream().noneMatch(request.principal().groups()::contains)) {
 			return false;
 		}
 		return true;

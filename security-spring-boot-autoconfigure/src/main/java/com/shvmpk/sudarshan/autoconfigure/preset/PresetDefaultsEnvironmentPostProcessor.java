@@ -16,11 +16,12 @@ import org.springframework.core.env.MutablePropertySources;
 /**
  * Contributes preset feature-flag defaults below every explicit property source.
  *
- * <p>Runs after config data has loaded application YAML and profile-specific
- * files, so the selected preset and explicit overrides are visible before
- * conditional auto-configuration is evaluated. Preset defaults are inserted at
- * the lowest precedence; they never overwrite YAML, profile, environment, or
- * command-line values.</p>
+ * <p>
+ * Runs after config data has loaded application YAML and profile-specific files, so the
+ * selected preset and explicit overrides are visible before conditional
+ * auto-configuration is evaluated. Preset defaults are inserted at the lowest precedence;
+ * they never overwrite YAML, profile, environment, or command-line values.
+ * </p>
  */
 public class PresetDefaultsEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 

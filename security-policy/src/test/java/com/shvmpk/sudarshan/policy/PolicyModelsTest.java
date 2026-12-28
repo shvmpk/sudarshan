@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies policy rule, condition, and specification validation, immutability,
- * and operator behavior.
+ * Verifies policy rule, condition, and specification validation, immutability, and
+ * operator behavior.
  */
 class PolicyModelsTest {
 
@@ -83,18 +83,15 @@ class PolicyModelsTest {
 		assertTrue(PolicyAttributeCondition.before("time", NOW).testValue(NOW.minusSeconds(1)));
 		assertTrue(PolicyAttributeCondition.after("time", NOW).testValue(NOW.plusSeconds(1)));
 		assertTrue(PolicyAttributeCondition.between("score", 1, 10).testValue(5));
-		assertTrue(PolicyAttributeCondition.between("time", NOW.minusSeconds(1), NOW.plusSeconds(1))
-			.testValue(NOW));
+		assertTrue(PolicyAttributeCondition.between("time", NOW.minusSeconds(1), NOW.plusSeconds(1)).testValue(NOW));
 		assertTrue(PolicyAttributeCondition.exists("subject").testValue("alice"));
 
 		assertThrows(IllegalArgumentException.class,
 				() -> PolicyAttributeCondition.greaterThan("score", 5).testValue("not-a-number"));
 		assertThrows(IllegalArgumentException.class,
 				() -> PolicyAttributeCondition.startsWith("subject", "a").testValue(5));
-		assertThrows(IllegalArgumentException.class,
-				() -> PolicyAttributeCondition.contains("text", "a").testValue(5));
-		assertThrows(IllegalArgumentException.class,
-				() -> PolicyAttributeCondition.before("time", NOW).testValue(5));
+		assertThrows(IllegalArgumentException.class, () -> PolicyAttributeCondition.contains("text", "a").testValue(5));
+		assertThrows(IllegalArgumentException.class, () -> PolicyAttributeCondition.before("time", NOW).testValue(5));
 		assertThrows(IllegalArgumentException.class,
 				() -> PolicyAttributeCondition.between("score", 1, 10).testValue("not-a-number"));
 	}
@@ -102,8 +99,7 @@ class PolicyModelsTest {
 	@Test
 	void conditionsParseOperandFormsAndRejectMalformedDefinitions() {
 		PolicyAttributeCondition parsedInstant = PolicyAttributeCondition.fromMap(
-				Map.of("attribute", "time.now", "operator", "BEFORE", "operands",
-						List.of("2026-12-24T10:00:00Z")),
+				Map.of("attribute", "time.now", "operator", "BEFORE", "operands", List.of("2026-12-24T10:00:00Z")),
 				"condition");
 		assertEquals(Instant.parse("2026-12-24T10:00:00Z"), parsedInstant.operands().get(0));
 
@@ -126,23 +122,23 @@ class PolicyModelsTest {
 			assertFalse(failure.getMessage().contains("not-an-instant"));
 			assertFalse(failure.getMessage().contains("not-a-number"));
 		}
-		assertThrows(IllegalArgumentException.class, () -> PolicyAttributeCondition.of(
-				PolicyAttributeOperator.EQUALS, "x", "a", "b"));
-		assertThrows(IllegalArgumentException.class, () -> PolicyAttributeCondition.of(
-				PolicyAttributeOperator.BEFORE, "time", "not-an-instant"));
+		assertThrows(IllegalArgumentException.class,
+				() -> PolicyAttributeCondition.of(PolicyAttributeOperator.EQUALS, "x", "a", "b"));
+		assertThrows(IllegalArgumentException.class,
+				() -> PolicyAttributeCondition.of(PolicyAttributeOperator.BEFORE, "time", "not-an-instant"));
 		assertThrows(NullPointerException.class, () -> PolicyAttributeCondition.equals(null, "x"));
 	}
 
 	@Test
 	void ruleValidationRejectsAmbiguousOrUnsupportedDefinitions() {
 		assertThrows(IllegalArgumentException.class, () -> PolicyRule.builder().build());
-		assertThrows(IllegalArgumentException.class,
-				() -> PolicyRule.builder().resourceId("id-without-type").build());
+		assertThrows(IllegalArgumentException.class, () -> PolicyRule.builder().resourceId("id-without-type").build());
 		assertThrows(IllegalArgumentException.class, () -> PolicyRule.builder().permission(" ").build());
 		assertThrows(IllegalArgumentException.class, () -> PolicyRule.builder().role(" ").build());
-		assertThrows(IllegalArgumentException.class, () -> PolicyRule.builder()
-			.roles(java.util.stream.IntStream.range(0, 65).mapToObj(index -> "ROLE-" + index).toList())
-			.build());
+		assertThrows(IllegalArgumentException.class,
+				() -> PolicyRule.builder()
+					.roles(java.util.stream.IntStream.range(0, 65).mapToObj(index -> "ROLE-" + index).toList())
+					.build());
 		assertThrows(NullPointerException.class, () -> PolicyRule.builder().roles(null));
 		assertEquals(1, PolicyRule.builder().role("A").role("A").build().roles().size());
 		assertEquals(2, PolicyRule.builder().roles(List.of("A", "B")).build().roles().size());
@@ -166,15 +162,12 @@ class PolicyModelsTest {
 		unknownRuleField.put("permission", "p");
 		unknownRuleField.put("extra", "value");
 		assertInvalid(() -> PolicySpecification.parse(Map.of("rules", List.of(unknownRuleField))));
-		assertInvalid(() -> PolicySpecification.parse(Map.of("rules",
-				List.of(Map.of("resourceId", "orphan")))));
-		assertInvalid(() -> PolicySpecification.parse(Map.of("rules",
-				List.of(Map.of("roles", List.of())))));
-		assertInvalid(() -> PolicySpecification.parse(Map.of("rules",
-				List.of(Map.of("conditions", List.of(Map.of("attribute", "x", "operator", "EQUALS",
-						"operands", List.of("y")), "extra", "value"))))));
-		List<PolicyRule> tooManyRules = new ArrayList<>(Collections.nCopies(257,
-				PolicyRule.builder().permission("p").build()));
+		assertInvalid(() -> PolicySpecification.parse(Map.of("rules", List.of(Map.of("resourceId", "orphan")))));
+		assertInvalid(() -> PolicySpecification.parse(Map.of("rules", List.of(Map.of("roles", List.of())))));
+		assertInvalid(() -> PolicySpecification.parse(Map.of("rules", List.of(Map.of("conditions", List
+			.of(Map.of("attribute", "x", "operator", "EQUALS", "operands", List.of("y")), "extra", "value"))))));
+		List<PolicyRule> tooManyRules = new ArrayList<>(
+				Collections.nCopies(257, PolicyRule.builder().permission("p").build()));
 		assertInvalid(() -> PolicySpecification.of(tooManyRules));
 		assertInvalid(() -> PolicySpecification.of(List.of()));
 		List<PolicyRule> nullRule = new ArrayList<>();
@@ -184,16 +177,14 @@ class PolicyModelsTest {
 
 	@Test
 	void exceptionsExposeSafeReasonCodesAndRejectUnsafeText() {
-		PolicyValidationException validation = new PolicyValidationException(
-				PolicyReasonCodes.POLICY_INVALID, "specification is invalid");
+		PolicyValidationException validation = new PolicyValidationException(PolicyReasonCodes.POLICY_INVALID,
+				"specification is invalid");
 		assertEquals(PolicyReasonCodes.POLICY_INVALID, validation.reasonCode());
 		assertEquals("specification is invalid", validation.getMessage());
 		assertThrows(IllegalArgumentException.class,
 				() -> new PolicyValidationException(PolicyReasonCodes.POLICY_INVALID, "line\nbreak"));
-		assertThrows(IllegalArgumentException.class,
-				() -> new PolicyValidationException(" ", "message"));
-		assertThrows(NullPointerException.class,
-				() -> new PolicyLifecycleException(null, "message"));
+		assertThrows(IllegalArgumentException.class, () -> new PolicyValidationException(" ", "message"));
+		assertThrows(NullPointerException.class, () -> new PolicyLifecycleException(null, "message"));
 		assertThrows(IllegalArgumentException.class,
 				() -> new PolicyLifecycleException(PolicyReasonCodes.POLICY_STORAGE_FAILED, " "));
 		Collection<String> reasonCodes = List.of(PolicyReasonCodes.POLICY_INVALID,

@@ -5,8 +5,10 @@ import java.util.Objects;
 /**
  * Safe failure raised when a submitted policy definition fails validation.
  *
- * <p>Messages are sanitized generic descriptions; rejected policy values are
- * never echoed so policy contents cannot leak through error handling.</p>
+ * <p>
+ * Messages are sanitized generic descriptions; rejected policy values are never echoed so
+ * policy contents cannot leak through error handling.
+ * </p>
  */
 public final class PolicyValidationException extends RuntimeException {
 

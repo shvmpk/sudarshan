@@ -33,19 +33,16 @@ class KeycloakRoleConverterTest {
 		Map<String, Object> realmAccess = new LinkedHashMap<>();
 		realmAccess.put("roles", Arrays.asList("customer-user", "offline_access", 42, null, " "));
 
-		Jwt jwt = jwt()
-			.claim("realm_access", realmAccess)
+		Jwt jwt = jwt().claim("realm_access", realmAccess)
 			.claim("resource_access", resourceAccess)
 			.claim("roles", List.of("ignored-top-level-role"))
 			.build();
 
-		KeycloakRoleConverter converter = new KeycloakRoleConverter(
-				Arrays.asList(" customer-api ", "customer-portal", "customer-api-broken", "customer-api-mixed",
-						"customer-api", null, "   "));
+		KeycloakRoleConverter converter = new KeycloakRoleConverter(Arrays.asList(" customer-api ", "customer-portal",
+				"customer-api-broken", "customer-api-mixed", "customer-api", null, "   "));
 
-		assertEquals(new LinkedHashSet<>(
-				List.of("customer-user", "offline_access", "portal-user", "customer-admin")),
-			new LinkedHashSet<>(converter.convert(jwt)));
+		assertEquals(new LinkedHashSet<>(List.of("customer-user", "offline_access", "portal-user", "customer-admin")),
+				new LinkedHashSet<>(converter.convert(jwt)));
 	}
 
 	@Test
@@ -55,10 +52,11 @@ class KeycloakRoleConverterTest {
 		assertTrue(converter.convert(jwt().build()).isEmpty());
 		assertTrue(converter.convert(jwt().claim("realm_access", "invalid").build()).isEmpty());
 		assertTrue(converter.convert(jwt().claim("resource_access", List.of("customer-api")).build()).isEmpty());
-		assertTrue(converter.convert(jwt()
-			.claim("realm_access", Map.of("roles", "customer-user"))
-			.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of())))
-			.build()).isEmpty());
+		assertTrue(converter
+			.convert(jwt().claim("realm_access", Map.of("roles", "customer-user"))
+				.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of())))
+				.build())
+			.isEmpty());
 	}
 
 	@Test
@@ -71,4 +69,5 @@ class KeycloakRoleConverterTest {
 	private static Jwt.Builder jwt() {
 		return Jwt.withTokenValue("raw-token-value").header("typ", "JWT").subject("alice");
 	}
+
 }

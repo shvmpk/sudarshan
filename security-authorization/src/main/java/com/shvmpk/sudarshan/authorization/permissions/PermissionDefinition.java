@@ -10,16 +10,17 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable application-defined permission definition mapping a permission
- * identifier to a resource and action, optionally scoped to a tenant and/or
- * application.
+ * Immutable application-defined permission definition mapping a permission identifier to
+ * a resource and action, optionally scoped to a tenant and/or application.
  *
- * <p>The framework hardcodes no resource, action, permission, tenant, or
- * application identifiers. A definition without tenant or application scope
- * applies globally; a scoped definition applies only when the request carries
- * the matching tenant or application. More specific definitions override less
- * specific definitions for the same permission; the precedence order is
- * tenant plus application, application, tenant, then global.</p>
+ * <p>
+ * The framework hardcodes no resource, action, permission, tenant, or application
+ * identifiers. A definition without tenant or application scope applies globally; a
+ * scoped definition applies only when the request carries the matching tenant or
+ * application. More specific definitions override less specific definitions for the same
+ * permission; the precedence order is tenant plus application, application, tenant, then
+ * global.
+ * </p>
  */
 public final class PermissionDefinition {
 
@@ -80,8 +81,8 @@ public final class PermissionDefinition {
 	}
 
 	/**
-	 * Returns a copy of this definition restricted to the supplied
-	 * application identifier.
+	 * Returns a copy of this definition restricted to the supplied application
+	 * identifier.
 	 * @param applicationId application scope
 	 * @return application-scoped permission definition
 	 */
@@ -112,8 +113,8 @@ public final class PermissionDefinition {
 	}
 
 	/**
-	 * Returns whether this definition matches the requested resource type,
-	 * optional resource instance identifier, and action.
+	 * Returns whether this definition matches the requested resource type, optional
+	 * resource instance identifier, and action.
 	 * @param requestedResource requested resource
 	 * @param requestedAction requested action
 	 * @return true when the resource and action match
@@ -158,8 +159,7 @@ public final class PermissionDefinition {
 	}
 
 	static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
-		return scopedTenant.isEmpty()
-				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+		return scopedTenant.isEmpty() || (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
 	}
 
 	static boolean applicationActive(Optional<String> scopedApplicationId, Optional<String> requestApplicationId) {

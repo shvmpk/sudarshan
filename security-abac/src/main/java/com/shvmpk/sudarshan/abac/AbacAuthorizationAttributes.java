@@ -10,12 +10,13 @@ import java.util.Objects;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 
 /**
- * Helpers for storing ABAC requirements on an
- * {@link AuthorizationRequest}.
+ * Helpers for storing ABAC requirements on an {@link AuthorizationRequest}.
  *
- * <p>Requirements are immutable framework models stored under a namespaced
- * attribute key. Attribute values themselves must come from trusted framework
- * or application context, never unvalidated client input.</p>
+ * <p>
+ * Requirements are immutable framework models stored under a namespaced attribute key.
+ * Attribute values themselves must come from trusted framework or application context,
+ * never unvalidated client input.
+ * </p>
  */
 public final class AbacAuthorizationAttributes {
 
@@ -26,8 +27,7 @@ public final class AbacAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets requirements on a request builder, replacing any previously set
-	 * value.
+	 * Sets requirements on a request builder, replacing any previously set value.
 	 * @param builder request builder
 	 * @param requirements ABAC requirements
 	 * @return the same builder
@@ -53,8 +53,8 @@ public final class AbacAuthorizationAttributes {
 	}
 
 	/**
-	 * Returns a copy of the request with its existing attributes preserved and
-	 * ABAC requirements set.
+	 * Returns a copy of the request with its existing attributes preserved and ABAC
+	 * requirements set.
 	 * @param request source request
 	 * @param requirements ABAC requirements
 	 * @return new request carrying the requirements

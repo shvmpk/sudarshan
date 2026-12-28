@@ -15,6 +15,7 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationDecision;
 import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 import com.shvmpk.sudarshan.core.authorization.Resource;
 import com.shvmpk.sudarshan.core.context.AuthenticationContext;
+import com.shvmpk.sudarshan.core.tenant.TenantContextAccessor;
 
 import org.springframework.core.Ordered;
 import org.springframework.http.HttpMethod;
@@ -26,16 +27,17 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 /**
- * Applies declared {@link EndpointGroupRule} instances to the framework's
- * deny-by-default security filter chain through the
- * {@link AuthorizeHttpRequestsCustomizer} extension point.
+ * Applies declared {@link EndpointGroupRule} instances to the framework's deny-by-default
+ * security filter chain through the {@link AuthorizeHttpRequestsCustomizer} extension
+ * point.
  *
- * <p>Each rule delegates to the central authorization coordinator with the
- * authenticated framework token's trusted group memberships. Unknown
- * principals, unauthenticated requests, missing groups, and evaluation
- * failures deny closed. Rules are applied after RBAC endpoint rules in Spring
- * bean order and never replace the final {@code anyRequest().authenticated()}
- * catch-all.</p>
+ * <p>
+ * Each rule delegates to the central authorization coordinator with the authenticated
+ * framework token's trusted group memberships. Unknown principals, unauthenticated
+ * requests, missing groups, and evaluation failures deny closed. Rules are applied after
+ * RBAC endpoint rules in Spring bean order and never replace the final
+ * {@code anyRequest().authenticated()} catch-all.
+ * </p>
  */
 public final class GroupEndpointAuthorizationCustomizer implements AuthorizeHttpRequestsCustomizer, Ordered {
 
@@ -43,8 +45,15 @@ public final class GroupEndpointAuthorizationCustomizer implements AuthorizeHttp
 
 	private final List<EndpointGroupRule> rules;
 
+	private final TenantContextAccessor tenantContextAccessor;
+
 	public GroupEndpointAuthorizationCustomizer(AuthorizationCoordinator coordinator,
 			Collection<EndpointGroupRule> rules) {
+		this(coordinator, rules, null);
+	}
+
+	public GroupEndpointAuthorizationCustomizer(AuthorizationCoordinator coordinator,
+			Collection<EndpointGroupRule> rules, TenantContextAccessor tenantContextAccessor) {
 		this.coordinator = Objects.requireNonNull(coordinator, "coordinator must not be null");
 		Objects.requireNonNull(rules, "rules must not be null");
 		List<EndpointGroupRule> copy = new ArrayList<>(rules.size());
@@ -52,6 +61,7 @@ public final class GroupEndpointAuthorizationCustomizer implements AuthorizeHttp
 			copy.add(Objects.requireNonNull(rule, "rule must not be null"));
 		}
 		this.rules = List.copyOf(copy);
+		this.tenantContextAccessor = tenantContextAccessor;
 	}
 
 	@Override
@@ -88,6 +98,9 @@ public final class GroupEndpointAuthorizationCustomizer implements AuthorizeHttp
 				AuthenticationContext principal = token.authenticationContext();
 				AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal,
 						Resource.of("http-endpoint"), Action.of(context.getRequest().getMethod()));
+				if (this.tenantContextAccessor != null) {
+					this.tenantContextAccessor.current().ifPresent(builder::tenant);
+				}
 				GroupAuthorizationAttributes.requiredGroups(builder, rule.requiredGroups());
 				AuthorizationDecision decision = this.coordinator.authorize(builder.build());
 				return new org.springframework.security.authorization.AuthorizationDecision(
@@ -98,4 +111,5 @@ public final class GroupEndpointAuthorizationCustomizer implements AuthorizeHttp
 			}
 		};
 	}
+
 }

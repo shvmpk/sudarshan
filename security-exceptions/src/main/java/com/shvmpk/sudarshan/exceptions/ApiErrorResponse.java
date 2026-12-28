@@ -5,10 +5,12 @@ import java.time.Instant;
 /**
  * Standardized, client-safe error response body.
  *
- * <p>The body contains only stable error metadata: the UTC timestamp, HTTP
- * status, safe error code, generic message, request path, and correlation ID.
- * Stack traces, exception class names, causes, credentials, tokens, and
- * internal implementation details are never included.</p>
+ * <p>
+ * The body contains only stable error metadata: the UTC timestamp, HTTP status, safe
+ * error code, generic message, request path, and correlation ID. Stack traces, exception
+ * class names, causes, credentials, tokens, and internal implementation details are never
+ * included.
+ * </p>
  *
  * @param timestamp UTC instant at which the error response was created
  * @param status HTTP status code

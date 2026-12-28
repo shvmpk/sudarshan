@@ -82,8 +82,8 @@ class KeycloakOidcDiscoveryClientTest {
 				"secret-value", OAuth2ClientAuthenticationMethod.CLIENT_SECRET_BASIC, Set.of());
 		assertTrue(conf.isConfidential());
 		assertFalse(conf.toString().contains("secret-value"));
-		assertThrows(IllegalArgumentException.class, () -> KeycloakOidcClientFactory.confidentialClient(
-				"bad", metadata, "svc-client", "secret-value", OAuth2ClientAuthenticationMethod.NONE, Set.of()));
+		assertThrows(IllegalArgumentException.class, () -> KeycloakOidcClientFactory.confidentialClient("bad", metadata,
+				"svc-client", "secret-value", OAuth2ClientAuthenticationMethod.NONE, Set.of()));
 
 		OAuth2ClientRegistration fromIssuer = KeycloakOidcClientFactory.fromIssuer("fallback", this.issuer,
 				"web-client", null, OAuth2ClientAuthenticationMethod.NONE, Set.of("openid"));

@@ -42,14 +42,15 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Keycloak Admin REST implementation of {@link IdentityManagementClient}.
  *
- * <p>Uses only supported Keycloak Admin REST endpoints over Spring
- * {@link RestClient}; no Keycloak admin client library is required at
- * runtime. Registration, invitation, profile, activation, metadata, status,
- * role, group, synchronization, and administrative operations validate inputs
- * locally, preserve untouched fields on partial updates, and translate
- * provider failures into safe {@link SudarshanException} codes. Admin
- * credentials, access tokens, user attributes, and provider error bodies are
- * never logged or included in exception messages.</p>
+ * <p>
+ * Uses only supported Keycloak Admin REST endpoints over Spring {@link RestClient}; no
+ * Keycloak admin client library is required at runtime. Registration, invitation,
+ * profile, activation, metadata, status, role, group, synchronization, and administrative
+ * operations validate inputs locally, preserve untouched fields on partial updates, and
+ * translate provider failures into safe {@link SudarshanException} codes. Admin
+ * credentials, access tokens, user attributes, and provider error bodies are never logged
+ * or included in exception messages.
+ * </p>
  */
 public class KeycloakIdentityManagementClient implements IdentityManagementClient {
 
@@ -67,16 +68,15 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 
 	public KeycloakIdentityManagementClient(String adminBaseUrl, String serverUrl, String realm, String clientId,
 			String clientSecret, RestClient restClient) {
-		this.transport = new KeycloakAdminTransport(adminBaseUrl, serverUrl, realm, clientId, clientSecret,
-				restClient);
+		this.transport = new KeycloakAdminTransport(adminBaseUrl, serverUrl, realm, clientId, clientSecret, restClient);
 	}
 
 	@Override
 	public IdentityUser registerUser(UserRegistrationRequest request) {
 		Objects.requireNonNull(request, "request must not be null");
 		ObjectNode body = userRepresentation(request.profile(), request.enabled(), request.metadata());
-		TransportResponse response = this.transport.execute(HttpMethod.POST, List.of("users"), null,
-				serialize(body), false);
+		TransportResponse response = this.transport.execute(HttpMethod.POST, List.of("users"), null, serialize(body),
+				false);
 		String userId = extractLocationId(response);
 		return fetchIdentityUser(userId);
 	}
@@ -97,8 +97,8 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 	@Override
 	public Optional<IdentityUser> findUserById(String userId) {
 		String validatedUserId = requireText(userId, "userId", 255);
-		TransportResponse response = this.transport.execute(HttpMethod.GET,
-				List.of("users", validatedUserId), null, null, true);
+		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("users", validatedUserId), null,
+				null, true);
 		if (response == null) {
 			return Optional.empty();
 		}
@@ -138,8 +138,7 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 		parameters.put("first", Integer.toString(query.firstResult()));
 		parameters.put("max", Integer.toString(query.maxResults()));
 		parameters.put(BRIEF_REPRESENTATION, "false");
-		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("users"), parameters, null,
-				false);
+		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("users"), parameters, null, false);
 		ArrayNode users = parseArray(requireBody(response));
 		List<IdentityUser> results = new ArrayList<>(users.size());
 		for (JsonNode user : users) {
@@ -246,23 +245,23 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 	@Override
 	public IdentityRole createRealmRole(RoleDefinition definition) {
 		Objects.requireNonNull(definition, "definition must not be null");
-		this.transport.execute(HttpMethod.POST, List.of("roles"), null,
-				serialize(roleRepresentation(definition)), false);
+		this.transport.execute(HttpMethod.POST, List.of("roles"), null, serialize(roleRepresentation(definition)),
+				false);
 		return findRealmRole(definition.name())
 			.orElseThrow(() -> new SudarshanException(SecurityErrorCode.INTEGRATION_UNAVAILABLE));
 	}
 
 	@Override
 	public void deleteRealmRole(String roleName) {
-		this.transport.execute(HttpMethod.DELETE, List.of("roles", requireText(roleName, "roleName", 255)), null,
-				null, false);
+		this.transport.execute(HttpMethod.DELETE, List.of("roles", requireText(roleName, "roleName", 255)), null, null,
+				false);
 	}
 
 	@Override
 	public Optional<IdentityRole> findRealmRole(String roleName) {
 		String validatedRoleName = requireText(roleName, "roleName", 255);
-		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("roles", validatedRoleName),
-				null, null, true);
+		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("roles", validatedRoleName), null,
+				null, true);
 		if (response == null) {
 			return Optional.empty();
 		}
@@ -354,8 +353,8 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 	@Override
 	public List<IdentityGroup> getUserGroups(String userId) {
 		String validatedUserId = requireText(userId, "userId", 255);
-		TransportResponse response = this.transport.execute(HttpMethod.GET,
-				List.of("users", validatedUserId, "groups"), Map.of(BRIEF_REPRESENTATION, "false"), null, false);
+		TransportResponse response = this.transport.execute(HttpMethod.GET, List.of("users", validatedUserId, "groups"),
+				Map.of(BRIEF_REPRESENTATION, "false"), null, false);
 		ArrayNode groups = parseArray(requireBody(response));
 		List<IdentityGroup> results = new ArrayList<>(groups.size());
 		for (JsonNode group : groups) {
@@ -377,8 +376,8 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 		}
 		TransportResponse response = this.transport.execute(HttpMethod.POST, path, null, serialize(body), false);
 		String groupId = extractLocationId(response);
-		TransportResponse fetchResponse = this.transport.execute(HttpMethod.GET, List.of("groups", groupId), null,
-				null, false);
+		TransportResponse fetchResponse = this.transport.execute(HttpMethod.GET, List.of("groups", groupId), null, null,
+				false);
 		return parseGroup(parseJson(requireBody(fetchResponse)));
 	}
 
@@ -477,8 +476,7 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 	}
 
 	private String requireClientUuid(String clientId) {
-		return findClientUuid(clientId)
-			.orElseThrow(() -> new SudarshanException(SecurityErrorCode.NOT_FOUND));
+		return findClientUuid(clientId).orElseThrow(() -> new SudarshanException(SecurityErrorCode.NOT_FOUND));
 	}
 
 	private IdentityRole requireClientRole(String clientUuid, String clientId, String roleName) {
@@ -572,8 +570,8 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 		try {
 			UserProfile profile = parseProfile(user);
 			UserMetadata metadata = parseMetadata(user);
-			return new IdentityUser(requiredString(user, "id"), profile,
-					booleanOrDefault(user, "enabled", false), metadata);
+			return new IdentityUser(requiredString(user, "id"), profile, booleanOrDefault(user, "enabled", false),
+					metadata);
 		}
 		catch (IllegalArgumentException ex) {
 			throw malformed();
@@ -637,8 +635,7 @@ public class KeycloakIdentityManagementClient implements IdentityManagementClien
 		try {
 			String id = requiredString(role, "id");
 			String name = requiredString(role, "name");
-			return clientId.isPresent() ? IdentityRole.client(id, name, clientId.get())
-					: IdentityRole.realm(id, name);
+			return clientId.isPresent() ? IdentityRole.client(id, name, clientId.get()) : IdentityRole.realm(id, name);
 		}
 		catch (IllegalArgumentException ex) {
 			throw malformed();

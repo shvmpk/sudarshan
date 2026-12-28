@@ -27,12 +27,9 @@ public final class SudarshanSecurityHeaders {
 	 * @param headers Spring Security headers configurer
 	 */
 	public static void apply(HeadersConfigurer<HttpSecurity> headers) {
-		headers
-			.contentTypeOptions(Customizer.withDefaults())
+		headers.contentTypeOptions(Customizer.withDefaults())
 			.frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
-			.httpStrictTransportSecurity(hsts -> hsts
-				.includeSubDomains(true)
-				.maxAgeInSeconds(HSTS_MAX_AGE_SECONDS))
+			.httpStrictTransportSecurity(hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(HSTS_MAX_AGE_SECONDS))
 			.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
 			.cacheControl(Customizer.withDefaults())
 			.contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))

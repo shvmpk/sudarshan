@@ -6,19 +6,22 @@ import java.util.Optional;
 /**
  * Typed, framework-facing identity management administration SPI.
  *
- * <p>Identity master data (users, credentials, roles, and groups) stays in
- * the configured identity provider; implementations wrap supported provider
- * administration APIs so the rest of the framework is not coupled to a
- * provider client library. Implementations must never log, expose, or embed
- * credentials, access tokens, or unnecessary personal data in exceptions, and
- * must fail with safe {@link com.shvmpk.sudarshan.core.error.SudarshanException}
- * errors on provider failures.</p>
+ * <p>
+ * Identity master data (users, credentials, roles, and groups) stays in the configured
+ * identity provider; implementations wrap supported provider administration APIs so the
+ * rest of the framework is not coupled to a provider client library. Implementations must
+ * never log, expose, or embed credentials, access tokens, or unnecessary personal data in
+ * exceptions, and must fail with safe
+ * {@link com.shvmpk.sudarshan.core.error.SudarshanException} errors on provider failures.
+ * </p>
  *
- * <p>Operations validate inputs locally, fail closed when the provider is
- * unavailable or denies access, and return immutable values. Lookup methods
- * return {@link Optional#empty()} when no matching identity exists; retrieval
- * and mutation methods report missing identities as
- * {@link com.shvmpk.sudarshan.core.error.SecurityErrorCode#NOT_FOUND}.</p>
+ * <p>
+ * Operations validate inputs locally, fail closed when the provider is unavailable or
+ * denies access, and return immutable values. Lookup methods return
+ * {@link Optional#empty()} when no matching identity exists; retrieval and mutation
+ * methods report missing identities as
+ * {@link com.shvmpk.sudarshan.core.error.SecurityErrorCode#NOT_FOUND}.
+ * </p>
  */
 public interface IdentityManagementClient {
 
@@ -30,8 +33,8 @@ public interface IdentityManagementClient {
 	IdentityUser registerUser(UserRegistrationRequest request);
 
 	/**
-	 * Triggers the identity provider's required-actions email workflow for an
-	 * existing user (invitation, password setup, or email verification).
+	 * Triggers the identity provider's required-actions email workflow for an existing
+	 * user (invitation, password setup, or email verification).
 	 * @param userId identity-provider user identifier
 	 * @param request invite/action request
 	 */
@@ -100,8 +103,8 @@ public interface IdentityManagementClient {
 	UserMetadata getUserMetadata(String userId);
 
 	/**
-	 * Replaces user attributes and required actions without changing profile or
-	 * enabled state.
+	 * Replaces user attributes and required actions without changing profile or enabled
+	 * state.
 	 * @param userId identity-provider user identifier
 	 * @param metadata desired metadata
 	 * @return persisted metadata
@@ -230,8 +233,8 @@ public interface IdentityManagementClient {
 	void removeGroup(String userId, String groupId);
 
 	/**
-	 * Creates or updates a user by username so profile, state, and metadata match
-	 * the supplied authoritative identity data.
+	 * Creates or updates a user by username so profile, state, and metadata match the
+	 * supplied authoritative identity data.
 	 * @param request synchronization request
 	 * @return synchronized user
 	 */

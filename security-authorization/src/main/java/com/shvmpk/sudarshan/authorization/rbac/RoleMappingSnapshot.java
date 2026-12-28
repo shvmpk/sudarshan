@@ -17,11 +17,13 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 /**
  * Immutable snapshot of role hierarchy links and role-to-permission mappings.
  *
- * <p>Every mutation in the registry replaces the whole snapshot and increments
- * its revision. Derived role and permission lookups are cached per snapshot,
- * so a mapping change can never reuse stale derived results: the new snapshot
- * has an empty cache and a higher revision, while callers evaluating an old
- * snapshot still observe an internally consistent old mapping.</p>
+ * <p>
+ * Every mutation in the registry replaces the whole snapshot and increments its revision.
+ * Derived role and permission lookups are cached per snapshot, so a mapping change can
+ * never reuse stale derived results: the new snapshot has an empty cache and a higher
+ * revision, while callers evaluating an old snapshot still observe an internally
+ * consistent old mapping.
+ * </p>
  */
 public final class RoleMappingSnapshot {
 
@@ -70,8 +72,8 @@ public final class RoleMappingSnapshot {
 	}
 
 	/**
-	 * Resolves the active direct grants and hierarchy implication closure for
-	 * the request tenant.
+	 * Resolves the active direct grants and hierarchy implication closure for the request
+	 * tenant.
 	 * @param grants trusted role grants
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective roles
@@ -98,8 +100,8 @@ public final class RoleMappingSnapshot {
 	}
 
 	/**
-	 * Resolves permissions granted by the effective roles for the request
-	 * tenant without an application scope.
+	 * Resolves permissions granted by the effective roles for the request tenant without
+	 * an application scope.
 	 * @param effectiveRoles effective roles
 	 * @param requestTenant optional request tenant
 	 * @return immutable effective permissions
@@ -109,8 +111,8 @@ public final class RoleMappingSnapshot {
 	}
 
 	/**
-	 * Resolves permissions granted by the effective roles for the request
-	 * tenant and optional application scope.
+	 * Resolves permissions granted by the effective roles for the request tenant and
+	 * optional application scope.
 	 * @param effectiveRoles effective roles
 	 * @param requestTenant optional request tenant
 	 * @param requestApplicationId optional request application identifier
@@ -138,8 +140,8 @@ public final class RoleMappingSnapshot {
 	}
 
 	/**
-	 * Verifies that every required role is satisfied by at least one
-	 * effective role under the request tenant.
+	 * Verifies that every required role is satisfied by at least one effective role under
+	 * the request tenant.
 	 * @param effectiveRoles effective roles
 	 * @param requirements required roles (all must be satisfied)
 	 * @param requestTenant optional request tenant
@@ -197,8 +199,7 @@ public final class RoleMappingSnapshot {
 	}
 
 	static boolean tenantActive(Optional<TenantContext> scopedTenant, Optional<TenantContext> requestTenant) {
-		return scopedTenant.isEmpty()
-				|| (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
+		return scopedTenant.isEmpty() || (requestTenant.isPresent() && scopedTenant.get().equals(requestTenant.get()));
 	}
 
 	static boolean applicationActive(Optional<String> scopedApplicationId, Optional<String> requestApplicationId) {
@@ -234,8 +235,8 @@ public final class RoleMappingSnapshot {
 
 	@Override
 	public String toString() {
-		return "RoleMappingSnapshot[revision=" + revision + ", hierarchy=" + hierarchy.size()
-				+ ", permissionMappings=" + permissionMappings.size() + "]";
+		return "RoleMappingSnapshot[revision=" + revision + ", hierarchy=" + hierarchy.size() + ", permissionMappings="
+				+ permissionMappings.size() + "]";
 	}
 
 	private record RoleExpansionKey(Set<Role> directRoles, Optional<TenantContext> tenant) {
@@ -244,4 +245,5 @@ public final class RoleMappingSnapshot {
 	private record PermissionLookupKey(Set<Role> effectiveRoles, Optional<TenantContext> tenant,
 			Optional<String> applicationId) {
 	}
+
 }

@@ -12,13 +12,13 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Routes a JWT to a trusted decoder selected by the token's unverified
- * {@code iss} claim.
+ * Routes a JWT to a trusted decoder selected by the token's unverified {@code iss} claim.
  *
- * <p>The issuer is read only to choose a configured decoder. Signature,
- * issuer, audience, and all other validations are then performed by that
- * decoder. Unknown issuers and malformed tokens fail closed with a sanitized
- * exception.</p>
+ * <p>
+ * The issuer is read only to choose a configured decoder. Signature, issuer, audience,
+ * and all other validations are then performed by that decoder. Unknown issuers and
+ * malformed tokens fail closed with a sanitized exception.
+ * </p>
  */
 public final class IssuerRoutingJwtDecoder implements JwtDecoder {
 
@@ -83,4 +83,5 @@ public final class IssuerRoutingJwtDecoder implements JwtDecoder {
 			throw new BadJwtException("Invalid token");
 		}
 	}
+
 }

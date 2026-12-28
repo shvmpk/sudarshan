@@ -10,9 +10,11 @@ import java.lang.annotation.Target;
  * Requires the authenticated principal to hold at least one of the listed
  * application-defined roles.
  *
- * <p>Roles include configured hierarchy expansion, trusted role sources, and
- * group-to-role mappings evaluated dynamically through RBAC method security.
- * A principal with none of the roles is denied.</p>
+ * <p>
+ * Roles include configured hierarchy expansion, trusted role sources, and group-to-role
+ * mappings evaluated dynamically through RBAC method security. A principal with none of
+ * the roles is denied.
+ * </p>
  */
 @Documented
 @Retention(RetentionPolicy.RUNTIME)
@@ -36,4 +38,5 @@ public @interface RequireAnyRole {
 	 * @return action name
 	 */
 	String action() default "";
+
 }

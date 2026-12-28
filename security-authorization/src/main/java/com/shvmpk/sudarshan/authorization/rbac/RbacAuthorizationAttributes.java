@@ -14,9 +14,11 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
  * Helpers for storing RBAC requirements and trusted role grants on an
  * {@link AuthorizationRequest}.
  *
- * <p>Stored values are immutable framework models under namespaced attribute
- * keys. Callers must only supply trusted role grants resolved from validated
- * identity contexts or configured sources, never raw client input.</p>
+ * <p>
+ * Stored values are immutable framework models under namespaced attribute keys. Callers
+ * must only supply trusted role grants resolved from validated identity contexts or
+ * configured sources, never raw client input.
+ * </p>
  */
 public final class RbacAuthorizationAttributes {
 
@@ -33,8 +35,7 @@ public final class RbacAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets trusted role grants on a request builder, replacing any previously
-	 * set value.
+	 * Sets trusted role grants on a request builder, replacing any previously set value.
 	 * @param builder request builder
 	 * @param grants role grants
 	 * @return the same builder
@@ -47,8 +48,7 @@ public final class RbacAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets required roles on a request builder, replacing any previously set
-	 * value.
+	 * Sets required roles on a request builder, replacing any previously set value.
 	 * @param builder request builder
 	 * @param roles required roles
 	 * @return the same builder
@@ -61,8 +61,8 @@ public final class RbacAuthorizationAttributes {
 	}
 
 	/**
-	 * Sets any-of required roles on a request builder, replacing any previously
-	 * set value.
+	 * Sets any-of required roles on a request builder, replacing any previously set
+	 * value.
 	 * @param builder request builder
 	 * @param roles roles of which at least one must be satisfied
 	 * @return the same builder
@@ -151,15 +151,13 @@ public final class RbacAuthorizationAttributes {
 	/**
 	 * Reads any-of required roles from the request.
 	 * @param request authorization request
-	 * @return roles of which at least one must be satisfied; empty when none
-	 * are set
+	 * @return roles of which at least one must be satisfied; empty when none are set
 	 */
 	public static List<RoleRequirement> requiredAnyRoles(AuthorizationRequest request) {
 		return readRequirements(request, REQUIRED_ANY_ROLES, "required any-roles");
 	}
 
-	private static List<RoleRequirement> readRequirements(AuthorizationRequest request, String key,
-			String label) {
+	private static List<RoleRequirement> readRequirements(AuthorizationRequest request, String key, String label) {
 		Objects.requireNonNull(request, "request must not be null");
 		Object value = request.attributes().get(key);
 		if (value == null) {
@@ -207,4 +205,5 @@ public final class RbacAuthorizationAttributes {
 		builder.attributes(attributes);
 		return builder;
 	}
+
 }

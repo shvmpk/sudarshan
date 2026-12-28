@@ -15,10 +15,11 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable operand used by an ABAC condition.
  *
- * <p>An operand either references a registered attribute by canonical name or
- * carries an application-supplied literal. Literal values are defensively
- * frozen and never come from unvalidated client input unless the application
- * has validated them first.</p>
+ * <p>
+ * An operand either references a registered attribute by canonical name or carries an
+ * application-supplied literal. Literal values are defensively frozen and never come from
+ * unvalidated client input unless the application has validated them first.
+ * </p>
  */
 public sealed interface AbacOperand permits AbacOperand.AttributeOperand, AbacOperand.LiteralOperand {
 
@@ -42,6 +43,7 @@ public sealed interface AbacOperand permits AbacOperand.AttributeOperand, AbacOp
 
 	/**
 	 * Reference to a registered attribute.
+	 *
 	 * @param name canonical attribute name
 	 */
 	record AttributeOperand(String name) implements AbacOperand {
@@ -59,6 +61,7 @@ public sealed interface AbacOperand permits AbacOperand.AttributeOperand, AbacOp
 
 	/**
 	 * Application-supplied literal value.
+	 *
 	 * @param value immutable literal value
 	 */
 	record LiteralOperand(Object value) implements AbacOperand {

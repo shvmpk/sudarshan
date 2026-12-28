@@ -30,18 +30,19 @@ class IssuerRoutingJwtDecoderTest {
 					Map.of(serverA.issuer(), decoderA, serverB.issuer(), decoderB));
 
 			assertEquals(Set.of(serverA.issuer(), serverB.issuer()), routing.issuers());
-			assertEquals("alice", routing.decode(
-					JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY, JwtTestFixtures.claims(serverA.issuer(), "api-a").build()))
-				.getSubject());
-			assertEquals("alice", routing.decode(
-					JwtTestFixtures.rsaToken(JwtTestFixtures.OTHER_RSA_KEY,
-							JwtTestFixtures.claims(serverB.issuer(), "api-b").build()))
+			assertEquals("alice",
+					routing
+						.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
+								JwtTestFixtures.claims(serverA.issuer(), "api-a").build()))
+						.getSubject());
+			assertEquals("alice", routing
+				.decode(JwtTestFixtures.rsaToken(JwtTestFixtures.OTHER_RSA_KEY,
+						JwtTestFixtures.claims(serverB.issuer(), "api-b").build()))
 				.getSubject());
 
 			String wrongSignature = JwtTestFixtures.rsaToken(JwtTestFixtures.OTHER_RSA_KEY,
 					JwtTestFixtures.RSA_KEY.getKeyID(), com.nimbusds.jose.JWSAlgorithm.RS256,
-					com.nimbusds.jose.JOSEObjectType.JWT,
-					JwtTestFixtures.claims(serverA.issuer(), "api-a").build());
+					com.nimbusds.jose.JOSEObjectType.JWT, JwtTestFixtures.claims(serverA.issuer(), "api-a").build());
 			assertThrows(JwtException.class, () -> routing.decode(wrongSignature));
 
 			String wrongAudienceForRoutedDecoder = JwtTestFixtures.rsaToken(JwtTestFixtures.RSA_KEY,
@@ -72,8 +73,8 @@ class IssuerRoutingJwtDecoderTest {
 		assertBadToken(routing, tokenWithPayload("{\"iss\":\"   \"}"));
 		assertBadToken(routing, tokenWithPayload("{\"iss\":\"https://unknown.example.test/realms/x\"}"));
 
-		BadJwtException ex = assertThrows(BadJwtException.class,
-				() -> routing.decode(tokenWithPayload("{\"iss\":\"https://unknown.example.test/realms/x\",\"secret\":\"super-secret\"}")));
+		BadJwtException ex = assertThrows(BadJwtException.class, () -> routing.decode(
+				tokenWithPayload("{\"iss\":\"https://unknown.example.test/realms/x\",\"secret\":\"super-secret\"}")));
 		assertEquals("Invalid token", ex.getMessage());
 	}
 
@@ -117,10 +118,13 @@ class IssuerRoutingJwtDecoderTest {
 	}
 
 	private static String tokenWithPayload(String payloadJson) {
-		String header = Base64.getUrlEncoder().withoutPadding()
+		String header = Base64.getUrlEncoder()
+			.withoutPadding()
 			.encodeToString("{\"alg\":\"RS256\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
-		String payload = Base64.getUrlEncoder().withoutPadding()
+		String payload = Base64.getUrlEncoder()
+			.withoutPadding()
 			.encodeToString(payloadJson.getBytes(java.nio.charset.StandardCharsets.UTF_8));
 		return header + "." + payload + ".c2ln";
 	}
+
 }

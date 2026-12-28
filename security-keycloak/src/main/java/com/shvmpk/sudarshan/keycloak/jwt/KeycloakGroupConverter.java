@@ -10,8 +10,8 @@ import com.shvmpk.sudarshan.authentication.jwt.JwtGroupConverter;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * Extracts group memberships from the configured Keycloak group claim
- * (default {@code groups}) of a validated JWT.
+ * Extracts group memberships from the configured Keycloak group claim (default
+ * {@code groups}) of a validated JWT.
  */
 public final class KeycloakGroupConverter implements JwtGroupConverter {
 
@@ -41,4 +41,5 @@ public final class KeycloakGroupConverter implements JwtGroupConverter {
 		}
 		return List.copyOf(new LinkedHashSet<>(groups));
 	}
+
 }

@@ -5,8 +5,10 @@ import java.net.URI;
 /**
  * Built Authorization Code + PKCE request artifacts.
  *
- * <p>Sensitive values ({@code state}, {@code nonce}, and PKCE verifier) are
- * redacted from {@link #toString()}.</p>
+ * <p>
+ * Sensitive values ({@code state}, {@code nonce}, and PKCE verifier) are redacted from
+ * {@link #toString()}.
+ * </p>
  */
 public record OAuth2AuthorizationRequest(URI authorizationUri, String state, String nonce,
 		PkceParameters pkceParameters) {

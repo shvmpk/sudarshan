@@ -11,10 +11,9 @@ import com.shvmpk.sudarshan.authentication.jwt.JwtAttributeConverter;
 import org.springframework.security.oauth2.jwt.Jwt;
 
 /**
- * Copies an explicit allowlist of trusted claim values into the identity
- * context attributes. Defaults to operational claims only
- * ({@code acr}, {@code amr}, {@code scope}); secrets and token strings are
- * never copied.
+ * Copies an explicit allowlist of trusted claim values into the identity context
+ * attributes. Defaults to operational claims only ({@code acr}, {@code amr},
+ * {@code scope}); secrets and token strings are never copied.
  */
 public final class KeycloakAttributeConverter implements JwtAttributeConverter {
 
@@ -72,4 +71,5 @@ public final class KeycloakAttributeConverter implements JwtAttributeConverter {
 		}
 		return attributes;
 	}
+
 }

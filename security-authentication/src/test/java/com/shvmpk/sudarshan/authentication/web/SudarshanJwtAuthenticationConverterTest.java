@@ -19,10 +19,8 @@ class SudarshanJwtAuthenticationConverterTest {
 
 	@Test
 	void convertsJwtToSudarshanAuthenticationTokenWithEmptyBasicAuthorities() {
-		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(
-				List.of(jwt -> List.of("admin")),
-				List.of(jwt -> List.of("finance")),
-				List.of(jwt -> Map.of("acr", "2")));
+		JwtAuthenticationContextFactory factory = new JwtAuthenticationContextFactory(List.of(jwt -> List.of("admin")),
+				List.of(jwt -> List.of("finance")), List.of(jwt -> Map.of("acr", "2")));
 		SudarshanJwtAuthenticationConverter converter = new SudarshanJwtAuthenticationConverter(factory);
 
 		Jwt jwt = Jwt.withTokenValue("super-secret-jwt-value")

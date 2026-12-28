@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class MetricsProperties {
 
 	/**
-	 * Enables framework Micrometer meters and metrics integration. Disabled by
-	 * default; disabled features register no meters or health indicators.
+	 * Enables framework Micrometer meters and metrics integration. Disabled by default;
+	 * disabled features register no meters or health indicators.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class MetricsProperties {
 	public String toString() {
 		return "MetricsProperties[enabled=" + enabled + "]";
 	}
+
 }

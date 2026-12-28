@@ -16,13 +16,14 @@ import org.springframework.http.MediaType;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Writes standardized, client-safe error responses for both MVC exception
- * handling and Spring Security entry points/handlers.
+ * Writes standardized, client-safe error responses for both MVC exception handling and
+ * Spring Security entry points/handlers.
  *
- * <p>Uses a dedicated JSON mapper so application-wide Jackson customizations
- * cannot alter field names or the shape of the error contract. Only safe error
- * codes and generic messages are written; exception causes and internal
- * details are never included.</p>
+ * <p>
+ * Uses a dedicated JSON mapper so application-wide Jackson customizations cannot alter
+ * field names or the shape of the error contract. Only safe error codes and generic
+ * messages are written; exception causes and internal details are never included.
+ * </p>
  */
 public class ErrorResponseWriter {
 
@@ -38,8 +39,8 @@ public class ErrorResponseWriter {
 	}
 
 	/**
-	 * Creates a writer with the supplied mapper, primarily for custom
-	 * serialization requirements.
+	 * Creates a writer with the supplied mapper, primarily for custom serialization
+	 * requirements.
 	 * @param jsonMapper JSON mapper used to serialize the safe error body
 	 */
 	public ErrorResponseWriter(JsonMapper jsonMapper) {
@@ -47,8 +48,7 @@ public class ErrorResponseWriter {
 	}
 
 	/**
-	 * Builds the safe error body for a request without writing to the
-	 * response.
+	 * Builds the safe error body for a request without writing to the response.
 	 * @param request current HTTP request
 	 * @param errorCode safe security error code
 	 * @return immutable error response body
@@ -63,8 +63,8 @@ public class ErrorResponseWriter {
 	}
 
 	/**
-	 * Writes the standardized error response, including status, JSON content
-	 * type, no-store cache header, correlation header, and safe JSON body.
+	 * Writes the standardized error response, including status, JSON content type,
+	 * no-store cache header, correlation header, and safe JSON body.
 	 * @param request current HTTP request
 	 * @param response current HTTP response
 	 * @param errorCode safe security error code

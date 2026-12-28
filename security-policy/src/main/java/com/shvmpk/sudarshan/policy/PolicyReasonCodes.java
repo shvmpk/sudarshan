@@ -1,8 +1,8 @@
 package com.shvmpk.sudarshan.policy;
 
 /**
- * Safe, non-sensitive reason codes emitted by policy validation, lifecycle,
- * and evaluation operations.
+ * Safe, non-sensitive reason codes emitted by policy validation, lifecycle, and
+ * evaluation operations.
  */
 public final class PolicyReasonCodes {
 

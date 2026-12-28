@@ -38,12 +38,12 @@ class ModelImmutabilityTest {
 		attributes.put("nested", nested);
 
 		AuthenticationContext context = AuthenticationContext.builder("user-42")
-				.issuer("https://issuer.example")
-				.clientId("sample-client")
-				.roles(roles)
-				.groups(groups)
-				.attributes(attributes)
-				.build();
+			.issuer("https://issuer.example")
+			.clientId("sample-client")
+			.roles(roles)
+			.groups(groups)
+			.attributes(attributes)
+			.build();
 
 		roles.add("ADMIN");
 		groups.add("ADMIN");
@@ -69,16 +69,14 @@ class ModelImmutabilityTest {
 	@Test
 	void authenticationContextUsesSafeToStringAndRejectsInvalidValues() {
 		AuthenticationContext context = AuthenticationContext.builder("user-42")
-				.attribute("secret", "super-secret-value")
-				.build();
+			.attribute("secret", "super-secret-value")
+			.build();
 
 		assertFalse(context.toString().contains("user-42"));
 		assertFalse(context.toString().contains("super-secret-value"));
 		assertThrows(IllegalArgumentException.class, () -> AuthenticationContext.builder(" ").build());
-		assertThrows(IllegalArgumentException.class,
-				() -> AuthenticationContext.builder("user").role(" ").build());
-		assertThrows(NullPointerException.class,
-				() -> AuthenticationContext.builder("user").attribute("key", null));
+		assertThrows(IllegalArgumentException.class, () -> AuthenticationContext.builder("user").role(" ").build());
+		assertThrows(NullPointerException.class, () -> AuthenticationContext.builder("user").attribute("key", null));
 	}
 
 	@Test
@@ -89,14 +87,14 @@ class ModelImmutabilityTest {
 		TenantContext tenant = TenantContext.of("tenant-1");
 		CorrelationId correlationId = CorrelationId.generate();
 
-		AuthorizationRequest request = AuthorizationRequest.builder(
-						AuthenticationContext.of("user-42"), Resource.of("report", "42"), Action.of("READ"))
-				.tenant(tenant)
-				.applicationId("reporting")
-				.correlationId(correlationId)
-				.requiredPermissions(permissions)
-				.attributes(attributes)
-				.build();
+		AuthorizationRequest request = AuthorizationRequest
+			.builder(AuthenticationContext.of("user-42"), Resource.of("report", "42"), Action.of("READ"))
+			.tenant(tenant)
+			.applicationId("reporting")
+			.correlationId(correlationId)
+			.requiredPermissions(permissions)
+			.attributes(attributes)
+			.build();
 
 		permissions.add(Permission.of("REPORT_EXPORT"));
 		attributes.put("extra", "value");
@@ -140,8 +138,8 @@ class ModelImmutabilityTest {
 
 	@Test
 	void authorizationRequestDefaultsToNoOptionalScopeOrRequirements() {
-		AuthorizationRequest request = AuthorizationRequest.of(
-				AuthenticationContext.of("user-42"), Resource.of("report"), Action.of("READ"));
+		AuthorizationRequest request = AuthorizationRequest.of(AuthenticationContext.of("user-42"),
+				Resource.of("report"), Action.of("READ"));
 
 		assertTrue(request.tenant().isEmpty());
 		assertTrue(request.applicationId().isEmpty());
@@ -149,7 +147,10 @@ class ModelImmutabilityTest {
 		assertTrue(request.requiredPermissions().isEmpty());
 		assertTrue(request.attributes().isEmpty());
 		assertThrows(IllegalArgumentException.class,
-				() -> AuthorizationRequest.builder(AuthenticationContext.of("user-42"), Resource.of("report"),
-						Action.of("READ")).applicationId(" ").build());
+				() -> AuthorizationRequest
+					.builder(AuthenticationContext.of("user-42"), Resource.of("report"), Action.of("READ"))
+					.applicationId(" ")
+					.build());
 	}
+
 }

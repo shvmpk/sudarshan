@@ -1,0 +1,20 @@
+{
+  "name": "sudarshan-docs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sudarshan Enterprise Security Framework documentation site (VitePress + Mermaid + Swagger UI)",
+  "packageManager": "bun@1.3.14",
+  "scripts": {
+    "prepare:swagger": "bun scripts/copy-swagger.mjs",
+    "dev": "bun run prepare:swagger && vitepress dev .",
+    "build": "bun run prepare:swagger && vitepress build .",
+    "preview": "vitepress preview ."
+  },
+  "devDependencies": {
+    "mermaid": "^11.4.0",
+    "swagger-ui-dist": "5.36.0",
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
+  }
+}

@@ -83,9 +83,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 /**
- * Verifies secured identity administration endpoints: permission enforcement,
- * anonymous and non-admin denial, input validation, safe provider errors,
- * audit publishing, application overrides, and disabled-feature absence.
+ * Verifies secured identity administration endpoints: permission enforcement, anonymous
+ * and non-admin denial, input validation, safe provider errors, audit publishing,
+ * application overrides, and disabled-feature absence.
  */
 class SudarshanIdentityAdministrationApiTest {
 
@@ -131,8 +131,7 @@ class SudarshanIdentityAdministrationApiTest {
 			when(client.syncUser(any())).thenReturn(user);
 
 			MvcResult register = mvc
-				.perform(post("/api/admin/identity/users")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(post("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.header(CorrelationIdContext.HEADER_NAME, "corr-register")
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("""
@@ -160,19 +159,17 @@ class SudarshanIdentityAdministrationApiTest {
 			assertTrue(registration.enabled());
 
 			MvcResult foundById = mvc
-				.perform(get("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertOk(foundById, 200);
 			MvcResult foundByUsername = mvc
-				.perform(get("/api/admin/identity/users/by-username/alice")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/by-username/alice").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertOk(foundByUsername, 200);
 
 			MvcResult search = mvc
-				.perform(get("/api/admin/identity/users")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(get("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.param("username", "alice")
 					.param("enabled", "true")
 					.param("exact", "true")
@@ -180,9 +177,8 @@ class SudarshanIdentityAdministrationApiTest {
 					.param("max", "10"))
 				.andReturn();
 			assertOk(search, 200);
-			assertEquals(1, JSON_MAPPER
-				.readTree(search.getResponse().getContentAsString(StandardCharsets.UTF_8))
-				.size());
+			assertEquals(1,
+					JSON_MAPPER.readTree(search.getResponse().getContentAsString(StandardCharsets.UTF_8)).size());
 			ArgumentCaptor<UserSearchQuery> searchCaptor = ArgumentCaptor.forClass(UserSearchQuery.class);
 			verify(client).searchUsers(searchCaptor.capture());
 			assertEquals("alice", searchCaptor.getValue().username().orElseThrow());
@@ -192,8 +188,8 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals(10, searchCaptor.getValue().maxResults());
 
 			MvcResult metadataRead = mvc
-				.perform(get("/api/admin/identity/users/user-1/metadata")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/user-1/metadata").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertOk(metadataRead, 200);
 
@@ -220,13 +216,13 @@ class SudarshanIdentityAdministrationApiTest {
 			verify(client).updateUserMetadata(eq("user-1"), any());
 
 			MvcResult rolesRead = mvc
-				.perform(get("/api/admin/identity/users/user-1/roles")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/user-1/roles").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertOk(rolesRead, 200);
 			MvcResult groupsRead = mvc
-				.perform(get("/api/admin/identity/users/user-1/groups")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/user-1/groups").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertOk(groupsRead, 200);
 
@@ -248,14 +244,14 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals(Optional.of("customer-api"), inviteCaptor.getValue().clientId());
 
 			assertEquals(204, mvc
-				.perform(post("/api/admin/identity/users/user-1/activate")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(post("/api/admin/identity/users/user-1/activate").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn()
 				.getResponse()
 				.getStatus());
 			assertEquals(204, mvc
-				.perform(post("/api/admin/identity/users/user-1/deactivate")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(post("/api/admin/identity/users/user-1/deactivate").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn()
 				.getResponse()
 				.getStatus());
@@ -292,14 +288,14 @@ class SudarshanIdentityAdministrationApiTest {
 			verify(client).removeClientRole("user-1", "customer-api", "AUDITOR");
 
 			assertEquals(204, mvc
-				.perform(put("/api/admin/identity/users/user-1/groups/group-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(put("/api/admin/identity/users/user-1/groups/group-1").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn()
 				.getResponse()
 				.getStatus());
 			assertEquals(204, mvc
-				.perform(delete("/api/admin/identity/users/user-1/groups/group-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(delete("/api/admin/identity/users/user-1/groups/group-1").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn()
 				.getResponse()
 				.getStatus());
@@ -307,8 +303,7 @@ class SudarshanIdentityAdministrationApiTest {
 			verify(client).removeGroup("user-1", "group-1");
 
 			MvcResult sync = mvc
-				.perform(put("/api/admin/identity/users/sync")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(put("/api/admin/identity/users/sync").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("""
 							{"profile":{"username":"alice","email":"alice@example.test","firstName":"Alice",
@@ -323,8 +318,8 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals(syncRequest, syncCaptor.getValue());
 
 			assertEquals(204, mvc
-				.perform(delete("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(delete("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn()
 				.getResponse()
 				.getStatus());
@@ -337,13 +332,13 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals("user-1", registerEvent.target().orElseThrow());
 			assertEquals("corr-register", registerEvent.correlationId().orElseThrow().value());
 			assertEquals("USER_REGISTER", registerEvent.metadata().get("operation"));
-			assertTrue(audit.actions().containsAll(List.of("IDENTITY_USER_INVITE", "IDENTITY_USER_SEARCH",
-					"IDENTITY_USER_PROFILE_UPDATE", "IDENTITY_USER_METADATA_UPDATE", "IDENTITY_USER_ROLES_READ",
-					"IDENTITY_USER_GROUPS_READ", "IDENTITY_USER_ACTIVATE",
-					"IDENTITY_USER_DEACTIVATE", "IDENTITY_USER_ROLE_ASSIGN_REALM",
-					"IDENTITY_USER_ROLE_REMOVE_REALM", "IDENTITY_USER_ROLE_ASSIGN_CLIENT",
-					"IDENTITY_USER_ROLE_REMOVE_CLIENT", "IDENTITY_USER_GROUP_ASSIGN", "IDENTITY_USER_GROUP_REMOVE",
-					"IDENTITY_USER_SYNC", "IDENTITY_USER_DELETE")));
+			assertTrue(audit.actions()
+				.containsAll(List.of("IDENTITY_USER_INVITE", "IDENTITY_USER_SEARCH", "IDENTITY_USER_PROFILE_UPDATE",
+						"IDENTITY_USER_METADATA_UPDATE", "IDENTITY_USER_ROLES_READ", "IDENTITY_USER_GROUPS_READ",
+						"IDENTITY_USER_ACTIVATE", "IDENTITY_USER_DEACTIVATE", "IDENTITY_USER_ROLE_ASSIGN_REALM",
+						"IDENTITY_USER_ROLE_REMOVE_REALM", "IDENTITY_USER_ROLE_ASSIGN_CLIENT",
+						"IDENTITY_USER_ROLE_REMOVE_CLIENT", "IDENTITY_USER_GROUP_ASSIGN", "IDENTITY_USER_GROUP_REMOVE",
+						"IDENTITY_USER_SYNC", "IDENTITY_USER_DELETE")));
 		});
 	}
 
@@ -367,8 +362,7 @@ class SudarshanIdentityAdministrationApiTest {
 			when(client.findGroupByPath("/finance")).thenReturn(Optional.of(group));
 
 			MvcResult createRealmRole = mvc
-				.perform(post("/api/admin/identity/roles/realm")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(post("/api/admin/identity/roles/realm").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("{\"name\":\"ADMIN_ROLE\",\"description\":\"Administers identity\"}"))
 				.andReturn();
@@ -380,8 +374,8 @@ class SudarshanIdentityAdministrationApiTest {
 			assertTrue(realmRoleJson.get("clientId").isNull());
 
 			assertOk(mvc
-				.perform(get("/api/admin/identity/roles/realm/ADMIN_ROLE")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/roles/realm/ADMIN_ROLE").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn(), 200);
 
 			MvcResult createClientRole = mvc
@@ -391,19 +385,18 @@ class SudarshanIdentityAdministrationApiTest {
 					.content("{\"name\":\"AUDITOR\"}"))
 				.andReturn();
 			assertEquals(201, createClientRole.getResponse().getStatus());
-			assertEquals("customer-api", JSON_MAPPER
-				.readTree(createClientRole.getResponse().getContentAsString(StandardCharsets.UTF_8))
-				.get("clientId")
-				.asString());
+			assertEquals("customer-api",
+					JSON_MAPPER.readTree(createClientRole.getResponse().getContentAsString(StandardCharsets.UTF_8))
+						.get("clientId")
+						.asString());
 
 			assertOk(mvc
-				.perform(get("/api/admin/identity/roles/clients/customer-api/AUDITOR")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/roles/clients/customer-api/AUDITOR").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn(), 200);
 
 			MvcResult createGroup = mvc
-				.perform(post("/api/admin/identity/groups")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(post("/api/admin/identity/groups").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("{\"name\":\"finance\"}"))
 				.andReturn();
@@ -414,27 +407,27 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals("/finance", createdGroup.get("path").asString());
 
 			assertOk(mvc
-				.perform(get("/api/admin/identity/groups")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(get("/api/admin/identity/groups").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.param("path", "/finance"))
 				.andReturn(), 200);
 
 			for (String path : List.of("/api/admin/identity/roles/realm/ADMIN_ROLE",
-					"/api/admin/identity/roles/clients/customer-api/AUDITOR",
-					"/api/admin/identity/groups/group-1")) {
-				assertEquals(204, mvc.perform(delete(path).header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
-					.andReturn()
-					.getResponse()
-					.getStatus());
+					"/api/admin/identity/roles/clients/customer-api/AUDITOR", "/api/admin/identity/groups/group-1")) {
+				assertEquals(204,
+						mvc.perform(delete(path).header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+							.andReturn()
+							.getResponse()
+							.getStatus());
 			}
 
 			verify(client).deleteRealmRole("ADMIN_ROLE");
 			verify(client).deleteClientRole("customer-api", "AUDITOR");
 			verify(client).deleteGroup("group-1");
-			assertTrue(audit.actions().containsAll(List.of("IDENTITY_ROLE_CREATE_REALM",
-					"IDENTITY_ROLE_FIND_REALM", "IDENTITY_ROLE_DELETE_REALM", "IDENTITY_ROLE_CREATE_CLIENT",
-					"IDENTITY_ROLE_FIND_CLIENT", "IDENTITY_ROLE_DELETE_CLIENT", "IDENTITY_GROUP_CREATE",
-					"IDENTITY_GROUP_FIND", "IDENTITY_GROUP_DELETE")));
+			assertTrue(audit.actions()
+				.containsAll(List.of("IDENTITY_ROLE_CREATE_REALM", "IDENTITY_ROLE_FIND_REALM",
+						"IDENTITY_ROLE_DELETE_REALM", "IDENTITY_ROLE_CREATE_CLIENT", "IDENTITY_ROLE_FIND_CLIENT",
+						"IDENTITY_ROLE_DELETE_CLIENT", "IDENTITY_GROUP_CREATE", "IDENTITY_GROUP_FIND",
+						"IDENTITY_GROUP_DELETE")));
 			assertEquals(AuditCategory.ROLE, eventFor(audit, "IDENTITY_ROLE_CREATE_REALM").category());
 			assertEquals(AuditCategory.GROUP, eventFor(audit, "IDENTITY_GROUP_FIND").category());
 			assertEquals("group-1", eventFor(audit, "IDENTITY_GROUP_FIND").target().orElseThrow());
@@ -453,14 +446,13 @@ class SudarshanIdentityAdministrationApiTest {
 			assertError(mvc.perform(get("/api/admin/identity/users/user-1")).andReturn(), 401,
 					SecurityErrorCode.AUTHENTICATION_REQUIRED);
 			assertError(mvc
-				.perform(get("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer("bad-token")))
+				.perform(get("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION, bearer("bad-token")))
 				.andReturn(), 401, SecurityErrorCode.AUTHENTICATION_FAILED);
 			assertTrue(audit.events().isEmpty());
 
 			assertError(mvc
-				.perform(get("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(VIEWER_TOKEN)))
+				.perform(
+						get("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION, bearer(VIEWER_TOKEN)))
 				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 			verifyNoInteractions(client);
 			AuditEvent denied = eventFor(audit, "IDENTITY_USER_FIND_BY_ID");
@@ -468,12 +460,10 @@ class SudarshanIdentityAdministrationApiTest {
 			assertEquals("viewer-subject", denied.actorId().orElseThrow());
 			assertTrue(denied.target().isEmpty());
 
-			when(client.findUserById("user-1"))
-				.thenReturn(Optional.of(new IdentityUser("user-1", UserProfile.of("alice"), true,
-								UserMetadata.empty())));
+			when(client.findUserById("user-1")).thenReturn(
+					Optional.of(new IdentityUser("user-1", UserProfile.of("alice"), true, UserMetadata.empty())));
 			assertOk(mvc
-				.perform(get("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
 				.andReturn(), 200);
 		});
 	}
@@ -487,8 +477,7 @@ class SudarshanIdentityAdministrationApiTest {
 			MockMvc mvc = mockMvc(context);
 
 			MvcResult invalidBody = mvc
-				.perform(post("/api/admin/identity/users")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(post("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("""
 							{"profile":{"username":"","email":"sensitive@example.test"},
@@ -496,21 +485,17 @@ class SudarshanIdentityAdministrationApiTest {
 							"""))
 				.andReturn();
 			assertError(invalidBody, 400, SecurityErrorCode.VALIDATION_FAILED);
-			assertFalse(invalidBody.getResponse()
-				.getContentAsString(StandardCharsets.UTF_8)
-				.contains("sensitive"));
+			assertFalse(invalidBody.getResponse().getContentAsString(StandardCharsets.UTF_8).contains("sensitive"));
 
 			MvcResult malformed = mvc
-				.perform(post("/api/admin/identity/users")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(post("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.contentType(MediaType.APPLICATION_JSON)
 					.content("{"))
 				.andReturn();
 			assertError(malformed, 400, SecurityErrorCode.INVALID_REQUEST);
 
 			assertError(mvc
-				.perform(get("/api/admin/identity/users")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(get("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.param("max", "0"))
 				.andReturn(), 400, SecurityErrorCode.VALIDATION_FAILED);
 
@@ -525,8 +510,7 @@ class SudarshanIdentityAdministrationApiTest {
 				.andReturn(), 400, SecurityErrorCode.VALIDATION_FAILED);
 
 			assertError(mvc
-				.perform(get("/api/admin/identity/groups")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
+				.perform(get("/api/admin/identity/groups").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN))
 					.param("path", "relative-path"))
 				.andReturn(), 400, SecurityErrorCode.VALIDATION_FAILED);
 
@@ -544,40 +528,42 @@ class SudarshanIdentityAdministrationApiTest {
 			MockMvc mvc = mockMvc(context);
 
 			when(client.findUserById("missing")).thenReturn(Optional.empty());
-			when(client.getUserProfile("broken"))
-				.thenThrow(new SudarshanException(SecurityErrorCode.INTEGRATION_UNAVAILABLE,
-						new IllegalStateException("provider-secret-body")));
+			when(client.getUserProfile("broken")).thenThrow(new SudarshanException(
+					SecurityErrorCode.INTEGRATION_UNAVAILABLE, new IllegalStateException("provider-secret-body")));
 			when(client.getAccountStatus("boom")).thenThrow(new RuntimeException("internal-secret-detail"));
 
 			MvcResult missing = mvc
-				.perform(get("/api/admin/identity/users/missing")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(
+						get("/api/admin/identity/users/missing").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertError(missing, 404, SecurityErrorCode.NOT_FOUND);
 
 			MvcResult unavailable = mvc
-				.perform(get("/api/admin/identity/users/broken/profile")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/broken/profile").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertError(unavailable, 503, SecurityErrorCode.INTEGRATION_UNAVAILABLE);
 			String unavailableBody = unavailable.getResponse().getContentAsString(StandardCharsets.UTF_8);
 			assertFalse(unavailableBody.contains("provider-secret-body"));
 
 			MvcResult internal = mvc
-				.perform(get("/api/admin/identity/users/boom/status")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+				.perform(get("/api/admin/identity/users/boom/status").header(HttpHeaders.AUTHORIZATION,
+						bearer(ADMIN_TOKEN)))
 				.andReturn();
 			assertError(internal, 500, SecurityErrorCode.INTERNAL_ERROR);
 			String internalBody = internal.getResponse().getContentAsString(StandardCharsets.UTF_8);
 			assertFalse(internalBody.contains("internal-secret-detail"));
 
-			assertTrue(audit.events().stream()
+			assertTrue(audit.events()
+				.stream()
 				.anyMatch(event -> "IDENTITY_USER_FIND_BY_ID".equals(event.action())
 						&& event.outcome() == AuditOutcome.FAILURE));
-			assertTrue(audit.events().stream()
+			assertTrue(audit.events()
+				.stream()
 				.anyMatch(event -> "IDENTITY_USER_PROFILE_READ".equals(event.action())
 						&& event.outcome() == AuditOutcome.ERROR));
-			assertTrue(audit.events().stream()
+			assertTrue(audit.events()
+				.stream()
 				.anyMatch(event -> "IDENTITY_USER_STATUS_READ".equals(event.action())
 						&& event.outcome() == AuditOutcome.ERROR));
 		});
@@ -586,40 +572,40 @@ class SudarshanIdentityAdministrationApiTest {
 	@Test
 	void missingPermissionResolverFailsClosed() throws Exception {
 		baseRunner(TestJwtDecoderConfiguration.class, TestIdentityCoreConfiguration.class,
-				TestRecordingAuditConfiguration.class).run(context -> {
-			assertNull(context.getStartupFailure());
-			MockMvc mvc = mockMvc(context);
-			IdentityManagementClient client = context.getBean(IdentityManagementClient.class);
+				TestRecordingAuditConfiguration.class)
+			.run(context -> {
+				assertNull(context.getStartupFailure());
+				MockMvc mvc = mockMvc(context);
+				IdentityManagementClient client = context.getBean(IdentityManagementClient.class);
 
-			assertError(mvc
-				.perform(get("/api/admin/identity/users/user-1")
-					.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
-				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
-			verifyNoInteractions(client);
-			assertEquals(AuditOutcome.DENIED,
-					eventFor(context.getBean(RecordingAuditPublisher.class), "IDENTITY_USER_FIND_BY_ID").outcome());
-		});
+				assertError(mvc
+					.perform(get("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION,
+							bearer(ADMIN_TOKEN)))
+					.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+				verifyNoInteractions(client);
+				assertEquals(AuditOutcome.DENIED,
+						eventFor(context.getBean(RecordingAuditPublisher.class), "IDENTITY_USER_FIND_BY_ID").outcome());
+			});
 	}
 
 	@Test
 	void auditDeliveryFailureFailsClosedWithSafeError() throws Exception {
 		baseRunner(TestJwtDecoderConfiguration.class, TestIdentityCoreConfiguration.class,
-				TestIdentityPermissionResolverConfiguration.class, TestFailingAuditConfiguration.class).run(context -> {
-					assertNull(context.getStartupFailure());
-					configurePermissionDefinition(context);
-					IdentityManagementClient client = context.getBean(IdentityManagementClient.class);
-					MockMvc mvc = mockMvc(context);
+				TestIdentityPermissionResolverConfiguration.class, TestFailingAuditConfiguration.class)
+			.run(context -> {
+				assertNull(context.getStartupFailure());
+				configurePermissionDefinition(context);
+				IdentityManagementClient client = context.getBean(IdentityManagementClient.class);
+				MockMvc mvc = mockMvc(context);
 
-					MvcResult result = mvc
-						.perform(delete("/api/admin/identity/users/user-1")
-							.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
-						.andReturn();
-					assertError(result, 503, SecurityErrorCode.AUDIT_FAILURE);
-					assertFalse(result.getResponse()
-						.getContentAsString(StandardCharsets.UTF_8)
-						.contains("audit-secret"));
-					verify(client).deleteUser("user-1");
-				});
+				MvcResult result = mvc
+					.perform(delete("/api/admin/identity/users/user-1").header(HttpHeaders.AUTHORIZATION,
+							bearer(ADMIN_TOKEN)))
+					.andReturn();
+				assertError(result, 503, SecurityErrorCode.AUDIT_FAILURE);
+				assertFalse(result.getResponse().getContentAsString(StandardCharsets.UTF_8).contains("audit-secret"));
+				verify(client).deleteUser("user-1");
+			});
 	}
 
 	@Test
@@ -637,8 +623,7 @@ class SudarshanIdentityAdministrationApiTest {
 
 				MockMvc mvc = mockMvc(context);
 				MvcResult result = mvc
-					.perform(get("/api/admin/identity/users")
-						.header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
+					.perform(get("/api/admin/identity/users").header(HttpHeaders.AUTHORIZATION, bearer(ADMIN_TOKEN)))
 					.andReturn();
 				assertError(result, 404, SecurityErrorCode.NOT_FOUND);
 			});
@@ -646,24 +631,16 @@ class SudarshanIdentityAdministrationApiTest {
 
 	private static WebApplicationContextRunner baseRunner(Class<?>... userConfigurations) {
 		return new WebApplicationContextRunner()
-			.withConfiguration(AutoConfigurations.of(
-					SudarshanAutoConfiguration.class,
-					SudarshanErrorHandlingAutoConfiguration.class,
-					SudarshanJwtAutoConfiguration.class,
-					SudarshanSecurityFilterChainAutoConfiguration.class,
-					SudarshanOpenApiAutoConfiguration.class,
-					SudarshanOptionalFeatureAutoConfiguration.class,
-					SecurityAutoConfiguration.class,
-					ServletWebSecurityAutoConfiguration.class,
-					SecurityFilterAutoConfiguration.class,
-					WebMvcAutoConfiguration.class,
-					HttpMessageConvertersAutoConfiguration.class,
-					JacksonAutoConfiguration.class,
-					ValidationAutoConfiguration.class))
+			.withConfiguration(AutoConfigurations.of(SudarshanAutoConfiguration.class,
+					SudarshanErrorHandlingAutoConfiguration.class, SudarshanJwtAutoConfiguration.class,
+					SudarshanSecurityFilterChainAutoConfiguration.class, SudarshanOpenApiAutoConfiguration.class,
+					SudarshanOptionalFeatureAutoConfiguration.class, SecurityAutoConfiguration.class,
+					ServletWebSecurityAutoConfiguration.class, SecurityFilterAutoConfiguration.class,
+					WebMvcAutoConfiguration.class, HttpMessageConvertersAutoConfiguration.class,
+					JacksonAutoConfiguration.class, ValidationAutoConfiguration.class))
 			.withUserConfiguration(userConfigurations)
 			.withPropertyValues("enterprise.security.keycloak.server-url=https://keycloak.example.test",
-					"enterprise.security.keycloak.realm=demo",
-					"enterprise.security.keycloak.client-id=customer-api",
+					"enterprise.security.keycloak.realm=demo", "enterprise.security.keycloak.client-id=customer-api",
 					"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER,
 					"enterprise.security.identity-management.enabled=true",
 					"enterprise.security.keycloak.admin.base-url=https://keycloak.example.test/admin",
@@ -723,12 +700,11 @@ class SudarshanIdentityAdministrationApiTest {
 		@Bean
 		JwtDecoder jwtDecoder() {
 			return token -> switch (token) {
-				case ADMIN_TOKEN -> jwt(token, "admin-subject")
-					.claim("realm_access", Map.of("roles", List.of("IDENTITY_ADMIN")))
-					.build();
-				case VIEWER_TOKEN -> jwt(token, "viewer-subject")
-					.claim("realm_access", Map.of("roles", List.of("VIEWER")))
-					.build();
+				case ADMIN_TOKEN ->
+					jwt(token, "admin-subject").claim("realm_access", Map.of("roles", List.of("IDENTITY_ADMIN")))
+						.build();
+				case VIEWER_TOKEN ->
+					jwt(token, "viewer-subject").claim("realm_access", Map.of("roles", List.of("VIEWER"))).build();
 				default -> throw new BadJwtException("jwt-decode-secret:" + token);
 			};
 		}
@@ -779,8 +755,8 @@ class SudarshanIdentityAdministrationApiTest {
 
 		@Bean
 		IdentityAdministrationPermissionResolver identityAdministrationPermissionResolver() {
-			return operation -> IdentityAdministrationPermissionRequirement.of(
-					Resource.of("identity-administration"), Action.of("MANAGE"), Permission.of(ADMIN_PERMISSION));
+			return operation -> IdentityAdministrationPermissionRequirement.of(Resource.of("identity-administration"),
+					Action.of("MANAGE"), Permission.of(ADMIN_PERMISSION));
 		}
 
 	}

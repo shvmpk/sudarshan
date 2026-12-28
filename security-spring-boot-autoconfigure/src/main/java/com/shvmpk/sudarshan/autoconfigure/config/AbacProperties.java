@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AbacProperties {
 
 	/**
-	 * Enables ABAC attribute providers and evaluation. Disabled by default and
-	 * requires {@code enterprise.security.authorization.enabled=true}.
+	 * Enables ABAC attribute providers and evaluation. Disabled by default and requires
+	 * {@code enterprise.security.authorization.enabled=true}.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class AbacProperties {
 	public String toString() {
 		return "AbacProperties[enabled=" + enabled + "]";
 	}
+
 }

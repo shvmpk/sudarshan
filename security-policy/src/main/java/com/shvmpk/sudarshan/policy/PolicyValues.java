@@ -15,8 +15,8 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Defensive copying and comparison helpers for policy specifications and
- * attribute condition evaluation.
+ * Defensive copying and comparison helpers for policy specifications and attribute
+ * condition evaluation.
  */
 final class PolicyValues {
 
@@ -27,9 +27,8 @@ final class PolicyValues {
 		Objects.requireNonNull(value, field + " must not be null");
 		if (value instanceof String || value instanceof Boolean || value instanceof Character
 				|| value instanceof Enum<?> || value instanceof Instant || value instanceof UUID
-				|| value instanceof BigInteger || value instanceof BigDecimal
-				|| value instanceof Byte || value instanceof Short || value instanceof Integer
-				|| value instanceof Long) {
+				|| value instanceof BigInteger || value instanceof BigDecimal || value instanceof Byte
+				|| value instanceof Short || value instanceof Integer || value instanceof Long) {
 			return value;
 		}
 		if (value instanceof Float number) {

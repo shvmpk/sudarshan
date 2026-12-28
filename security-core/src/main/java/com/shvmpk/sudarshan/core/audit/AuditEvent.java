@@ -13,28 +13,40 @@ import com.shvmpk.sudarshan.core.internal.ImmutableData;
 /**
  * Immutable security audit event.
  *
- * <p>Producers must populate only safe identifiers and pre-redacted metadata.
- * Passwords, access or refresh tokens, client secrets, and unnecessary
- * personal data must never be placed in any field.</p>
+ * <p>
+ * Producers must populate only safe identifiers and pre-redacted metadata. Passwords,
+ * access or refresh tokens, client secrets, and unnecessary personal data must never be
+ * placed in any field.
+ * </p>
  */
 public final class AuditEvent {
 
 	private final String eventId;
+
 	private final Instant timestamp;
+
 	private final Optional<String> actorId;
+
 	private final Optional<String> target;
+
 	private final Optional<String> tenantId;
+
 	private final Optional<String> applicationId;
+
 	private final AuditCategory category;
+
 	private final String action;
+
 	private final AuditOutcome outcome;
+
 	private final Optional<String> sourceIp;
+
 	private final Optional<CorrelationId> correlationId;
+
 	private final Map<String, Object> metadata;
 
 	private AuditEvent(Builder builder) {
-		this.eventId = builder.eventId == null
-				? UUID.randomUUID().toString()
+		this.eventId = builder.eventId == null ? UUID.randomUUID().toString()
 				: ImmutableData.requireToken(builder.eventId, "eventId", 128);
 		this.timestamp = builder.timestamp == null ? Instant.now() : builder.timestamp;
 		this.actorId = ImmutableData.optionalText(builder.actorId, "actorId", 512);
@@ -113,17 +125,10 @@ public final class AuditEvent {
 		if (!(other instanceof AuditEvent that)) {
 			return false;
 		}
-		return eventId.equals(that.eventId)
-				&& timestamp.equals(that.timestamp)
-				&& actorId.equals(that.actorId)
-				&& target.equals(that.target)
-				&& tenantId.equals(that.tenantId)
-				&& applicationId.equals(that.applicationId)
-				&& category == that.category
-				&& action.equals(that.action)
-				&& outcome == that.outcome
-				&& sourceIp.equals(that.sourceIp)
-				&& correlationId.equals(that.correlationId)
+		return eventId.equals(that.eventId) && timestamp.equals(that.timestamp) && actorId.equals(that.actorId)
+				&& target.equals(that.target) && tenantId.equals(that.tenantId)
+				&& applicationId.equals(that.applicationId) && category == that.category && action.equals(that.action)
+				&& outcome == that.outcome && sourceIp.equals(that.sourceIp) && correlationId.equals(that.correlationId)
 				&& metadata.equals(that.metadata);
 	}
 
@@ -135,33 +140,37 @@ public final class AuditEvent {
 
 	@Override
 	public String toString() {
-		return "AuditEvent[eventId=" + eventId
-				+ ", timestamp=" + timestamp
-				+ ", category=" + category
-				+ ", action=" + action
-				+ ", outcome=" + outcome
-				+ ", actorPresent=" + actorId.isPresent()
-				+ ", targetPresent=" + target.isPresent()
-				+ ", tenantPresent=" + tenantId.isPresent()
-				+ ", applicationPresent=" + applicationId.isPresent()
-				+ ", sourceIpPresent=" + sourceIp.isPresent()
-				+ ", correlationId=" + correlationId.map(CorrelationId::value).orElse("none")
-				+ ", metadataKeys=" + metadata.size() + "]";
+		return "AuditEvent[eventId=" + eventId + ", timestamp=" + timestamp + ", category=" + category + ", action="
+				+ action + ", outcome=" + outcome + ", actorPresent=" + actorId.isPresent() + ", targetPresent="
+				+ target.isPresent() + ", tenantPresent=" + tenantId.isPresent() + ", applicationPresent="
+				+ applicationId.isPresent() + ", sourceIpPresent=" + sourceIp.isPresent() + ", correlationId="
+				+ correlationId.map(CorrelationId::value).orElse("none") + ", metadataKeys=" + metadata.size() + "]";
 	}
 
 	public static final class Builder {
 
 		private final AuditCategory category;
+
 		private final String action;
+
 		private final AuditOutcome outcome;
+
 		private String eventId;
+
 		private Instant timestamp;
+
 		private String actorId;
+
 		private String target;
+
 		private String tenantId;
+
 		private String applicationId;
+
 		private String sourceIp;
+
 		private CorrelationId correlationId;
+
 		private final Map<String, Object> metadata = new LinkedHashMap<>();
 
 		private Builder(AuditCategory category, String action, AuditOutcome outcome) {
@@ -226,5 +235,7 @@ public final class AuditEvent {
 		public AuditEvent build() {
 			return new AuditEvent(this);
 		}
+
 	}
+
 }

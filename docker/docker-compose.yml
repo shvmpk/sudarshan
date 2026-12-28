@@ -1,0 +1,163 @@
+# Sudarshan local-first Docker Compose stack.
+#
+# Profiles:
+#   basic      -> keycloak + sample-app (no PostgreSQL, Redis, or OPA)
+#   advanced   -> keycloak + postgres + sample-app
+#   enterprise -> keycloak + postgres + redis + opa + prometheus + grafana + sample-app
+#
+# All image tags are explicitly pinned to the finalized baseline.
+# All credentials come from environment variables / docker/.env (never hardcoded).
+# The sample-app service hosts the embedded Sudarshan security framework.
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    profiles: ["basic", "advanced", "enterprise"]
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?KEYCLOAK_ADMIN is required}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?KEYCLOAK_ADMIN_PASSWORD is required}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      KC_HOSTNAME: ${KEYCLOAK_PUBLIC_URL:-http://keycloak:8080}
+      KC_HOSTNAME_STRICT: "true"
+    ports:
+      - "8081:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+      - ./keycloak/import:/opt/keycloak/data/import:ro
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q '200 OK' <&3"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+  postgres:
+    image: postgres:19-alpine3.25
+    profiles: ["advanced", "enterprise"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sudarshan}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB:-sudarshan}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  redis:
+    image: redis:8.12.2-alpine
+    profiles: ["enterprise"]
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # openpolicyagent/opa:1.23.3-static is shell-less; no in-container shell healthcheck is defined.
+  # Sudarshan fails closed when OPA is unreachable. Probe http://localhost:8181/health from host/CI.
+  opa:
+    image: openpolicyagent/opa:1.23.3-static
+    profiles: ["enterprise"]
+    command: ["run", "--server", "--addr=:8181", "/policies"]
+    ports:
+      - "8181:8181"
+    volumes:
+      - ./opa:/policies:ro
+
+  prometheus:
+    image: prom/prometheus:v3.17.0-busybox
+    profiles: ["enterprise"]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus"]
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/bearer_token:/etc/prometheus/bearer_token:ro
+      - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:9090/-/healthy >/dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  grafana:
+    image: grafana/grafana:13.4.0-slim
+    profiles: ["enterprise"]
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?GRAFANA_ADMIN_USER is required}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD is required}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_METRICS_ENABLED: "true"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/sudarshan-overview.json
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O- http://127.0.0.1:3000/api/health | grep -q ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    depends_on:
+      prometheus:
+        condition: service_healthy
+
+  sample-app:
+    build:
+      context: ..
+      dockerfile: security-example-app/Dockerfile
+    profiles: ["basic", "advanced", "enterprise"]
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SUDARSHAN_PROFILE:-basic}
+      POLICY_PROVIDER: ${POLICY_PROVIDER:-opa}
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_REALM: ${KEYCLOAK_REALM:?KEYCLOAK_REALM is required}
+      KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:?KEYCLOAK_CLIENT_ID is required}
+      KEYCLOAK_ISSUER_URI: http://keycloak:8080/realms/${KEYCLOAK_REALM}
+      KEYCLOAK_ADMIN_BASE_URL: http://keycloak:8080/admin
+      KEYCLOAK_ADMIN_CLIENT_ID: ${KEYCLOAK_ADMIN_CLIENT_ID:-}
+      KEYCLOAK_ADMIN_CLIENT_SECRET: ${KEYCLOAK_ADMIN_CLIENT_SECRET:-}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-sudarshan}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-}
+      OPA_URL: http://opa:8181
+      REDIS_URL: redis://redis:6379/0
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318/v1/traces}
+      CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN:-http://localhost:3000}
+    ports:
+      - "8080:8080"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+        required: false
+      redis:
+        condition: service_healthy
+        required: false
+      opa:
+        condition: service_started
+        required: false
+
+volumes:
+  keycloak_data:
+  postgres_data:
+  redis_data:
+  prometheus_data:
+  grafana_data:

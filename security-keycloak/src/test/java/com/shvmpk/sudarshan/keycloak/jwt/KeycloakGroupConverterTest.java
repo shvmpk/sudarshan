@@ -14,8 +14,7 @@ class KeycloakGroupConverterTest {
 
 	@Test
 	void extractsTrimmedDeduplicatedGroupsFromDefaultClaim() {
-		Jwt jwt = jwt().claim("groups",
-				Arrays.asList(" customer-admins ", "support", "customer-admins", " ", null, 7))
+		Jwt jwt = jwt().claim("groups", Arrays.asList(" customer-admins ", "support", "customer-admins", " ", null, 7))
 			.build();
 
 		KeycloakGroupConverter converter = new KeycloakGroupConverter();
@@ -27,8 +26,8 @@ class KeycloakGroupConverterTest {
 	void supportsCustomGroupClaimAndIgnoresMissingOrMalformedValues() {
 		KeycloakGroupConverter converter = new KeycloakGroupConverter("  custom_groups  ");
 
-		assertEquals(List.of("group-a"), List.copyOf(
-				converter.convert(jwt().claim("custom_groups", List.of("group-a")).build())));
+		assertEquals(List.of("group-a"),
+				List.copyOf(converter.convert(jwt().claim("custom_groups", List.of("group-a")).build())));
 		assertTrue(converter.convert(jwt().claim("custom_groups", "group-a").build()).isEmpty());
 		assertTrue(converter.convert(jwt().claim("groups", List.of("group-a")).build()).isEmpty());
 		assertTrue(converter.convert(jwt().build()).isEmpty());
@@ -43,4 +42,5 @@ class KeycloakGroupConverterTest {
 	private static Jwt.Builder jwt() {
 		return Jwt.withTokenValue("raw-token-value").header("typ", "JWT").subject("alice");
 	}
+
 }

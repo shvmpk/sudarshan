@@ -65,8 +65,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
 /**
- * Verifies endpoint and method RBAC enforcement through the real framework
- * filter chain and auto-configured authorization beans.
+ * Verifies endpoint and method RBAC enforcement through the real framework filter chain
+ * and auto-configured authorization beans.
  */
 class SudarshanRbacEndpointAuthorizationTest {
 
@@ -75,24 +75,16 @@ class SudarshanRbacEndpointAuthorizationTest {
 	private static final String DEFAULT_ISSUER = "https://keycloak.example.test/realms/demo";
 
 	private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-		.withConfiguration(AutoConfigurations.of(
-				SudarshanAutoConfiguration.class,
-				SudarshanErrorHandlingAutoConfiguration.class,
-				SudarshanJwtAutoConfiguration.class,
-				SudarshanSecurityFilterChainAutoConfiguration.class,
-				SudarshanOpenApiAutoConfiguration.class,
-				SudarshanOptionalFeatureAutoConfiguration.class,
-				SecurityAutoConfiguration.class,
-				ServletWebSecurityAutoConfiguration.class,
-				SecurityFilterAutoConfiguration.class,
-				WebMvcAutoConfiguration.class,
-				HttpMessageConvertersAutoConfiguration.class,
-				JacksonAutoConfiguration.class))
-		.withUserConfiguration(TestJwtDecoderConfiguration.class, TestRbacConfiguration.class,
-				TestRbacController.class)
+		.withConfiguration(
+				AutoConfigurations.of(SudarshanAutoConfiguration.class, SudarshanErrorHandlingAutoConfiguration.class,
+						SudarshanJwtAutoConfiguration.class, SudarshanSecurityFilterChainAutoConfiguration.class,
+						SudarshanOpenApiAutoConfiguration.class, SudarshanOptionalFeatureAutoConfiguration.class,
+						SecurityAutoConfiguration.class, ServletWebSecurityAutoConfiguration.class,
+						SecurityFilterAutoConfiguration.class, WebMvcAutoConfiguration.class,
+						HttpMessageConvertersAutoConfiguration.class, JacksonAutoConfiguration.class))
+		.withUserConfiguration(TestJwtDecoderConfiguration.class, TestRbacConfiguration.class, TestRbacController.class)
 		.withPropertyValues(basicKeycloakProperties())
-		.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
+		.withPropertyValues("enterprise.security.authorization.enabled=true",
 				"enterprise.security.authorization.rbac.enabled=true");
 
 	@Test
@@ -103,35 +95,33 @@ class SudarshanRbacEndpointAuthorizationTest {
 
 			assertError(mvc.perform(get("/api/admin/report")).andReturn(), 401,
 					SecurityErrorCode.AUTHENTICATION_REQUIRED);
-			assertOk(mvc.perform(get("/api/admin/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(), "admin-ok");
-			assertOk(mvc.perform(get("/api/manager/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(), "manager-ok");
+			assertOk(mvc.perform(get("/api/admin/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+				.andReturn(), "admin-ok");
+			assertOk(mvc.perform(get("/api/manager/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+				.andReturn(), "manager-ok");
 
-			assertError(mvc.perform(get("/api/audit/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/audit/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertOk(mvc.perform(get("/api/audit/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("client-auditor"))).andReturn(), "audit-ok");
+			assertError(mvc.perform(get("/api/audit/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/audit/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/audit/report").header(HttpHeaders.AUTHORIZATION, bearer("client-auditor")))
+				.andReturn(), "audit-ok");
 
-			assertOk(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("multi-role"))).andReturn(), "combined-ok");
-			assertError(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/combined/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("multi-role")))
+				.andReturn(), "combined-ok");
+			assertError(
+					mvc.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
+			assertError(
+					mvc.perform(get("/api/combined/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
 
-			assertError(mvc.perform(get("/api/admin/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/audit/report")
-				.header(HttpHeaders.AUTHORIZATION, bearer("bad-token"))).andReturn(), 401,
-					SecurityErrorCode.AUTHENTICATION_FAILED);
+			assertError(mvc.perform(get("/api/admin/report").header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/audit/report").header(HttpHeaders.AUTHORIZATION, bearer("bad-token")))
+				.andReturn(), 401, SecurityErrorCode.AUTHENTICATION_FAILED);
 		});
 	}
 
@@ -141,35 +131,34 @@ class SudarshanRbacEndpointAuthorizationTest {
 			assertNull(context.getStartupFailure());
 			MockMvc mvc = mockMvc(context);
 
-			assertOk(mvc.perform(get("/api/method/admin")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(),
-					"method-admin-ok");
-			assertError(mvc.perform(get("/api/method/admin")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertOk(mvc.perform(get("/api/method/audit")
-				.header(HttpHeaders.AUTHORIZATION, bearer("client-auditor"))).andReturn(),
-					"method-audit-ok");
-			assertError(mvc.perform(get("/api/method/audit")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/admin").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+				.andReturn(), "method-admin-ok");
+			assertError(mvc.perform(get("/api/method/admin").header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/audit").header(HttpHeaders.AUTHORIZATION, bearer("client-auditor")))
+				.andReturn(), "method-audit-ok");
+			assertError(mvc.perform(get("/api/method/audit").header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor")))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(), "export-ok");
-			assertOk(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer"))).andReturn(), "export-ok");
-			assertError(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+				.andReturn(), "export-ok");
+			assertOk(mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, bearer("realm-viewer")))
+				.andReturn(), "export-ok");
+			assertError(
+					mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, bearer("realm-auditor")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
 
-			assertOk(mvc.perform(get("/api/method/tenant-a")
-				.header(HttpHeaders.AUTHORIZATION, bearer("tenant-admin"))).andReturn(), "tenant-ok");
-			assertError(mvc.perform(get("/api/method/tenant-b")
-				.header(HttpHeaders.AUTHORIZATION, bearer("tenant-admin"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			assertError(mvc.perform(get("/api/method/tenant-a")
-				.header(HttpHeaders.AUTHORIZATION, bearer("realm-admin"))).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/tenant-a").header(HttpHeaders.AUTHORIZATION, bearer("tenant-admin")))
+				.andReturn(), "tenant-ok");
+			assertError(
+					mvc.perform(get("/api/method/tenant-b").header(HttpHeaders.AUTHORIZATION, bearer("tenant-admin")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
+			assertError(
+					mvc.perform(get("/api/method/tenant-a").header(HttpHeaders.AUTHORIZATION, bearer("realm-admin")))
+						.andReturn(),
+					403, SecurityErrorCode.FORBIDDEN);
 		});
 	}
 
@@ -181,29 +170,24 @@ class SudarshanRbacEndpointAuthorizationTest {
 			MockMvc mvc = mockMvc(context);
 			String viewerAuthorization = bearer("realm-viewer");
 
-			assertOk(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), "export-ok");
-			registry.unmapPermission(RolePermissionMapping.of(Role.realm("VIEWER"),
-					Permission.of("REPORT_EXPORT")));
-			assertError(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertOk(mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), "export-ok");
+			registry.unmapPermission(RolePermissionMapping.of(Role.realm("VIEWER"), Permission.of("REPORT_EXPORT")));
+			assertError(mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 			registry.mapPermission(Role.realm("VIEWER"), Permission.of("REPORT_EXPORT"));
-			assertOk(mvc.perform(get("/api/method/export")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), "export-ok");
+			assertOk(mvc.perform(get("/api/method/export").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), "export-ok");
 
-			assertError(mvc.perform(get("/api/manager/report")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
-			RoleHierarchyLink viewerToManager = RoleHierarchyLink.of(Role.realm("VIEWER"),
-					Role.realm("MANAGER"));
+			assertError(mvc.perform(get("/api/manager/report").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
+			RoleHierarchyLink viewerToManager = RoleHierarchyLink.of(Role.realm("VIEWER"), Role.realm("MANAGER"));
 			registry.addHierarchy(viewerToManager);
-			assertOk(mvc.perform(get("/api/manager/report")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), "manager-ok");
+			assertOk(mvc.perform(get("/api/manager/report").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), "manager-ok");
 			registry.removeHierarchy(viewerToManager);
-			assertError(mvc.perform(get("/api/manager/report")
-				.header(HttpHeaders.AUTHORIZATION, viewerAuthorization)).andReturn(), 403,
-					SecurityErrorCode.FORBIDDEN);
+			assertError(mvc.perform(get("/api/manager/report").header(HttpHeaders.AUTHORIZATION, viewerAuthorization))
+				.andReturn(), 403, SecurityErrorCode.FORBIDDEN);
 		});
 	}
 
@@ -238,12 +222,9 @@ class SudarshanRbacEndpointAuthorizationTest {
 	}
 
 	private static String[] basicKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
-				"enterprise.security.keycloak.realm=demo",
-				"enterprise.security.keycloak.client-id=customer-api",
-				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER
-		};
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
+				"enterprise.security.keycloak.realm=demo", "enterprise.security.keycloak.client-id=customer-api",
+				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER };
 	}
 
 	private static AuthenticationContext principal(SudarshanJwtAuthenticationToken token) {
@@ -254,8 +235,7 @@ class SudarshanRbacEndpointAuthorizationTest {
 	}
 
 	private static TokenContext tokenContext(Authentication authentication) {
-		SudarshanJwtAuthenticationToken token = assertInstanceOf(SudarshanJwtAuthenticationToken.class,
-				authentication);
+		SudarshanJwtAuthenticationToken token = assertInstanceOf(SudarshanJwtAuthenticationToken.class, authentication);
 		return new TokenContext(principal(token), token.getToken());
 	}
 
@@ -265,25 +245,21 @@ class SudarshanRbacEndpointAuthorizationTest {
 		@Bean
 		JwtDecoder jwtDecoder() {
 			return token -> switch (token) {
-				case "realm-admin" -> jwt("realm-admin", "alice")
-					.claim("realm_access", Map.of("roles", List.of("ADMIN")))
-					.build();
-				case "realm-auditor" -> jwt("realm-auditor", "bob")
-					.claim("realm_access", Map.of("roles", List.of("AUDITOR")))
-					.build();
+				case "realm-admin" ->
+					jwt("realm-admin", "alice").claim("realm_access", Map.of("roles", List.of("ADMIN"))).build();
+				case "realm-auditor" ->
+					jwt("realm-auditor", "bob").claim("realm_access", Map.of("roles", List.of("AUDITOR"))).build();
 				case "client-auditor" -> jwt("client-auditor", "carol")
 					.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of("AUDITOR"))))
 					.build();
-				case "realm-viewer" -> jwt("realm-viewer", "dave")
-					.claim("realm_access", Map.of("roles", List.of("VIEWER")))
-					.build();
-				case "multi-role" -> jwt("multi-role", "erin")
-					.claim("realm_access", Map.of("roles", List.of("VIEWER")))
+				case "realm-viewer" ->
+					jwt("realm-viewer", "dave").claim("realm_access", Map.of("roles", List.of("VIEWER"))).build();
+				case "multi-role" -> jwt("multi-role", "erin").claim("realm_access", Map.of("roles", List.of("VIEWER")))
 					.claim("resource_access", Map.of("customer-api", Map.of("roles", List.of("AUDITOR"))))
 					.build();
-				case "tenant-admin" -> jwt("tenant-admin", "frank")
-					.claim("realm_access", Map.of("roles", List.of("TENANT_ADMIN")))
-					.build();
+				case "tenant-admin" ->
+					jwt("tenant-admin", "frank").claim("realm_access", Map.of("roles", List.of("TENANT_ADMIN")))
+						.build();
 				default -> throw new BadJwtException("jwt-decode-secret:" + token);
 			};
 		}
@@ -316,8 +292,8 @@ class SudarshanRbacEndpointAuthorizationTest {
 			registry.addHierarchy(manager, viewer);
 			registry.mapPermission(viewer, Permission.of("REPORT_EXPORT"));
 			registry.mapPermission(viewer, Permission.of("REPORT_READ"));
-			registry.addHierarchy(RoleHierarchyLink.of(Role.realm("TENANT_ADMIN"),
-					Role.realm("TENANT_VIEWER"), TenantContext.of("tenant-a")));
+			registry.addHierarchy(RoleHierarchyLink.of(Role.realm("TENANT_ADMIN"), Role.realm("TENANT_VIEWER"),
+					TenantContext.of("tenant-a")));
 			registry.mapPermission(RolePermissionMapping.of(Role.realm("TENANT_VIEWER"),
 					Permission.of("TENANT_REPORT_READ"), TenantContext.of("tenant-a")));
 			return registry;
@@ -349,8 +325,8 @@ class SudarshanRbacEndpointAuthorizationTest {
 		@Bean
 		EndpointRoleRule combinedRule() {
 			return EndpointRoleRule.builder("/api/combined/**")
-				.requiredRoles(List.of(RoleRequirement.realm("VIEWER"),
-						RoleRequirement.client("customer-api", "AUDITOR")))
+				.requiredRoles(
+						List.of(RoleRequirement.realm("VIEWER"), RoleRequirement.client("customer-api", "AUDITOR")))
 				.build();
 		}
 
@@ -367,8 +343,8 @@ class SudarshanRbacEndpointAuthorizationTest {
 
 		private final RoleAuthorizationGuard roleAuthorizationGuard;
 
-		TestRbacController(AuthorizationCoordinator coordinator,
-				KeycloakRoleGrantExtractor roleGrantExtractor, RoleAuthorizationGuard roleAuthorizationGuard) {
+		TestRbacController(AuthorizationCoordinator coordinator, KeycloakRoleGrantExtractor roleGrantExtractor,
+				RoleAuthorizationGuard roleAuthorizationGuard) {
 			this.coordinator = coordinator;
 			this.roleGrantExtractor = roleGrantExtractor;
 			this.roleAuthorizationGuard = roleAuthorizationGuard;

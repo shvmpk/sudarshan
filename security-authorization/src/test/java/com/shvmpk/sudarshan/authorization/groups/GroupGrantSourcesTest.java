@@ -102,4 +102,5 @@ class GroupGrantSourcesTest {
 		assertThrows(NullPointerException.class, () -> new GroupRoleGrantSource(registry).resolve(null));
 		assertThrows(NullPointerException.class, () -> new GroupPermissionGrantSource(registry).resolve(null));
 	}
+
 }

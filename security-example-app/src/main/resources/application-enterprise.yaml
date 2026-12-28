@@ -1,0 +1,51 @@
+# Enterprise preset: Advanced + ABAC, dynamic policy management (PostgreSQL),
+# multi-tenancy, MFA, SSO, federation, OPA integration, Redis cache/invalidation,
+# and distributed tracing.
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.hibernate.autoconfigure.HibernateJpaAutoConfiguration
+      - org.springframework.boot.data.jpa.autoconfigure.DataJpaRepositoriesAutoConfiguration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+enterprise:
+  security:
+    preset: enterprise
+    keycloak:
+      admin:
+        base-url: ${KEYCLOAK_ADMIN_BASE_URL}
+        client-id: ${KEYCLOAK_ADMIN_CLIENT_ID}
+        client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+    policy:
+      provider: ${POLICY_PROVIDER:opa}
+      storage: jpa
+    multitenancy:
+      strategy: token-claims
+      claim-name: tenant_id
+      isolation: shared-schema
+      enforce-isolation: true
+    integrations:
+      opa:
+        base-url: ${OPA_URL}
+      redis:
+        url: ${REDIS_URL}
+        username: ${REDIS_USERNAME:}
+        password: ${REDIS_PASSWORD:}

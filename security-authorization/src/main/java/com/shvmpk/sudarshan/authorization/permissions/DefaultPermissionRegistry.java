@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Thread-safe in-memory {@link PermissionRegistry} that publishes immutable
- * snapshots atomically.
+ * Thread-safe in-memory {@link PermissionRegistry} that publishes immutable snapshots
+ * atomically.
  */
 public final class DefaultPermissionRegistry implements PermissionRegistry {
 

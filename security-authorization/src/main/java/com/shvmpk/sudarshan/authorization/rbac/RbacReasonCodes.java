@@ -3,8 +3,10 @@ package com.shvmpk.sudarshan.authorization.rbac;
 /**
  * Safe, non-sensitive RBAC reason codes for logs and audit events.
  *
- * <p>Role and permission identifiers are application-defined and are never
- * interpolated into reason codes.</p>
+ * <p>
+ * Role and permission identifiers are application-defined and are never interpolated into
+ * reason codes.
+ * </p>
  */
 public final class RbacReasonCodes {
 
@@ -40,4 +42,5 @@ public final class RbacReasonCodes {
 
 	private RbacReasonCodes() {
 	}
+
 }

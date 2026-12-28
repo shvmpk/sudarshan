@@ -21,4 +21,5 @@ public class AuthenticationException extends SudarshanException {
 		}
 		return errorCode;
 	}
+
 }

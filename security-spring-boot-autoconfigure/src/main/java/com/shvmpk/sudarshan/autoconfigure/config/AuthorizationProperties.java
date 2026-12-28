@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AuthorizationProperties {
 
 	/**
-	 * Master switch for the authorization subsystem. Disabled by default; any
-	 * enabled authorization sub-feature requires this property to be enabled.
+	 * Master switch for the authorization subsystem. Disabled by default; any enabled
+	 * authorization sub-feature requires this property to be enabled.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class AuthorizationProperties {
 	public String toString() {
 		return "AuthorizationProperties[enabled=" + enabled + "]";
 	}
+
 }

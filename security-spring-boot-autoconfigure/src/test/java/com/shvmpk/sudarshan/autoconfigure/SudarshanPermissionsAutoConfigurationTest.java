@@ -47,9 +47,9 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional permission-management bean registration, custom
- * permission evaluation, unknown-permission denial, composition with RBAC and
- * groups, tenant/application scoping, and application overrides.
+ * Verifies conditional permission-management bean registration, custom permission
+ * evaluation, unknown-permission denial, composition with RBAC and groups,
+ * tenant/application scoping, and application overrides.
  */
 class SudarshanPermissionsAutoConfigurationTest {
 
@@ -74,14 +74,13 @@ class SudarshanPermissionsAutoConfigurationTest {
 
 	@Test
 	void enabledPermissionsRegisterBeansAndEvaluateCustomPermissions() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.permissions.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.permissions.enabled=true")
 			.withUserConfiguration(CustomPermissionGrantSourceConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertInstanceOf(DefaultPermissionRegistry.class,
-						context.getBean(PermissionRegistry.class));
+				assertInstanceOf(DefaultPermissionRegistry.class, context.getBean(PermissionRegistry.class));
 				PermissionAuthorizationContributor contributor = context
 					.getBean(PermissionAuthorizationContributor.class);
 				PermissionAuthorizationGuard guard = context.getBean(PermissionAuthorizationGuard.class);
@@ -97,29 +96,22 @@ class SudarshanPermissionsAutoConfigurationTest {
 				registry.define(PermissionDefinition.of(invoiceApprove, invoice, approve));
 				AuthenticationContext principal = AuthenticationContext.builder("alice").build();
 
-				AuthorizationDecision allowed = guard.authorize(principal, invoice, approve,
-						List.of(invoiceApprove));
+				AuthorizationDecision allowed = guard.authorize(principal, invoice, approve, List.of(invoiceApprove));
 				assertTrue(allowed.isAllowed());
-				assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_SATISFIED),
-						allowed.reasonCodes());
+				assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_SATISFIED), allowed.reasonCodes());
 
-				AuthorizationDecision unknownDecision = guard.authorize(principal, invoice, approve,
-						List.of(unknown));
+				AuthorizationDecision unknownDecision = guard.authorize(principal, invoice, approve, List.of(unknown));
 				assertTrue(unknownDecision.isDenied());
-				assertEquals(List.of(PermissionReasonCodes.PERMISSION_UNKNOWN),
-						unknownDecision.reasonCodes());
+				assertEquals(List.of(PermissionReasonCodes.PERMISSION_UNKNOWN), unknownDecision.reasonCodes());
 
 				registry.define(PermissionDefinition.of(invoiceApprove, Resource.of("report"), Action.of("READ")));
 				AuthorizationDecision overridden = guard.authorize(principal, invoice, approve,
 						List.of(invoiceApprove));
 				assertTrue(overridden.isDenied());
-				assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE),
-						overridden.reasonCodes());
+				assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE), overridden.reasonCodes());
 
-				registry.remove(PermissionDefinition.of(invoiceApprove, Resource.of("report"),
-						Action.of("READ")));
-				AuthorizationDecision removed = guard.authorize(principal, invoice, approve,
-						List.of(invoiceApprove));
+				registry.remove(PermissionDefinition.of(invoiceApprove, Resource.of("report"), Action.of("READ")));
+				AuthorizationDecision removed = guard.authorize(principal, invoice, approve, List.of(invoiceApprove));
 				assertTrue(removed.isDenied());
 				assertEquals(List.of(PermissionReasonCodes.PERMISSION_UNKNOWN), removed.reasonCodes());
 			});
@@ -127,11 +119,11 @@ class SudarshanPermissionsAutoConfigurationTest {
 
 	@Test
 	void permissionEvaluationComposesWithRbacAndGroupsAndScopesMappings() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.permissions.enabled=true",
-				"enterprise.security.authorization.rbac.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.permissions.enabled=true",
+					"enterprise.security.authorization.rbac.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				PermissionRegistry permissions = context.getBean(PermissionRegistry.class);
@@ -142,11 +134,12 @@ class SudarshanPermissionsAutoConfigurationTest {
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
 				assertEquals(3, coordinator.contributors().size());
-				assertTrue(coordinator.contributors().stream()
-					.anyMatch(RbacAuthorizationContributor.class::isInstance));
-				assertTrue(coordinator.contributors().stream()
-					.anyMatch(GroupAuthorizationContributor.class::isInstance));
-				assertTrue(coordinator.contributors().stream()
+				assertTrue(
+						coordinator.contributors().stream().anyMatch(RbacAuthorizationContributor.class::isInstance));
+				assertTrue(
+						coordinator.contributors().stream().anyMatch(GroupAuthorizationContributor.class::isInstance));
+				assertTrue(coordinator.contributors()
+					.stream()
 					.anyMatch(PermissionAuthorizationContributor.class::isInstance));
 				PermissionAuthorizationGuard guard = context.getBean(PermissionAuthorizationGuard.class);
 
@@ -180,14 +173,11 @@ class SudarshanPermissionsAutoConfigurationTest {
 
 				assertTrue(guard.authorize(principal, report, read, List.of(roleRead)).isAllowed());
 				assertTrue(guard.authorize(principal, report, export, List.of(groupExport)).isAllowed());
-				assertTrue(guard.authorize(principal, report, approve, "billing-app", List.of(appApprove))
-					.isAllowed());
-				assertTrue(guard.authorize(principal, report, approve, "other-app", List.of(appApprove))
-					.isDenied());
+				assertTrue(guard.authorize(principal, report, approve, "billing-app", List.of(appApprove)).isAllowed());
+				assertTrue(guard.authorize(principal, report, approve, "other-app", List.of(appApprove)).isDenied());
 				assertTrue(guard.authorize(principal, report, approve, List.of(editorApprove)).isAllowed());
 
-				AuthorizationRequest unknownRequest = AuthorizationRequest
-					.builder(principal, report, read)
+				AuthorizationRequest unknownRequest = AuthorizationRequest.builder(principal, report, read)
 					.requiredPermission(unknown)
 					.build();
 				AuthorizationDecision unknownDecision = coordinator.authorize(unknownRequest);
@@ -203,9 +193,9 @@ class SudarshanPermissionsAutoConfigurationTest {
 
 	@Test
 	void combinesMultipleCustomPermissionGrantSources() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.permissions.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.permissions.enabled=true")
 			.withUserConfiguration(MultiplePermissionGrantSourcesConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -227,14 +217,13 @@ class SudarshanPermissionsAutoConfigurationTest {
 
 	@Test
 	void applicationBeansReplaceFrameworkPermissionDefaults() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.permissions.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.permissions.enabled=true")
 			.withUserConfiguration(CustomPermissionsBeansConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertSame(context.getBean("customPermissionRegistry"),
-						context.getBean(PermissionRegistry.class));
+				assertSame(context.getBean("customPermissionRegistry"), context.getBean(PermissionRegistry.class));
 				assertSame(context.getBean("customPermissionAuthorizationContributor"),
 						context.getBean(PermissionAuthorizationContributor.class));
 				assertSame(context.getBean("customPermissionAuthorizationGuard"),
@@ -246,16 +235,15 @@ class SudarshanPermissionsAutoConfigurationTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@Configuration(proxyBeanMethods = false)

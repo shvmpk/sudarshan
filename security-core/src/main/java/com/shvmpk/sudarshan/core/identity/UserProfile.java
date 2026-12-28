@@ -6,9 +6,11 @@ import java.util.Optional;
 /**
  * Immutable user profile fields managed in the identity provider.
  *
- * <p>Profile values are never exposed by {@link #toString()}. Applications
- * keep business-specific profile data outside the framework while identity
- * credentials and master data remain in Keycloak.</p>
+ * <p>
+ * Profile values are never exposed by {@link #toString()}. Applications keep
+ * business-specific profile data outside the framework while identity credentials and
+ * master data remain in Keycloak.
+ * </p>
  *
  * @param username unique username
  * @param email optional email address
@@ -32,10 +34,9 @@ public record UserProfile(String username, Optional<String> email, Optional<Stri
 
 	@Override
 	public String toString() {
-		return "UserProfile[username=<redacted>, emailPresent=" + email.isPresent()
-				+ ", firstNamePresent=" + firstName.isPresent()
-				+ ", lastNamePresent=" + lastName.isPresent()
-				+ ", emailVerified=" + emailVerified + "]";
+		return "UserProfile[username=<redacted>, emailPresent=" + email.isPresent() + ", firstNamePresent="
+				+ firstName.isPresent() + ", lastNamePresent=" + lastName.isPresent() + ", emailVerified="
+				+ emailVerified + "]";
 	}
 
 }

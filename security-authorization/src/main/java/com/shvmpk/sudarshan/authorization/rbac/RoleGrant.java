@@ -6,11 +6,12 @@ import java.util.Optional;
 import com.shvmpk.sudarshan.core.context.TenantContext;
 
 /**
- * Immutable role assignment from a trusted role source with optional tenant
- * scope.
+ * Immutable role assignment from a trusted role source with optional tenant scope.
  *
- * <p>A tenant-scoped grant is only active when the authorization request
- * carries the same tenant. A grant without a tenant is globally active.</p>
+ * <p>
+ * A tenant-scoped grant is only active when the authorization request carries the same
+ * tenant. A grant without a tenant is globally active.
+ * </p>
  */
 public final class RoleGrant {
 
@@ -108,4 +109,5 @@ public final class RoleGrant {
 	public String toString() {
 		return "RoleGrant[role=" + role + ", tenant=" + tenant.map(TenantContext::tenantId).orElse("none") + "]";
 	}
+
 }

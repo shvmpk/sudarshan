@@ -13,4 +13,5 @@ public enum DecisionOutcome {
 
 	/** The contributor has no applicable requirement for the request. */
 	ABSTAIN
+
 }

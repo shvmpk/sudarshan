@@ -20,12 +20,14 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Servlet filter bridging the optional {@link RateLimiter} SPI to Sudarshan's
- * safe error response contract.
+ * Servlet filter bridging the optional {@link RateLimiter} SPI to Sudarshan's safe error
+ * response contract.
  *
- * <p>Denials return HTTP {@code 429} with an optional {@code Retry-After}
- * header. Unexpected exceptions thrown by a rate limiter fail closed with HTTP
- * {@code 503} without leaking exception messages or client metadata.</p>
+ * <p>
+ * Denials return HTTP {@code 429} with an optional {@code Retry-After} header. Unexpected
+ * exceptions thrown by a rate limiter fail closed with HTTP {@code 503} without leaking
+ * exception messages or client metadata.
+ * </p>
  */
 public class RateLimitFilter extends OncePerRequestFilter {
 
@@ -44,11 +46,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
 		CorrelationId correlationId = CorrelationIdContext.resolve(request);
-		RateLimitRequest rateLimitRequest = new RateLimitRequest(
-				request.getMethod(),
-				safePath(request),
-				request.getRemoteAddr(),
-				correlationId.value());
+		RateLimitRequest rateLimitRequest = new RateLimitRequest(request.getMethod(), safePath(request),
+				request.getRemoteAddr(), correlationId.value());
 		RateLimitDecision decision;
 		try {
 			decision = this.rateLimiter.evaluate(rateLimitRequest);
@@ -57,8 +56,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			}
 		}
 		catch (RuntimeException ex) {
-			log.error("Rate limiter evaluation failed closed [correlationId={}, exception={}]",
-					correlationId.value(), ex.getClass().getName());
+			log.error("Rate limiter evaluation failed closed [correlationId={}, exception={}]", correlationId.value(),
+					ex.getClass().getName());
 			this.writer.write(request, response, SecurityErrorCode.INTEGRATION_UNAVAILABLE);
 			return;
 		}

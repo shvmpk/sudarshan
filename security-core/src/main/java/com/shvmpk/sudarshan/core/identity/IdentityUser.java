@@ -5,8 +5,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Immutable aggregate of identity-provider user profile, metadata, and account
- * state.
+ * Immutable aggregate of identity-provider user profile, metadata, and account state.
  *
  * @param id identity-provider user identifier
  * @param profile user profile
@@ -23,8 +22,8 @@ public record IdentityUser(String id, UserProfile profile, boolean enabled, User
 
 	@Override
 	public String toString() {
-		return "IdentityUser[id=<redacted>, profile=" + profile + ", enabled=" + enabled
-				+ ", metadata=" + metadata + "]";
+		return "IdentityUser[id=<redacted>, profile=" + profile + ", enabled=" + enabled + ", metadata=" + metadata
+				+ "]";
 	}
 
 }

@@ -86,18 +86,12 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 	private static final String DEFAULT_ISSUER = "https://keycloak.example.test/realms/demo";
 
 	private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-		.withConfiguration(AutoConfigurations.of(
-				SudarshanAutoConfiguration.class,
-				SudarshanErrorHandlingAutoConfiguration.class,
-				SudarshanJwtAutoConfiguration.class,
-				SudarshanSecurityFilterChainAutoConfiguration.class,
-				SudarshanOpenApiAutoConfiguration.class,
-				SecurityAutoConfiguration.class,
-				ServletWebSecurityAutoConfiguration.class,
-				SecurityFilterAutoConfiguration.class,
-				WebMvcAutoConfiguration.class,
-				HttpMessageConvertersAutoConfiguration.class,
-				JacksonAutoConfiguration.class))
+		.withConfiguration(AutoConfigurations.of(SudarshanAutoConfiguration.class,
+				SudarshanErrorHandlingAutoConfiguration.class, SudarshanJwtAutoConfiguration.class,
+				SudarshanSecurityFilterChainAutoConfiguration.class, SudarshanOpenApiAutoConfiguration.class,
+				SecurityAutoConfiguration.class, ServletWebSecurityAutoConfiguration.class,
+				SecurityFilterAutoConfiguration.class, WebMvcAutoConfiguration.class,
+				HttpMessageConvertersAutoConfiguration.class, JacksonAutoConfiguration.class))
 		.withUserConfiguration(TestJwtDecoderConfiguration.class, TestEndpointsController.class)
 		.withPropertyValues(basicKeycloakProperties());
 
@@ -110,14 +104,16 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 				assertNull(context.getStartupFailure());
 				MockMvc mvc = mockMvc(context);
 
-				MvcResult anonymousGet = mvc.perform(get("/api/private")
-					.header(CorrelationIdContext.HEADER_NAME, "sec-anon-get")).andReturn();
+				MvcResult anonymousGet = mvc
+					.perform(get("/api/private").header(CorrelationIdContext.HEADER_NAME, "sec-anon-get"))
+					.andReturn();
 				assertErrorResponse(anonymousGet.getResponse(), 401, SecurityErrorCode.AUTHENTICATION_REQUIRED,
 						"/api/private", "sec-anon-get");
 				assertEquals("Bearer", anonymousGet.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE));
 
-				MvcResult anonymousPost = mvc.perform(post("/api/private")
-					.header(CorrelationIdContext.HEADER_NAME, "sec-anon-post")).andReturn();
+				MvcResult anonymousPost = mvc
+					.perform(post("/api/private").header(CorrelationIdContext.HEADER_NAME, "sec-anon-post"))
+					.andReturn();
 				assertErrorResponse(anonymousPost.getResponse(), 401, SecurityErrorCode.AUTHENTICATION_REQUIRED,
 						"/api/private", "sec-anon-post");
 
@@ -129,14 +125,16 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 				assertEquals(200, publicPost.getResponse().getStatus());
 				assertEquals("hook-ok", publicPost.getResponse().getContentAsString());
 
-				MvcResult validGet = mvc.perform(get("/api/private")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
+				MvcResult validGet = mvc
+					.perform(get("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+					.andReturn();
 				assertEquals(200, validGet.getResponse().getStatus());
 				assertEquals("alice|demo-api|reader", validGet.getResponse().getContentAsString());
 
-				MvcResult badToken = mvc.perform(get("/api/private")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + BAD_TOKEN)
-					.header(CorrelationIdContext.HEADER_NAME, "sec-bad-jwt")).andReturn();
+				MvcResult badToken = mvc
+					.perform(get("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + BAD_TOKEN)
+						.header(CorrelationIdContext.HEADER_NAME, "sec-bad-jwt"))
+					.andReturn();
 				assertErrorResponse(badToken.getResponse(), 401, SecurityErrorCode.AUTHENTICATION_FAILED,
 						"/api/private", "sec-bad-jwt", BAD_TOKEN, "jwt-decode-secret");
 				assertEquals("Bearer", badToken.getResponse().getHeader(HttpHeaders.WWW_AUTHENTICATE));
@@ -149,27 +147,30 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 			assertNull(context.getStartupFailure());
 			MockMvc mvc = mockMvc(context);
 
-			MvcResult secured = mvc.perform(get("/api/private")
-				.secure(true)
-				.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
+			MvcResult secured = mvc
+				.perform(get("/api/private").secure(true).header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+				.andReturn();
 			MockHttpServletResponse response = secured.getResponse();
 			assertEquals(200, response.getStatus());
 			assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
 			assertEquals("DENY", response.getHeader("X-Frame-Options"));
 			assertEquals("max-age=31536000 ; includeSubDomains", response.getHeader("Strict-Transport-Security"));
 			assertEquals("no-referrer", response.getHeader("Referrer-Policy"));
-			assertEquals("no-cache, no-store, max-age=0, must-revalidate", response.getHeader(HttpHeaders.CACHE_CONTROL));
+			assertEquals("no-cache, no-store, max-age=0, must-revalidate",
+					response.getHeader(HttpHeaders.CACHE_CONTROL));
 			assertEquals("default-src 'none'; frame-ancestors 'none'", response.getHeader("Content-Security-Policy"));
-			assertEquals("camera=(), microphone=(), geolocation=(), payment=()", response.getHeader("Permissions-Policy"));
+			assertEquals("camera=(), microphone=(), geolocation=(), payment=()",
+					response.getHeader("Permissions-Policy"));
 			assertEquals("0", response.getHeader("X-XSS-Protection"));
 			assertEquals("same-origin", response.getHeader("Cross-Origin-Opener-Policy"));
 			assertEquals("same-origin", response.getHeader("Cross-Origin-Resource-Policy"));
 
-			MvcResult denied = mvc.perform(get("/api/denied")
-				.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
-				.header(CorrelationIdContext.HEADER_NAME, "sec-forbidden")).andReturn();
-			assertErrorResponse(denied.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/api/denied",
-					"sec-forbidden", "internal-denied-detail");
+			MvcResult denied = mvc
+				.perform(get("/api/denied").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
+					.header(CorrelationIdContext.HEADER_NAME, "sec-forbidden"))
+				.andReturn();
+			assertErrorResponse(denied.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/api/denied", "sec-forbidden",
+					"internal-denied-detail");
 		});
 	}
 
@@ -179,34 +180,36 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 			assertNull(context.getStartupFailure());
 			MockMvc mvc = mockMvc(context);
 
-			MvcResult deniedPreflight = mvc.perform(options("/api/private")
-				.header(HttpHeaders.ORIGIN, "https://evil.example.test")
-				.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET")).andReturn();
+			MvcResult deniedPreflight = mvc
+				.perform(options("/api/private").header(HttpHeaders.ORIGIN, "https://evil.example.test")
+					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
+				.andReturn();
 			assertEquals(403, deniedPreflight.getResponse().getStatus());
 			assertNull(deniedPreflight.getResponse().getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
 		});
 
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.cors.allowed-origins[0]=https://app.example.test",
+			.withPropertyValues("enterprise.security.cors.allowed-origins[0]=https://app.example.test",
 					"enterprise.security.cors.allow-credentials=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				MockMvc mvc = mockMvc(context);
 
-				MvcResult allowedPreflight = mvc.perform(options("/api/private")
-					.header(HttpHeaders.ORIGIN, "https://app.example.test")
-					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
-					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Content-Type")).andReturn();
+				MvcResult allowedPreflight = mvc
+					.perform(options("/api/private").header(HttpHeaders.ORIGIN, "https://app.example.test")
+						.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
+						.header(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "Authorization,Content-Type"))
+					.andReturn();
 				assertEquals(200, allowedPreflight.getResponse().getStatus());
 				assertEquals("https://app.example.test",
 						allowedPreflight.getResponse().getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
 				assertEquals("true",
 						allowedPreflight.getResponse().getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_CREDENTIALS));
 
-				MvcResult disallowedPreflight = mvc.perform(options("/api/private")
-					.header(HttpHeaders.ORIGIN, "https://evil.example.test")
-					.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")).andReturn();
+				MvcResult disallowedPreflight = mvc
+					.perform(options("/api/private").header(HttpHeaders.ORIGIN, "https://evil.example.test")
+						.header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
+					.andReturn();
 				assertEquals(403, disallowedPreflight.getResponse().getStatus());
 				assertNull(disallowedPreflight.getResponse().getHeader(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN));
 			});
@@ -218,47 +221,51 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 			assertNull(context.getStartupFailure());
 			MockMvc mvc = mockMvc(context);
 
-			MvcResult bearerPost = mvc.perform(post("/api/private")
-				.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
+			MvcResult bearerPost = mvc
+				.perform(post("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+				.andReturn();
 			assertEquals(200, bearerPost.getResponse().getStatus());
 			assertNull(bearerPost.getResponse().getCookie("XSRF-TOKEN"),
 					"stateless bearer requests must not emit CSRF cookies");
 
-			MvcResult ambientCookiePost = mvc.perform(post("/api/private")
-				.cookie(new Cookie("JSESSIONID", "ambient-session"))
-				.header(CorrelationIdContext.HEADER_NAME, "sec-csrf-cookie")).andReturn();
-			assertErrorResponse(ambientCookiePost.getResponse(), 403, SecurityErrorCode.FORBIDDEN,
-					"/api/private", "sec-csrf-cookie");
+			MvcResult ambientCookiePost = mvc
+				.perform(post("/api/private").cookie(new Cookie("JSESSIONID", "ambient-session"))
+					.header(CorrelationIdContext.HEADER_NAME, "sec-csrf-cookie"))
+				.andReturn();
+			assertErrorResponse(ambientCookiePost.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/api/private",
+					"sec-csrf-cookie");
 
-			MvcResult sessionPost = mvc.perform(post("/api/private")
-				.session(new MockHttpSession())
-				.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
-				.header(CorrelationIdContext.HEADER_NAME, "sec-csrf-session")).andReturn();
-			assertErrorResponse(sessionPost.getResponse(), 403, SecurityErrorCode.FORBIDDEN,
-					"/api/private", "sec-csrf-session");
+			MvcResult sessionPost = mvc
+				.perform(post("/api/private").session(new MockHttpSession())
+					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
+					.header(CorrelationIdContext.HEADER_NAME, "sec-csrf-session"))
+				.andReturn();
+			assertErrorResponse(sessionPost.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/api/private",
+					"sec-csrf-session");
 		});
 
 		this.contextRunner
-			.withPropertyValues(
-					"enterprise.security.api.csrf-mode=cookie-session",
+			.withPropertyValues("enterprise.security.api.csrf-mode=cookie-session",
 					"enterprise.security.api.public-paths[0]=/public/webhook")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				MockMvc mvc = mockMvc(context);
 
-				MvcResult bearerWithoutCsrf = mvc.perform(post("/api/private")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
-				assertErrorResponse(bearerWithoutCsrf.getResponse(), 403, SecurityErrorCode.FORBIDDEN,
-						"/api/private", null);
+				MvcResult bearerWithoutCsrf = mvc
+					.perform(post("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+					.andReturn();
+				assertErrorResponse(bearerWithoutCsrf.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/api/private",
+						null);
 
 				MvcResult publicWithoutCsrf = mvc.perform(post("/public/webhook")).andReturn();
 				assertErrorResponse(publicWithoutCsrf.getResponse(), 403, SecurityErrorCode.FORBIDDEN,
 						"/public/webhook", null);
 
-				MvcResult withMatchingCsrf = mvc.perform(post("/api/private")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
-					.cookie(new Cookie("XSRF-TOKEN", "csrf-token-value"))
-					.header("X-XSRF-TOKEN", "csrf-token-value")).andReturn();
+				MvcResult withMatchingCsrf = mvc
+					.perform(post("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
+						.cookie(new Cookie("XSRF-TOKEN", "csrf-token-value"))
+						.header("X-XSRF-TOKEN", "csrf-token-value"))
+					.andReturn();
 				assertEquals(200, withMatchingCsrf.getResponse().getStatus());
 				assertEquals("updated", withMatchingCsrf.getResponse().getContentAsString());
 			});
@@ -266,63 +273,61 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 
 	@Test
 	void deniesOpenApiByDefaultAndSanitizesSchemasWhenExplicitlyEnabled() {
-		this.contextRunner
-			.withPropertyValues("enterprise.security.api.public-paths[0]=/v3/api-docs")
-			.run(context -> {
-				assertNull(context.getStartupFailure());
-				assertFalse(context.containsBean("sudarshanOpenApiSanitizer"));
-				MockMvc mvc = mockMvc(context);
+		this.contextRunner.withPropertyValues("enterprise.security.api.public-paths[0]=/v3/api-docs").run(context -> {
+			assertNull(context.getStartupFailure());
+			assertFalse(context.containsBean("sudarshanOpenApiSanitizer"));
+			MockMvc mvc = mockMvc(context);
 
-				MvcResult anonDocs = mvc.perform(get("/v3/api-docs")).andReturn();
-				assertEquals(401, anonDocs.getResponse().getStatus());
+			MvcResult anonDocs = mvc.perform(get("/v3/api-docs")).andReturn();
+			assertEquals(401, anonDocs.getResponse().getStatus());
 
-				MvcResult authDocs = mvc.perform(get("/v3/api-docs")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
-				assertErrorResponse(authDocs.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/v3/api-docs", null);
+			MvcResult authDocs = mvc
+				.perform(get("/v3/api-docs").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+				.andReturn();
+			assertErrorResponse(authDocs.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/v3/api-docs", null);
 
-				MvcResult authSwagger = mvc.perform(get("/swagger-ui/index.html")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
-				assertErrorResponse(authSwagger.getResponse(), 403, SecurityErrorCode.FORBIDDEN,
-						"/swagger-ui/index.html", null);
-			});
+			MvcResult authSwagger = mvc
+				.perform(get("/swagger-ui/index.html").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+				.andReturn();
+			assertErrorResponse(authSwagger.getResponse(), 403, SecurityErrorCode.FORBIDDEN, "/swagger-ui/index.html",
+					null);
+		});
 
-		this.contextRunner
-			.withPropertyValues("enterprise.security.openapi.enabled=true")
-			.run(context -> {
-				assertNull(context.getStartupFailure());
-				MockMvc mvc = mockMvc(context);
+		this.contextRunner.withPropertyValues("enterprise.security.openapi.enabled=true").run(context -> {
+			assertNull(context.getStartupFailure());
+			MockMvc mvc = mockMvc(context);
 
-				MvcResult anonDocs = mvc.perform(get("/v3/api-docs")).andReturn();
-				assertEquals(401, anonDocs.getResponse().getStatus());
+			MvcResult anonDocs = mvc.perform(get("/v3/api-docs")).andReturn();
+			assertEquals(401, anonDocs.getResponse().getStatus());
 
-				MvcResult authDocs = mvc.perform(get("/v3/api-docs")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)).andReturn();
-				assertEquals(200, authDocs.getResponse().getStatus());
-				assertEquals("docs-ok", authDocs.getResponse().getContentAsString());
+			MvcResult authDocs = mvc
+				.perform(get("/v3/api-docs").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN))
+				.andReturn();
+			assertEquals(200, authDocs.getResponse().getStatus());
+			assertEquals("docs-ok", authDocs.getResponse().getContentAsString());
 
-				OpenApiCustomizer sanitizer = context.getBean("sudarshanOpenApiSanitizer", OpenApiCustomizer.class);
-				OpenAPI openApi = sampleOpenApi();
-				sanitizer.customise(openApi);
-				assertTrue(openApi.getPaths().containsKey("/api/orders"));
-				assertFalse(openApi.getPaths().containsKey("/internal/health"));
-				assertFalse(openApi.getPaths().containsKey("/error"));
-				assertFalse(openApi.getPaths().containsKey("/actuator/env"));
-				assertFalse(openApi.getComponents().getSchemas().containsKey("InternalAdminPayload"));
-				assertFalse(openApi.getComponents().getSchemas().containsKey("ClientSecret"));
-				@SuppressWarnings("rawtypes")
-				Schema userSchema = openApi.getComponents().getSchemas().get("UserResponse");
-				assertTrue(userSchema.getProperties().containsKey("displayName"));
-				assertFalse(userSchema.getProperties().containsKey("password"));
-				assertFalse(userSchema.getProperties().containsKey("clientSecret"));
-				assertFalse(userSchema.getProperties().containsKey("access_token"));
-				assertEquals(List.of("displayName"), userSchema.getRequired());
-			});
+			OpenApiCustomizer sanitizer = context.getBean("sudarshanOpenApiSanitizer", OpenApiCustomizer.class);
+			OpenAPI openApi = sampleOpenApi();
+			sanitizer.customise(openApi);
+			assertTrue(openApi.getPaths().containsKey("/api/orders"));
+			assertFalse(openApi.getPaths().containsKey("/internal/health"));
+			assertFalse(openApi.getPaths().containsKey("/error"));
+			assertFalse(openApi.getPaths().containsKey("/actuator/env"));
+			assertFalse(openApi.getComponents().getSchemas().containsKey("InternalAdminPayload"));
+			assertFalse(openApi.getComponents().getSchemas().containsKey("ClientSecret"));
+			@SuppressWarnings("rawtypes")
+			Schema userSchema = openApi.getComponents().getSchemas().get("UserResponse");
+			assertTrue(userSchema.getProperties().containsKey("displayName"));
+			assertFalse(userSchema.getProperties().containsKey("password"));
+			assertFalse(userSchema.getProperties().containsKey("clientSecret"));
+			assertFalse(userSchema.getProperties().containsKey("access_token"));
+			assertEquals(List.of("displayName"), userSchema.getRequired());
+		});
 	}
 
 	@Test
 	void openApiAutoConfigurationIgnoresMissingSpringDocClasspath() {
-		this.contextRunner
-			.withClassLoader(new FilteredClassLoader("org.springdoc", "io.swagger"))
+		this.contextRunner.withClassLoader(new FilteredClassLoader("org.springdoc", "io.swagger"))
 			.withPropertyValues("enterprise.security.openapi.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -332,8 +337,7 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 
 	@Test
 	void supportsOptionalRateLimiterAndAuthorizeCustomizerHooks() {
-		this.contextRunner
-			.withUserConfiguration(RateLimiterConfiguration.class, AuthorizeCustomizerConfiguration.class)
+		this.contextRunner.withUserConfiguration(RateLimiterConfiguration.class, AuthorizeCustomizerConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				MockMvc mvc = mockMvc(context);
@@ -341,12 +345,13 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 				MvcResult customPublic = mvc.perform(get("/custom/open")).andReturn();
 				assertEquals(200, customPublic.getResponse().getStatus());
 
-				MvcResult throttled = mvc.perform(get("/api/private")
-					.header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
-					.header(CorrelationIdContext.HEADER_NAME, "sec-rate-limit")).andReturn();
+				MvcResult throttled = mvc
+					.perform(get("/api/private").header(HttpHeaders.AUTHORIZATION, "Bearer " + VALID_TOKEN)
+						.header(CorrelationIdContext.HEADER_NAME, "sec-rate-limit"))
+					.andReturn();
 				assertEquals("42", throttled.getResponse().getHeader(HttpHeaders.RETRY_AFTER));
-				assertErrorResponse(throttled.getResponse(), 429, SecurityErrorCode.TOO_MANY_REQUESTS,
-						"/api/private", "sec-rate-limit");
+				assertErrorResponse(throttled.getResponse(), 429, SecurityErrorCode.TOO_MANY_REQUESTS, "/api/private",
+						"sec-rate-limit");
 			});
 	}
 
@@ -354,8 +359,7 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 	void rejectsUnsafePublicPathsAndInvalidCsrfModeWithoutEchoingValues() {
 		for (String invalidPath : new String[] { "/**", "/*", "no-slash-secret", "/secret/../b", "/secret//b",
 				"/secret?x=1", "/secret#frag" }) {
-			this.contextRunner
-				.withPropertyValues("enterprise.security.api.public-paths[0]=" + invalidPath)
+			this.contextRunner.withPropertyValues("enterprise.security.api.public-paths[0]=" + invalidPath)
 				.run(context -> {
 					Throwable failure = context.getStartupFailure();
 					assertNotNull(failure, () -> "expected failure for public path " + invalidPath);
@@ -366,22 +370,19 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 				});
 		}
 
-		this.contextRunner
-			.withPropertyValues("enterprise.security.api.csrf-mode=disabled")
-			.run(context -> {
-				Throwable failure = context.getStartupFailure();
-				assertNotNull(failure);
-				assertTrue(failure.getMessage().contains(ValidationMessages.INVALID_CSRF_MODE_VALUE));
-				assertFalse(failure.getMessage().contains("disabled"));
-			});
+		this.contextRunner.withPropertyValues("enterprise.security.api.csrf-mode=disabled").run(context -> {
+			Throwable failure = context.getStartupFailure();
+			assertNotNull(failure);
+			assertTrue(failure.getMessage().contains(ValidationMessages.INVALID_CSRF_MODE_VALUE));
+			assertFalse(failure.getMessage().contains("disabled"));
+		});
 	}
 
 	@Test
 	void nonServletContextRegistersNoFilterChainBeans() {
 		new ApplicationContextRunner()
 			.withConfiguration(AutoConfigurations.of(SudarshanAutoConfiguration.class,
-					SudarshanErrorHandlingAutoConfiguration.class,
-					SudarshanJwtAutoConfiguration.class,
+					SudarshanErrorHandlingAutoConfiguration.class, SudarshanJwtAutoConfiguration.class,
 					SudarshanSecurityFilterChainAutoConfiguration.class))
 			.withPropertyValues(basicKeycloakProperties())
 			.run(context -> {
@@ -415,12 +416,9 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 	}
 
 	private static String[] basicKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
-				"enterprise.security.keycloak.realm=demo",
-				"enterprise.security.keycloak.client-id=demo-api",
-				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER
-		};
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
+				"enterprise.security.keycloak.realm=demo", "enterprise.security.keycloak.client-id=demo-api",
+				"enterprise.security.keycloak.issuer-uri=" + DEFAULT_ISSUER };
 	}
 
 	private static void assertErrorResponse(MockHttpServletResponse response, int expectedStatus,
@@ -524,9 +522,8 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 			SudarshanJwtAuthenticationToken token = assertInstanceOf(SudarshanJwtAuthenticationToken.class,
 					authentication);
 			assertEquals("alice", jwt.getSubject());
-			return token.authenticationContext().subject() + "|"
-					+ token.authenticationContext().clientId().orElse("") + "|"
-					+ String.join(",", token.authenticationContext().roles());
+			return token.authenticationContext().subject() + "|" + token.authenticationContext().clientId().orElse("")
+					+ "|" + String.join(",", token.authenticationContext().roles());
 		}
 
 		@PostMapping("/api/private")
@@ -551,8 +548,7 @@ class SudarshanSecurityFilterChainAutoConfigurationTest {
 
 		@Bean
 		RateLimiter rateLimiter() {
-			return request -> request.path().startsWith("/api/")
-					? RateLimitDecision.deny(42L)
+			return request -> request.path().startsWith("/api/") ? RateLimitDecision.deny(42L)
 					: RateLimitDecision.allow();
 		}
 

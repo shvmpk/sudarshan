@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies identity administration operation identifiers, audit labels, and
- * immutable explicit authorization requirement models.
+ * Verifies identity administration operation identifiers, audit labels, and immutable
+ * explicit authorization requirement models.
  */
 class IdentityAdministrationModelTest {
 
@@ -53,8 +53,8 @@ class IdentityAdministrationModelTest {
 
 		List<Permission> mutable = new ArrayList<>();
 		mutable.add(permission);
-		IdentityAdministrationPermissionRequirement copied = new IdentityAdministrationPermissionRequirement(
-				resource, action, mutable);
+		IdentityAdministrationPermissionRequirement copied = new IdentityAdministrationPermissionRequirement(resource,
+				action, mutable);
 		mutable.add(Permission.of("OTHER"));
 		assertEquals(Set.of(permission), copied.requiredPermissions());
 		assertThrows(UnsupportedOperationException.class,

@@ -18,13 +18,13 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.DispatcherServlet;
 
 /**
- * Basic error contract, correlation ID, and exception handling
- * auto-configuration.
+ * Basic error contract, correlation ID, and exception handling auto-configuration.
  *
- * <p>These protections are part of the locked Basic tier: no property can
- * disable them. Individual beans are replaceable through
- * {@code @ConditionalOnMissingBean} so applications can customize behavior
- * without weakening the safe response contract.</p>
+ * <p>
+ * These protections are part of the locked Basic tier: no property can disable them.
+ * Individual beans are replaceable through {@code @ConditionalOnMissingBean} so
+ * applications can customize behavior without weakening the safe response contract.
+ * </p>
  */
 @AutoConfiguration(after = SudarshanAutoConfiguration.class)
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
@@ -64,8 +64,8 @@ public class SudarshanErrorHandlingAutoConfiguration {
 	}
 
 	/**
-	 * Spring Security authentication entry point emitting the safe error
-	 * contract for unauthenticated or invalidly authenticated requests.
+	 * Spring Security authentication entry point emitting the safe error contract for
+	 * unauthenticated or invalidly authenticated requests.
 	 * @param writer error response writer
 	 * @return authentication entry point
 	 */

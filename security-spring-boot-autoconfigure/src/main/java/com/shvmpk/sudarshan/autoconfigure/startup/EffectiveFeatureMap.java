@@ -8,9 +8,11 @@ import java.util.stream.Collectors;
 /**
  * Safe description of the effective feature states.
  *
- * <p>Only feature names, boolean states, the preset name, and the provider
- * type are represented. Service URLs, credentials, client secrets, tenant
- * identifiers, origins, and other configured values are never included.</p>
+ * <p>
+ * Only feature names, boolean states, the preset name, and the provider type are
+ * represented. Service URLs, credentials, client secrets, tenant identifiers, origins,
+ * and other configured values are never included.
+ * </p>
  */
 public final class EffectiveFeatureMap {
 
@@ -57,16 +59,15 @@ public final class EffectiveFeatureMap {
 	/**
 	 * Renders a safe single-line startup summary.
 	 * @param configuration bound configuration
-	 * @return sanitized summary containing only preset, provider, and feature
-	 * states
+	 * @return sanitized summary containing only preset, provider, and feature states
 	 */
 	public static String describe(BoundSudarshanConfiguration configuration) {
 		String flags = of(configuration).entrySet()
 			.stream()
 			.map(entry -> entry.getKey() + "=" + entry.getValue())
 			.collect(Collectors.joining(", "));
-		return "preset=" + configuration.root().getPreset() + ", provider=" + configuration.provider().getType()
-				+ ", " + flags;
+		return "preset=" + configuration.root().getPreset() + ", provider=" + configuration.provider().getType() + ", "
+				+ flags;
 	}
 
 }

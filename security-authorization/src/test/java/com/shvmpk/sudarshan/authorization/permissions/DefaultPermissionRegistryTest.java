@@ -37,8 +37,7 @@ class DefaultPermissionRegistryTest {
 		DefaultPermissionRegistry registry = new DefaultPermissionRegistry();
 		assertEquals(0, registry.revision());
 		assertTrue(registry.snapshot().definitions().isEmpty());
-		assertTrue(registry.snapshot().resolve(REPORT, READ_ACTION, Optional.empty(), Optional.empty())
-			.isEmpty());
+		assertTrue(registry.snapshot().resolve(REPORT, READ_ACTION, Optional.empty(), Optional.empty()).isEmpty());
 		assertFalse(registry.snapshot().isKnown(READ, Optional.empty(), Optional.empty()));
 
 		PermissionDefinition readDefinition = PermissionDefinition.of(READ, REPORT, READ_ACTION);
@@ -50,8 +49,8 @@ class DefaultPermissionRegistryTest {
 		assertTrue(first.isApplicable(READ, REPORT, READ_ACTION, Optional.empty(), Optional.empty()));
 		assertFalse(first.isApplicable(READ, REPORT, APPROVE_ACTION, Optional.empty(), Optional.empty()));
 		assertEquals(Set.of(READ), first.resolve(REPORT, READ_ACTION, Optional.empty(), Optional.empty()));
-		assertEquals(Set.of(), first.resolve(Resource.of("report", "annual-2026"), APPROVE_ACTION,
-				Optional.empty(), Optional.empty()));
+		assertEquals(Set.of(), first.resolve(Resource.of("report", "annual-2026"), APPROVE_ACTION, Optional.empty(),
+				Optional.empty()));
 
 		registry.define(PermissionDefinition.of(READ, REPORT, READ_ACTION));
 		assertEquals(1, registry.revision());
@@ -83,16 +82,15 @@ class DefaultPermissionRegistryTest {
 		assertEquals(5, registry.revision());
 		assertTrue(registry.snapshot().definitions().isEmpty());
 
-		assertThrows(UnsupportedOperationException.class,
-				() -> registry.snapshot().definitions().add(readDefinition));
+		assertThrows(UnsupportedOperationException.class, () -> registry.snapshot().definitions().add(readDefinition));
 		assertThrows(NullPointerException.class, () -> registry.define(null));
 		assertThrows(NullPointerException.class, () -> registry.remove(null));
 		assertThrows(NullPointerException.class, () -> registry.replaceDefinitions(null));
 		assertThrows(NullPointerException.class,
 				() -> registry.replaceDefinitions(java.util.Arrays.asList((PermissionDefinition) null)));
 		assertThrows(IllegalArgumentException.class, () -> new PermissionSnapshot(-1, List.of()));
-		assertThrows(IllegalArgumentException.class, () -> registry.replaceDefinitions(
-				List.of(PermissionDefinition.of(READ, REPORT, READ_ACTION),
+		assertThrows(IllegalArgumentException.class,
+				() -> registry.replaceDefinitions(List.of(PermissionDefinition.of(READ, REPORT, READ_ACTION),
 						PermissionDefinition.of(READ, INVOICE, READ_ACTION))));
 	}
 
@@ -118,20 +116,17 @@ class DefaultPermissionRegistryTest {
 		assertFalse(snapshot.isApplicable(READ, REPORT, READ_ACTION, Optional.of(tenantA), Optional.empty()),
 				"tenant definition overrides global definition for the same permission");
 
-		assertTrue(snapshot.isApplicable(READ, INVOICE, READ_ACTION, Optional.empty(),
-				Optional.of("billing-app")));
-		assertFalse(snapshot.isApplicable(READ, REPORT, READ_ACTION, Optional.empty(),
-				Optional.of("billing-app")),
+		assertTrue(snapshot.isApplicable(READ, INVOICE, READ_ACTION, Optional.empty(), Optional.of("billing-app")));
+		assertFalse(snapshot.isApplicable(READ, REPORT, READ_ACTION, Optional.empty(), Optional.of("billing-app")),
 				"application definition overrides global definition");
 
-		assertTrue(snapshot.isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA),
-				Optional.of("billing-app")));
-		assertFalse(snapshot.isApplicable(READ, REPORT, APPROVE_ACTION, Optional.of(tenantA),
-				Optional.of("billing-app")),
+		assertTrue(
+				snapshot.isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA), Optional.of("billing-app")));
+		assertFalse(
+				snapshot.isApplicable(READ, REPORT, APPROVE_ACTION, Optional.of(tenantA), Optional.of("billing-app")),
 				"tenant-and-application definition overrides less specific scopes");
 
-		assertTrue(snapshot.isApplicable(READ, INVOICE, READ_ACTION, Optional.of(tenantB),
-				Optional.of("billing-app")));
+		assertTrue(snapshot.isApplicable(READ, INVOICE, READ_ACTION, Optional.of(tenantB), Optional.of("billing-app")));
 		assertTrue(snapshot.isApplicable(READ, REPORT, READ_ACTION, Optional.of(tenantB), Optional.empty()));
 		assertFalse(snapshot.isApplicable(READ, REPORT, APPROVE_ACTION, Optional.of(tenantB), Optional.empty()));
 		assertFalse(snapshot.isApplicable(READ, INVOICE, READ_ACTION, Optional.of(tenantA), Optional.empty()));
@@ -140,13 +135,14 @@ class DefaultPermissionRegistryTest {
 		assertEquals(Set.of(), snapshot.resolve(REPORT, READ_ACTION, Optional.of(tenantA), Optional.empty()));
 
 		registry.remove(tenantAndApplication);
-		assertTrue(snapshot.isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA),
-				Optional.of("billing-app")),
+		assertTrue(
+				snapshot.isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA), Optional.of("billing-app")),
 				"old snapshot remains internally consistent");
-		assertFalse(registry.snapshot().isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA),
-				Optional.of("billing-app")));
-		assertTrue(registry.snapshot().isApplicable(READ, INVOICE, READ_ACTION, Optional.of(tenantA),
-				Optional.of("billing-app")),
+		assertFalse(registry.snapshot()
+			.isApplicable(READ, INVOICE, APPROVE_ACTION, Optional.of(tenantA), Optional.of("billing-app")));
+		assertTrue(
+				registry.snapshot()
+					.isApplicable(READ, INVOICE, READ_ACTION, Optional.of(tenantA), Optional.of("billing-app")),
 				"removing the most specific definition activates the next most specific scope");
 	}
 
@@ -177,8 +173,7 @@ class DefaultPermissionRegistryTest {
 		assertTrue(scoped.isActiveFor(Optional.of(tenant), Optional.of("billing-app")));
 		assertFalse(scoped.isActiveFor(Optional.empty(), Optional.of("billing-app")));
 		assertFalse(scoped.isActiveFor(Optional.of(tenant), Optional.empty()));
-		assertFalse(scoped.isActiveFor(Optional.of(TenantContext.of("tenant-b")),
-				Optional.of("billing-app")));
+		assertFalse(scoped.isActiveFor(Optional.of(TenantContext.of("tenant-b")), Optional.of("billing-app")));
 		assertEquals(1, definition.atTenant(tenant).scopeRank());
 		assertEquals(2, definition.forApplication("billing-app").scopeRank());
 		assertTrue(scoped.toString().contains("billing-app"));
@@ -198,14 +193,13 @@ class DefaultPermissionRegistryTest {
 		assertThrows(NullPointerException.class, () -> definition.isActiveFor(Optional.empty(), null));
 
 		PermissionSnapshot snapshot = new PermissionSnapshot(1, List.of(definition));
-		assertThrows(NullPointerException.class,
-				() -> snapshot.effectiveDefinitions(null, Optional.empty()));
+		assertThrows(NullPointerException.class, () -> snapshot.effectiveDefinitions(null, Optional.empty()));
 		assertThrows(NullPointerException.class, () -> snapshot.isKnown(null, Optional.empty(), Optional.empty()));
-		assertThrows(NullPointerException.class, () -> snapshot.resolve(null, READ_ACTION, Optional.empty(),
-				Optional.empty()));
+		assertThrows(NullPointerException.class,
+				() -> snapshot.resolve(null, READ_ACTION, Optional.empty(), Optional.empty()));
 		assertThrows(NullPointerException.class, () -> new PermissionSnapshot(1, null));
-		assertThrows(NullPointerException.class, () -> new PermissionSnapshot(1,
-				java.util.Arrays.asList((PermissionDefinition) null)));
+		assertThrows(NullPointerException.class,
+				() -> new PermissionSnapshot(1, java.util.Arrays.asList((PermissionDefinition) null)));
 		assertEquals(PermissionSnapshot.empty(0), PermissionSnapshot.empty(0));
 	}
 

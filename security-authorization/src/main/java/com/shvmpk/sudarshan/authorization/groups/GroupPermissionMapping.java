@@ -8,12 +8,13 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable group-to-permission mapping with optional tenant and application
- * scope.
+ * Immutable group-to-permission mapping with optional tenant and application scope.
  *
- * <p>Applications define all group and permission identifiers; the framework
- * hardcodes none. A tenant- or application-scoped mapping applies only when
- * the request matches that scope.</p>
+ * <p>
+ * Applications define all group and permission identifiers; the framework hardcodes none.
+ * A tenant- or application-scoped mapping applies only when the request matches that
+ * scope.
+ * </p>
  */
 public final class GroupPermissionMapping {
 
@@ -118,7 +119,8 @@ public final class GroupPermissionMapping {
 	@Override
 	public String toString() {
 		return "GroupPermissionMapping[group=" + group + ", permission=" + permission + ", tenant="
-				+ tenant.map(TenantContext::tenantId).orElse("none") + ", applicationId="
-				+ applicationId.orElse("none") + "]";
+				+ tenant.map(TenantContext::tenantId).orElse("none") + ", applicationId=" + applicationId.orElse("none")
+				+ "]";
 	}
+
 }

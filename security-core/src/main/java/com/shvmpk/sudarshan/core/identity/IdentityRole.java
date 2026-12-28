@@ -7,8 +7,7 @@ import java.util.Optional;
  *
  * @param id identity-provider role identifier
  * @param name role name
- * @param clientId optional client identifier for client roles; empty for realm
- * roles
+ * @param clientId optional client identifier for client roles; empty for realm roles
  */
 public record IdentityRole(String id, String name, Optional<String> clientId) {
 
@@ -32,8 +31,7 @@ public record IdentityRole(String id, String name, Optional<String> clientId) {
 
 	@Override
 	public String toString() {
-		return "IdentityRole[id=<redacted>, name=" + name
-				+ ", clientId=" + clientId.orElse("realm") + "]";
+		return "IdentityRole[id=<redacted>, name=" + name + ", clientId=" + clientId.orElse("realm") + "]";
 	}
 
 }

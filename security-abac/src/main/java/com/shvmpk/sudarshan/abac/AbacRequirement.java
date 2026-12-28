@@ -7,8 +7,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Immutable ABAC requirement combining one or more conditions that must all be
- * satisfied.
+ * Immutable ABAC requirement combining one or more conditions that must all be satisfied.
  */
 public final class AbacRequirement {
 

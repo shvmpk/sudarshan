@@ -11,8 +11,8 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 
 /**
  * {@link JwtAuthenticationToken} carrying the immutable framework
- * {@link AuthenticationContext} without relying on mutable servlet
- * authentication details.
+ * {@link AuthenticationContext} without relying on mutable servlet authentication
+ * details.
  */
 public final class SudarshanJwtAuthenticationToken extends JwtAuthenticationToken {
 
@@ -26,8 +26,7 @@ public final class SudarshanJwtAuthenticationToken extends JwtAuthenticationToke
 	}
 
 	/**
-	 * Returns the immutable authentication context extracted from the validated
-	 * JWT.
+	 * Returns the immutable authentication context extracted from the validated JWT.
 	 * @return authentication context
 	 */
 	public AuthenticationContext authenticationContext() {
@@ -36,8 +35,8 @@ public final class SudarshanJwtAuthenticationToken extends JwtAuthenticationToke
 
 	@Override
 	public String toString() {
-		return "SudarshanJwtAuthenticationToken[authenticated=" + isAuthenticated()
-				+ ", context=" + authenticationContext + "]";
+		return "SudarshanJwtAuthenticationToken[authenticated=" + isAuthenticated() + ", context="
+				+ authenticationContext + "]";
 	}
 
 }

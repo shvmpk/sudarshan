@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AnnotationsProperties {
 
 	/**
-	 * Enables custom authorization annotations and method security. Disabled by
-	 * default and requires {@code enterprise.security.authorization.enabled=true}.
+	 * Enables custom authorization annotations and method security. Disabled by default
+	 * and requires {@code enterprise.security.authorization.enabled=true}.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class AnnotationsProperties {
 	public String toString() {
 		return "AnnotationsProperties[enabled=" + enabled + "]";
 	}
+
 }

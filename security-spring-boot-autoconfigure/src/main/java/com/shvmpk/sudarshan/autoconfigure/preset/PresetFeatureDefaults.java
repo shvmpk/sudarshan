@@ -13,9 +13,11 @@ import com.shvmpk.sudarshan.autoconfigure.validation.ValidationMessages;
 /**
  * Approved preset feature-flag matrix.
  *
- * <p>Presets supply only feature-flag defaults. Non-flag settings (Keycloak
- * URLs and realm, tenant settings, policy storage, datasource, admin
- * credentials, OPA URL, and Redis URL) are never defaulted here.</p>
+ * <p>
+ * Presets supply only feature-flag defaults. Non-flag settings (Keycloak URLs and realm,
+ * tenant settings, policy storage, datasource, admin credentials, OPA URL, and Redis URL)
+ * are never defaulted here.
+ * </p>
  */
 public final class PresetFeatureDefaults {
 
@@ -31,12 +33,12 @@ public final class PresetFeatureDefaults {
 	}
 
 	/**
-	 * Resolves a configured preset value. Absent values select {@code basic};
-	 * values are trimmed and matched case-insensitively.
+	 * Resolves a configured preset value. Absent values select {@code basic}; values are
+	 * trimmed and matched case-insensitively.
 	 * @param value configured preset value, or {@code null} when absent
 	 * @return resolved preset
-	 * @throws SudarshanConfigurationException when the value is blank or not a
-	 * supported preset
+	 * @throws SudarshanConfigurationException when the value is blank or not a supported
+	 * preset
 	 */
 	public static Preset resolvePreset(String value) {
 		if (value == null) {
@@ -65,12 +67,12 @@ public final class PresetFeatureDefaults {
 
 	private static Map<Preset, Map<String, Object>> createDefaults() {
 		Map<Preset, Map<String, Object>> defaults = new EnumMap<>(Preset.class);
-		defaults.put(Preset.BASIC, flags(false, false, false, false, false, false, false, false, false, false, false, false,
-				false, false, false));
-		defaults.put(Preset.ADVANCED, flags(true, false, true, true, true, true, true, false, false, false, false, false,
-				false, false, false));
-		defaults.put(Preset.ENTERPRISE, flags(true, true, true, true, true, true, true, true, true, true, true, true, true,
-				true, true));
+		defaults.put(Preset.BASIC, flags(false, false, false, false, false, false, false, false, false, false, false,
+				false, false, false, false));
+		defaults.put(Preset.ADVANCED, flags(true, false, true, true, true, true, true, false, false, false, false,
+				false, false, false, false));
+		defaults.put(Preset.ENTERPRISE,
+				flags(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true));
 		return Collections.unmodifiableMap(defaults);
 	}
 

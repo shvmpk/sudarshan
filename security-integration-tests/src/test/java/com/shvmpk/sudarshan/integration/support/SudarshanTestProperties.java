@@ -5,8 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Shared safe test configuration values. These are non-production fixtures
- * using reserved {@code .test} hosts and contain no real credentials.
+ * Shared safe test configuration values. These are non-production fixtures using reserved
+ * {@code .test} hosts and contain no real credentials.
  */
 public final class SudarshanTestProperties {
 
@@ -30,22 +30,17 @@ public final class SudarshanTestProperties {
 	}
 
 	/**
-	 * Returns base Basic keycloak connection properties as Spring property
-	 * strings.
-	 *
+	 * Returns base Basic keycloak connection properties as Spring property strings.
 	 * @return property strings suitable for {@code withPropertyValues}
 	 */
 	public static String[] baseKeycloakProperties() {
-		return new String[] {
-				KEYCLOAK_SERVER_URL_PROPERTY + "=" + KEYCLOAK_SERVER_URL,
-				KEYCLOAK_REALM_PROPERTY + "=" + KEYCLOAK_REALM,
-				KEYCLOAK_CLIENT_ID_PROPERTY + "=" + KEYCLOAK_CLIENT_ID,
+		return new String[] { KEYCLOAK_SERVER_URL_PROPERTY + "=" + KEYCLOAK_SERVER_URL,
+				KEYCLOAK_REALM_PROPERTY + "=" + KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID_PROPERTY + "=" + KEYCLOAK_CLIENT_ID,
 				KEYCLOAK_ISSUER_URI_PROPERTY + "=" + KEYCLOAK_ISSUER_URI };
 	}
 
 	/**
 	 * Returns base Basic keycloak connection properties as an immutable map.
-	 *
 	 * @return immutable property map
 	 */
 	public static Map<String, Object> baseKeycloakMap() {

@@ -4,8 +4,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * HTTP payload for synchronizing authoritative user master data into the
- * identity provider.
+ * HTTP payload for synchronizing authoritative user master data into the identity
+ * provider.
  *
  * @param profile desired profile and username lookup key
  * @param enabled desired account enabled state; defaults to enabled when absent

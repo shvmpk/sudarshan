@@ -27,9 +27,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <p>Registered by conditional auto-configuration. The matching class-level
- * conditions keep component scans from creating the controller while identity
- * management is disabled or outside a servlet web application.</p>
+ * <p>
+ * Registered by conditional auto-configuration. The matching class-level conditions keep
+ * component scans from creating the controller while identity management is disabled or
+ * outside a servlet web application.
+ * </p>
  *
  * Secured administrative APIs for identity-provider role operations.
  */
@@ -51,25 +53,23 @@ public class IdentityRoleAdminController {
 	@ResponseStatus(HttpStatus.CREATED)
 	public IdentityRoleResponse createRealmRole(Authentication authentication, HttpServletRequest request,
 			@Valid @RequestBody RoleDefinitionPayload payload) {
-		return this.executor.execute(IdentityAdministrationOperation.ROLE_CREATE_REALM, authentication, request,
-				null,
-				() -> IdentityRoleResponse.from(this.executor.client()
-					.createRealmRole(IdentityPayloadMapper.toRoleDefinition(payload))));
+		return this.executor.execute(IdentityAdministrationOperation.ROLE_CREATE_REALM, authentication, request, null,
+				() -> IdentityRoleResponse
+					.from(this.executor.client().createRealmRole(IdentityPayloadMapper.toRoleDefinition(payload))));
 	}
 
 	@DeleteMapping("/realm/{roleName}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteRealmRole(@PathVariable String roleName, Authentication authentication,
 			HttpServletRequest request) {
-		this.executor.executeVoid(IdentityAdministrationOperation.ROLE_DELETE_REALM, authentication, request,
-				roleName, () -> this.executor.client().deleteRealmRole(roleName));
+		this.executor.executeVoid(IdentityAdministrationOperation.ROLE_DELETE_REALM, authentication, request, roleName,
+				() -> this.executor.client().deleteRealmRole(roleName));
 	}
 
 	@GetMapping("/realm/{roleName}")
 	public IdentityRoleResponse findRealmRole(@PathVariable String roleName, Authentication authentication,
 			HttpServletRequest request) {
-		return this.executor.execute(IdentityAdministrationOperation.ROLE_FIND_REALM, authentication, request,
-				roleName,
+		return this.executor.execute(IdentityAdministrationOperation.ROLE_FIND_REALM, authentication, request, roleName,
 				() -> IdentityRoleResponse.from(this.executor.client()
 					.findRealmRole(roleName)
 					.orElseThrow(() -> new SudarshanException(SecurityErrorCode.NOT_FOUND))));
@@ -80,8 +80,7 @@ public class IdentityRoleAdminController {
 	public IdentityRoleResponse createClientRole(@PathVariable String clientId, Authentication authentication,
 			HttpServletRequest request, @Valid @RequestBody RoleDefinitionPayload payload) {
 		return this.executor.execute(IdentityAdministrationOperation.ROLE_CREATE_CLIENT, authentication, request,
-				clientId,
-				() -> IdentityRoleResponse.from(this.executor.client()
+				clientId, () -> IdentityRoleResponse.from(this.executor.client()
 					.createClientRole(clientId, IdentityPayloadMapper.toRoleDefinition(payload))));
 	}
 
@@ -89,8 +88,8 @@ public class IdentityRoleAdminController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	public void deleteClientRole(@PathVariable String clientId, @PathVariable String roleName,
 			Authentication authentication, HttpServletRequest request) {
-		this.executor.executeVoid(IdentityAdministrationOperation.ROLE_DELETE_CLIENT, authentication, request,
-				clientId, () -> this.executor.client().deleteClientRole(clientId, roleName));
+		this.executor.executeVoid(IdentityAdministrationOperation.ROLE_DELETE_CLIENT, authentication, request, clientId,
+				() -> this.executor.client().deleteClientRole(clientId, roleName));
 	}
 
 	@GetMapping("/clients/{clientId}/{roleName}")

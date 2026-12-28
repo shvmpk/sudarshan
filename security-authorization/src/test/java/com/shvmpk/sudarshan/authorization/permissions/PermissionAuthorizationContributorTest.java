@@ -65,68 +65,54 @@ class PermissionAuthorizationContributorTest {
 				List.of(source));
 		AuthenticationContext principal = AuthenticationContext.builder("alice").build();
 
-		AuthorizationDecision allowed = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision allowed = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(allowed.isAllowed());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_SATISFIED), allowed.reasonCodes());
 
-		AuthorizationDecision missingGrant = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, EXPORT)
-			.requiredPermission(REPORT_EXPORT)
-			.build());
+		AuthorizationDecision missingGrant = contributor.evaluate(
+				AuthorizationRequest.builder(principal, REPORT, EXPORT).requiredPermission(REPORT_EXPORT).build());
 		assertTrue(missingGrant.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING), missingGrant.reasonCodes());
 
-		AuthorizationDecision unknown = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.requiredPermission(UNKNOWN)
-			.build());
+		AuthorizationDecision unknown = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(UNKNOWN).build());
 		assertTrue(unknown.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_UNKNOWN), unknown.reasonCodes());
 
-		AuthorizationDecision inapplicable = contributor.evaluate(AuthorizationRequest
-			.builder(principal, INVOICE, READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision inapplicable = contributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(inapplicable.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE), inapplicable.reasonCodes());
 
-		AuthorizationDecision wrongResourceInstance = contributor.evaluate(AuthorizationRequest
-			.builder(principal, Resource.of("report", "other"), READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision wrongResourceInstance = contributor
+			.evaluate(AuthorizationRequest.builder(principal, Resource.of("report", "other"), READ)
+				.requiredPermission(REPORT_READ)
+				.build());
 		assertTrue(wrongResourceInstance.isDenied());
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE),
-				wrongResourceInstance.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE), wrongResourceInstance.reasonCodes());
 
-		AuthorizationDecision resolvedByResourceAndAction = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.build());
+		AuthorizationDecision resolvedByResourceAndAction = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).build());
 		assertTrue(resolvedByResourceAndAction.isAllowed());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_SATISFIED),
 				resolvedByResourceAndAction.reasonCodes());
 
-		AuthorizationDecision notApplicable = contributor.evaluate(AuthorizationRequest
-			.builder(principal, INVOICE, DELETE)
-			.build());
+		AuthorizationDecision notApplicable = contributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE).build());
 		assertFalse(notApplicable.isAllowed());
 		assertFalse(notApplicable.isDenied());
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_NOT_APPLICABLE),
-				notApplicable.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIREMENT_NOT_APPLICABLE), notApplicable.reasonCodes());
 
 		PermissionAuthorizationContributor noSources = new PermissionAuthorizationContributor(registry);
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING), noSources
-			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
-				.requiredPermission(REPORT_READ)
-				.build())
-			.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING),
+				noSources.evaluate(
+						AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build())
+					.reasonCodes());
 
 		DefaultAuthorizationCoordinator coordinator = new DefaultAuthorizationCoordinator(List.of(contributor));
-		AuthorizationDecision noExplicitAllow = coordinator.authorize(AuthorizationRequest
-			.builder(principal, INVOICE, DELETE)
-			.build());
+		AuthorizationDecision noExplicitAllow = coordinator
+			.authorize(AuthorizationRequest.builder(principal, INVOICE, DELETE).build());
 		assertTrue(noExplicitAllow.isDenied());
 		assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), noExplicitAllow.reasonCodes());
 	}
@@ -152,50 +138,38 @@ class PermissionAuthorizationContributorTest {
 			.group("FINANCE")
 			.build();
 
-		assertTrue(contributor.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build())
+		assertTrue(contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build())
 			.isAllowed());
-		assertTrue(contributor.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT)
-			.requiredPermission(REPORT_EXPORT)
-			.build())
+		assertTrue(contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT).requiredPermission(REPORT_EXPORT).build())
 			.isAllowed());
 
 		roles.unmapPermission(RolePermissionMapping.of(analyst, REPORT_READ));
-		AuthorizationDecision roleMappingRemoved = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision roleMappingRemoved = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(roleMappingRemoved.isDenied());
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING),
-				roleMappingRemoved.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_REQUIRED_MISSING), roleMappingRemoved.reasonCodes());
 
 		groups.unmapPermission(GroupPermissionMapping.of(finance, REPORT_EXPORT));
-		assertTrue(contributor.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT)
-			.requiredPermission(REPORT_EXPORT)
-			.build())
+		assertTrue(contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT).requiredPermission(REPORT_EXPORT).build())
 			.isDenied());
 
 		roles.mapPermission(analyst, REPORT_READ);
-		assertTrue(contributor.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build())
+		assertTrue(contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build())
 			.isAllowed());
 
 		permissions.define(PermissionDefinition.of(REPORT_READ, INVOICE, READ));
-		AuthorizationDecision definitionOverridden = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision definitionOverridden = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(definitionOverridden.isDenied());
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE),
-				definitionOverridden.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE), definitionOverridden.reasonCodes());
 
 		permissions.remove(PermissionDefinition.of(REPORT_READ, INVOICE, READ));
-		AuthorizationDecision definitionRemoved = contributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision definitionRemoved = contributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build());
 		assertTrue(definitionRemoved.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_UNKNOWN), definitionRemoved.reasonCodes());
 
@@ -204,11 +178,10 @@ class PermissionAuthorizationContributorTest {
 		roles.mapPermission(analyst, INVOICE_APPROVE);
 		RolePermissionGrantSource groupBackedRoleSource = new RolePermissionGrantSource(roles,
 				List.of(new GroupRoleGrantSource(groups)));
-		PermissionAuthorizationContributor groupRoleContributor = new PermissionAuthorizationContributor(
-				permissions, List.of(groupBackedRoleSource));
-		assertTrue(groupRoleContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
-			.requiredPermission(INVOICE_APPROVE)
-			.build())
+		PermissionAuthorizationContributor groupRoleContributor = new PermissionAuthorizationContributor(permissions,
+				List.of(groupBackedRoleSource));
+		assertTrue(groupRoleContributor.evaluate(
+				AuthorizationRequest.builder(principal, INVOICE, APPROVE).requiredPermission(INVOICE_APPROVE).build())
 			.isAllowed());
 	}
 
@@ -220,83 +193,88 @@ class PermissionAuthorizationContributorTest {
 		permissions.define(PermissionDefinition.of(REPORT_READ, REPORT, READ));
 		permissions.define(PermissionDefinition.of(REPORT_READ, REPORT, EXPORT).atTenant(tenantA));
 		PermissionGrantSource source = request -> List.of(REPORT_READ);
-		PermissionAuthorizationContributor definitionContributor = new PermissionAuthorizationContributor(
-				permissions, List.of(source));
+		PermissionAuthorizationContributor definitionContributor = new PermissionAuthorizationContributor(permissions,
+				List.of(source));
 		AuthenticationContext principal = AuthenticationContext.builder("alice")
 			.role("ANALYST")
 			.group("FINANCE")
 			.build();
 
-		assertTrue(definitionContributor.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
-			.requiredPermission(REPORT_READ)
-			.build())
+		assertTrue(definitionContributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ).requiredPermission(REPORT_READ).build())
 			.isAllowed());
-		assertTrue(definitionContributor.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT)
-			.tenant(tenantA)
-			.requiredPermission(REPORT_READ)
-			.build())
+		assertTrue(definitionContributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, EXPORT)
+				.tenant(tenantA)
+				.requiredPermission(REPORT_READ)
+				.build())
 			.isAllowed());
-		AuthorizationDecision tenantOverride = definitionContributor.evaluate(AuthorizationRequest
-			.builder(principal, REPORT, READ)
-			.tenant(tenantA)
-			.requiredPermission(REPORT_READ)
-			.build());
+		AuthorizationDecision tenantOverride = definitionContributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
+				.tenant(tenantA)
+				.requiredPermission(REPORT_READ)
+				.build());
 		assertTrue(tenantOverride.isDenied());
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_NOT_APPLICABLE), tenantOverride.reasonCodes());
-		assertTrue(definitionContributor.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
-			.tenant(tenantB)
-			.requiredPermission(REPORT_READ)
-			.build())
+		assertTrue(definitionContributor
+			.evaluate(AuthorizationRequest.builder(principal, REPORT, READ)
+				.tenant(tenantB)
+				.requiredPermission(REPORT_READ)
+				.build())
 			.isAllowed());
 
 		DefaultRoleMappingRegistry roles = new DefaultRoleMappingRegistry();
 		permissions.define(PermissionDefinition.of(INVOICE_APPROVE, INVOICE, APPROVE));
-		roles.mapPermission(RolePermissionMapping.ofApplication(Role.configured("ANALYST"), INVOICE_APPROVE,
-				"billing-app"));
+		roles.mapPermission(
+				RolePermissionMapping.ofApplication(Role.configured("ANALYST"), INVOICE_APPROVE, "billing-app"));
 		PermissionAuthorizationContributor roleContributor = new PermissionAuthorizationContributor(permissions,
 				List.of(new RolePermissionGrantSource(roles)));
-		assertTrue(roleContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
-			.applicationId("billing-app")
-			.requiredPermission(INVOICE_APPROVE)
-			.build())
+		assertTrue(roleContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
+				.applicationId("billing-app")
+				.requiredPermission(INVOICE_APPROVE)
+				.build())
 			.isAllowed());
-		assertTrue(roleContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
-			.applicationId("other-app")
-			.requiredPermission(INVOICE_APPROVE)
-			.build())
+		assertTrue(roleContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
+				.applicationId("other-app")
+				.requiredPermission(INVOICE_APPROVE)
+				.build())
 			.isDenied());
-		assertTrue(roleContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, APPROVE)
-			.requiredPermission(INVOICE_APPROVE)
-			.build())
+		assertTrue(roleContributor.evaluate(
+				AuthorizationRequest.builder(principal, INVOICE, APPROVE).requiredPermission(INVOICE_APPROVE).build())
 			.isDenied());
 
 		DefaultGroupMappingRegistry groups = new DefaultGroupMappingRegistry();
 		permissions.define(PermissionDefinition.of(INVOICE_DELETE, INVOICE, DELETE));
-		groups.mapPermission(GroupPermissionMapping.of(Group.of("FINANCE"), INVOICE_DELETE, tenantA,
-				"billing-app"));
+		groups.mapPermission(GroupPermissionMapping.of(Group.of("FINANCE"), INVOICE_DELETE, tenantA, "billing-app"));
 		PermissionAuthorizationContributor groupContributor = new PermissionAuthorizationContributor(permissions,
 				List.of(new GroupPermissionGrantSource(groups)));
-		assertTrue(groupContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
-			.tenant(tenantA)
-			.applicationId("billing-app")
-			.requiredPermission(INVOICE_DELETE)
-			.build())
+		assertTrue(groupContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
+				.tenant(tenantA)
+				.applicationId("billing-app")
+				.requiredPermission(INVOICE_DELETE)
+				.build())
 			.isAllowed());
-		assertTrue(groupContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
-			.tenant(tenantA)
-			.requiredPermission(INVOICE_DELETE)
-			.build())
+		assertTrue(groupContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
+				.tenant(tenantA)
+				.requiredPermission(INVOICE_DELETE)
+				.build())
 			.isDenied());
-		assertTrue(groupContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
-			.tenant(tenantB)
-			.applicationId("billing-app")
-			.requiredPermission(INVOICE_DELETE)
-			.build())
+		assertTrue(groupContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
+				.tenant(tenantB)
+				.applicationId("billing-app")
+				.requiredPermission(INVOICE_DELETE)
+				.build())
 			.isDenied());
-		assertTrue(groupContributor.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
-			.applicationId("billing-app")
-			.requiredPermission(INVOICE_DELETE)
-			.build())
+		assertTrue(groupContributor
+			.evaluate(AuthorizationRequest.builder(principal, INVOICE, DELETE)
+				.applicationId("billing-app")
+				.requiredPermission(INVOICE_DELETE)
+				.build())
 			.isDenied());
 	}
 
@@ -304,8 +282,7 @@ class PermissionAuthorizationContributorTest {
 	void failsClosedOnInvalidOrFailingSourcesAndRegistryFailures() {
 		DefaultPermissionRegistry registry = new DefaultPermissionRegistry();
 		registry.define(PermissionDefinition.of(REPORT_READ, REPORT, READ));
-		AuthorizationRequest request = AuthorizationRequest
-			.builder(AuthenticationContext.of("alice"), REPORT, READ)
+		AuthorizationRequest request = AuthorizationRequest.builder(AuthenticationContext.of("alice"), REPORT, READ)
 			.requiredPermission(REPORT_READ)
 			.build();
 		PermissionGrantSource throwing = candidate -> {
@@ -318,12 +295,10 @@ class PermissionAuthorizationContributorTest {
 
 		PermissionGrantSource nullResult = candidate -> null;
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_SOURCE_FAILED),
-				new PermissionAuthorizationContributor(registry, List.of(nullResult)).evaluate(request)
-					.reasonCodes());
+				new PermissionAuthorizationContributor(registry, List.of(nullResult)).evaluate(request).reasonCodes());
 		PermissionGrantSource nullElement = candidate -> Arrays.asList((Permission) null);
 		assertEquals(List.of(PermissionReasonCodes.PERMISSION_SOURCE_FAILED),
-				new PermissionAuthorizationContributor(registry, List.of(nullElement)).evaluate(request)
-					.reasonCodes());
+				new PermissionAuthorizationContributor(registry, List.of(nullElement)).evaluate(request).reasonCodes());
 
 		PermissionRegistry failingRegistry = new PermissionRegistry() {
 			@Override
@@ -353,16 +328,14 @@ class PermissionAuthorizationContributorTest {
 				List.of(candidate -> Set.of(REPORT_READ)))
 			.evaluate(request);
 		assertTrue(evaluationFailure.isDenied());
-		assertEquals(List.of(PermissionReasonCodes.PERMISSION_EVALUATION_FAILED),
-				evaluationFailure.reasonCodes());
+		assertEquals(List.of(PermissionReasonCodes.PERMISSION_EVALUATION_FAILED), evaluationFailure.reasonCodes());
 
 		assertThrows(NullPointerException.class, () -> new PermissionAuthorizationContributor(null));
 		assertThrows(NullPointerException.class,
 				() -> new PermissionAuthorizationContributor(registry, (Collection<PermissionGrantSource>) null));
 		assertThrows(NullPointerException.class,
 				() -> new PermissionAuthorizationContributor(registry, List.of((PermissionGrantSource) null)));
-		assertThrows(NullPointerException.class,
-				() -> new PermissionAuthorizationContributor(registry).evaluate(null));
+		assertThrows(NullPointerException.class, () -> new PermissionAuthorizationContributor(registry).evaluate(null));
 	}
 
 }

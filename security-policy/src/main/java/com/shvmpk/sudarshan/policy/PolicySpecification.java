@@ -13,11 +13,12 @@ import com.shvmpk.sudarshan.core.policy.PolicyDefinition;
 /**
  * Immutable, validated structured policy specification.
  *
- * <p>The specification is stored in {@code PolicyDefinition.specification}
- * under a single {@code rules} list. Unknown fields, invalid selector types,
- * malformed conditions, and empty specifications are rejected so malformed
- * policies are refused at creation/update time and fail closed if encountered
- * from custom storage.</p>
+ * <p>
+ * The specification is stored in {@code PolicyDefinition.specification} under a single
+ * {@code rules} list. Unknown fields, invalid selector types, malformed conditions, and
+ * empty specifications are rejected so malformed policies are refused at creation/update
+ * time and fail closed if encountered from custom storage.
+ * </p>
  */
 public final class PolicySpecification {
 
@@ -33,7 +34,6 @@ public final class PolicySpecification {
 
 	/**
 	 * Parses and validates a policy specification map.
-	 *
 	 * @param specification immutable policy specification map
 	 * @return validated specification
 	 * @throws PolicyValidationException when the specification is malformed
@@ -63,7 +63,6 @@ public final class PolicySpecification {
 
 	/**
 	 * Parses and validates the specification of a policy definition.
-	 *
 	 * @param definition policy definition
 	 * @return validated specification
 	 * @throws PolicyValidationException when the specification is malformed
@@ -75,7 +74,6 @@ public final class PolicySpecification {
 
 	/**
 	 * Creates a validated specification from rules.
-	 *
 	 * @param rules policy rules
 	 * @return validated specification
 	 * @throws PolicyValidationException when rules are empty or invalid
@@ -99,7 +97,6 @@ public final class PolicySpecification {
 
 	/**
 	 * Returns the immutable rules in this specification.
-	 *
 	 * @return policy rules
 	 */
 	public List<PolicyRule> rules() {
@@ -107,9 +104,7 @@ public final class PolicySpecification {
 	}
 
 	/**
-	 * Encodes this specification as an immutable map suitable for a policy
-	 * definition.
-	 *
+	 * Encodes this specification as an immutable map suitable for a policy definition.
 	 * @return immutable specification map
 	 */
 	public Map<String, Object> toMap() {

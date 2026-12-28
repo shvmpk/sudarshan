@@ -15,18 +15,20 @@ import com.shvmpk.sudarshan.core.authorization.Permission;
 import com.shvmpk.sudarshan.core.internal.ImmutableData;
 
 /**
- * Immutable policy rule matching resource, action, permission, role, group,
- * and attribute condition criteria.
+ * Immutable policy rule matching resource, action, permission, role, group, and attribute
+ * condition criteria.
  *
- * <p>All configured criteria must match. Role and group mappings constrain the
- * authenticated principal to at least one listed role or group when present;
- * both constraints apply together when both are present. Conditions must all
- * evaluate to true against trusted attribute context.</p>
+ * <p>
+ * All configured criteria must match. Role and group mappings constrain the authenticated
+ * principal to at least one listed role or group when present; both constraints apply
+ * together when both are present. Conditions must all evaluate to true against trusted
+ * attribute context.
+ * </p>
  */
 public final class PolicyRule {
 
-	private static final Set<String> ALLOWED_FIELDS = Set.of("resourceType", "resourceId", "action",
-			"permission", "roles", "groups", "conditions");
+	private static final Set<String> ALLOWED_FIELDS = Set.of("resourceType", "resourceId", "action", "permission",
+			"roles", "groups", "conditions");
 
 	private final String resourceType;
 
@@ -220,8 +222,7 @@ public final class PolicyRule {
 		}
 		List<PolicyAttributeCondition> conditions = new ArrayList<>(list.size());
 		for (int index = 0; index < list.size(); index++) {
-			conditions.add(PolicyAttributeCondition.fromMap(list.get(index),
-					field + ".conditions[" + index + "]"));
+			conditions.add(PolicyAttributeCondition.fromMap(list.get(index), field + ".conditions[" + index + "]"));
 		}
 		return conditions;
 	}
@@ -234,30 +235,23 @@ public final class PolicyRule {
 		if (!(other instanceof PolicyRule that)) {
 			return false;
 		}
-		return Objects.equals(this.resourceType, that.resourceType)
-				&& Objects.equals(this.resourceId, that.resourceId)
-				&& Objects.equals(this.action, that.action)
-				&& Objects.equals(this.permission, that.permission)
-				&& this.roles.equals(that.roles)
-				&& this.groups.equals(that.groups)
+		return Objects.equals(this.resourceType, that.resourceType) && Objects.equals(this.resourceId, that.resourceId)
+				&& Objects.equals(this.action, that.action) && Objects.equals(this.permission, that.permission)
+				&& this.roles.equals(that.roles) && this.groups.equals(that.groups)
 				&& this.conditions.equals(that.conditions);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(this.resourceType, this.resourceId, this.action, this.permission, this.roles,
-				this.groups, this.conditions);
+		return Objects.hash(this.resourceType, this.resourceId, this.action, this.permission, this.roles, this.groups,
+				this.conditions);
 	}
 
 	@Override
 	public String toString() {
-		return "PolicyRule[resourceType=" + (this.resourceType != null)
-				+ ", resourceId=" + (this.resourceId != null)
-				+ ", action=" + (this.action != null)
-				+ ", permission=" + (this.permission != null)
-				+ ", roles=" + this.roles.size()
-				+ ", groups=" + this.groups.size()
-				+ ", conditions=" + this.conditions.size() + "]";
+		return "PolicyRule[resourceType=" + (this.resourceType != null) + ", resourceId=" + (this.resourceId != null)
+				+ ", action=" + (this.action != null) + ", permission=" + (this.permission != null) + ", roles="
+				+ this.roles.size() + ", groups=" + this.groups.size() + ", conditions=" + this.conditions.size() + "]";
 	}
 
 	private static PolicyValidationException invalid(String message) {

@@ -32,10 +32,9 @@ import com.shvmpk.sudarshan.autoconfigure.config.TracingProperties;
  * All typed Sudarshan configuration bound before conditional beans are created.
  */
 public record BoundSudarshanConfiguration(SudarshanSecurityProperties root, ProviderProperties provider,
-		KeycloakProperties keycloak, KeycloakAdminProperties keycloakAdmin, JwtProperties jwt,
-		OAuth2Properties oauth2, OidcProperties oidc, SsoProperties sso, FederationProperties federation,
-		CorsProperties cors, ApiProperties api, OpenApiProperties openApi,
-		AuthorizationProperties authorization, RbacProperties rbac, GroupsProperties groups,
+		KeycloakProperties keycloak, KeycloakAdminProperties keycloakAdmin, JwtProperties jwt, OAuth2Properties oauth2,
+		OidcProperties oidc, SsoProperties sso, FederationProperties federation, CorsProperties cors, ApiProperties api,
+		OpenApiProperties openApi, AuthorizationProperties authorization, RbacProperties rbac, GroupsProperties groups,
 		PermissionsProperties permissions, AnnotationsProperties annotations, AbacProperties abac,
 		IdentityManagementProperties identityManagement, AuditProperties audit, MetricsProperties metrics,
 		TracingProperties tracing, MfaProperties mfa, PolicyProperties policy, MultitenancyProperties multitenancy,

@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class PermissionsProperties {
 
 	/**
-	 * Enables application-defined permissions and role/group mappings. Disabled
-	 * by default and requires {@code enterprise.security.authorization.enabled=true}.
+	 * Enables application-defined permissions and role/group mappings. Disabled by
+	 * default and requires {@code enterprise.security.authorization.enabled=true}.
 	 */
 	private boolean enabled = false;
 
@@ -27,4 +27,5 @@ public class PermissionsProperties {
 	public String toString() {
 		return "PermissionsProperties[enabled=" + enabled + "]";
 	}
+
 }

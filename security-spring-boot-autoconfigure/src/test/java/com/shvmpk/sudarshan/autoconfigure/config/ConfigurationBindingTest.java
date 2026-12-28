@@ -81,8 +81,7 @@ class ConfigurationBindingTest {
 			assertEquals(com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode.STATELESS_BEARER,
 					api.getCsrfMode());
 
-			assertFalse(context.getBean(OpenApiProperties.class).isEnabled(),
-					"OpenAPI must be disabled by default");
+			assertFalse(context.getBean(OpenApiProperties.class).isEnabled(), "OpenAPI must be disabled by default");
 
 			assertFalse(context.getBean(AuthorizationProperties.class).isEnabled());
 			assertFalse(context.getBean(RbacProperties.class).isEnabled());
@@ -138,8 +137,7 @@ class ConfigurationBindingTest {
 			SudarshanSecurityProperties root = context.getBean(SudarshanSecurityProperties.class);
 			assertTrue(root.isEnabled());
 			assertEquals(SudarshanSecurityProperties.Preset.ADVANCED, root.getPreset());
-			assertEquals(ProviderProperties.ProviderType.KEYCLOAK,
-					context.getBean(ProviderProperties.class).getType());
+			assertEquals(ProviderProperties.ProviderType.KEYCLOAK, context.getBean(ProviderProperties.class).getType());
 
 			KeycloakProperties keycloak = context.getBean(KeycloakProperties.class);
 			assertEquals("https://keycloak.example.test", keycloak.getServerUrl());
@@ -184,8 +182,7 @@ class ConfigurationBindingTest {
 
 			ApiProperties api = context.getBean(ApiProperties.class);
 			assertEquals(java.util.List.of("/public/health"), api.getPublicPaths());
-			assertEquals(com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode.COOKIE_SESSION,
-					api.getCsrfMode());
+			assertEquals(com.shvmpk.sudarshan.authentication.web.CsrfProtectionMode.COOKIE_SESSION, api.getCsrfMode());
 			assertTrue(context.getBean(OpenApiProperties.class).isEnabled());
 
 			assertTrue(context.getBean(AuthorizationProperties.class).isEnabled());
@@ -232,18 +229,15 @@ class ConfigurationBindingTest {
 
 	@Test
 	void placeholdersResolveFromExternalSecretManagerPropertySource() {
-		Map<String, Object> externalSecrets = Map.of(
-				"SECRET_KEYCLOAK_SERVER_URL", "https://secret-keycloak.example.test",
-				"SECRET_REALM", "secret-realm",
-				"SECRET_ADMIN_CLIENT_SECRET", "secret-manager-admin-secret",
-				"SECRET_REDIS_PASSWORD", "secret-manager-redis-password");
+		Map<String, Object> externalSecrets = Map.of("SECRET_KEYCLOAK_SERVER_URL",
+				"https://secret-keycloak.example.test", "SECRET_REALM", "secret-realm", "SECRET_ADMIN_CLIENT_SECRET",
+				"secret-manager-admin-secret", "SECRET_REDIS_PASSWORD", "secret-manager-redis-password");
 
 		this.contextRunner
 			.withInitializer(context -> context.getEnvironment()
 				.getPropertySources()
 				.addFirst(new MapPropertySource("externalSecretManager", externalSecrets)))
-			.withPropertyValues(
-					"enterprise.security.keycloak.server-url=${SECRET_KEYCLOAK_SERVER_URL}",
+			.withPropertyValues("enterprise.security.keycloak.server-url=${SECRET_KEYCLOAK_SERVER_URL}",
 					"enterprise.security.keycloak.realm=${SECRET_REALM}",
 					"enterprise.security.keycloak.admin.client-secret=${SECRET_ADMIN_CLIENT_SECRET}",
 					"enterprise.security.integrations.redis.password=${SECRET_REDIS_PASSWORD}")
@@ -280,9 +274,8 @@ class ConfigurationBindingTest {
 
 		StandardEnvironment environment = new StandardEnvironment();
 		environment.getPropertySources()
-			.replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
-					new SystemEnvironmentPropertySource(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME,
-							environmentVariables));
+			.replace(StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, new SystemEnvironmentPropertySource(
+					StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, environmentVariables));
 		ConfigurationPropertySources.attach(environment);
 		Binder binder = Binder.get(environment);
 
@@ -323,8 +316,7 @@ class ConfigurationBindingTest {
 	private static int countDocumentedPropertyKeys(Map<String, Object> values) {
 		return values.keySet()
 			.stream()
-			.map(key -> key.startsWith("enterprise.security.keycloak.clients[")
-					? "enterprise.security.keycloak.clients"
+			.map(key -> key.startsWith("enterprise.security.keycloak.clients[") ? "enterprise.security.keycloak.clients"
 					: key.replaceAll("\\[\\d+\\]$", ""))
 			.collect(java.util.stream.Collectors.toSet())
 			.size();

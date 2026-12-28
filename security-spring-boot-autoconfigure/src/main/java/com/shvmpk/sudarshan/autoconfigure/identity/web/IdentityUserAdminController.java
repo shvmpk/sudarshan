@@ -40,9 +40,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <p>Registered by conditional auto-configuration. The matching class-level
- * conditions keep component scans from creating the controller while identity
- * management is disabled or outside a servlet web application.</p>
+ * <p>
+ * Registered by conditional auto-configuration. The matching class-level conditions keep
+ * component scans from creating the controller while identity management is disabled or
+ * outside a servlet web application.
+ * </p>
  *
  * Secured administrative APIs for identity-provider user operations.
  */
@@ -65,9 +67,8 @@ public class IdentityUserAdminController {
 	public IdentityUserResponse registerUser(Authentication authentication, HttpServletRequest request,
 			@Valid @RequestBody RegisterUserPayload payload) {
 		return this.executor.executeWithResultTarget(IdentityAdministrationOperation.USER_REGISTER, authentication,
-				request, user -> user == null ? null : user.id(),
-				() -> IdentityUserResponse.from(this.executor.client()
-					.registerUser(IdentityPayloadMapper.toRegistrationRequest(payload))));
+				request, user -> user == null ? null : user.id(), () -> IdentityUserResponse
+					.from(this.executor.client().registerUser(IdentityPayloadMapper.toRegistrationRequest(payload))));
 	}
 
 	@PostMapping("/{userId}/invite")
@@ -75,8 +76,7 @@ public class IdentityUserAdminController {
 	public void inviteUser(@PathVariable String userId, Authentication authentication, HttpServletRequest request,
 			@Valid @RequestBody InviteUserPayload payload) {
 		this.executor.executeVoid(IdentityAdministrationOperation.USER_INVITE, authentication, request, userId,
-				() -> this.executor.client()
-					.inviteUser(userId, IdentityPayloadMapper.toInviteRequest(payload)));
+				() -> this.executor.client().inviteUser(userId, IdentityPayloadMapper.toInviteRequest(payload)));
 	}
 
 	@GetMapping("/{userId}")
@@ -102,31 +102,30 @@ public class IdentityUserAdminController {
 	public List<IdentityUserResponse> searchUsers(Authentication authentication, HttpServletRequest request,
 			@RequestParam(required = false) String username, @RequestParam(required = false) String email,
 			@RequestParam(required = false) String search, @RequestParam(required = false) Boolean enabled,
-			@RequestParam(defaultValue = "false") boolean exact,
-			@RequestParam(defaultValue = "0") int first,
+			@RequestParam(defaultValue = "false") boolean exact, @RequestParam(defaultValue = "0") int first,
 			@RequestParam(defaultValue = "100") int max) {
-		return this.executor.execute(IdentityAdministrationOperation.USER_SEARCH, authentication, request, null,
-				() -> this.executor.client()
-					.searchUsers(IdentityPayloadMapper.toSearchQuery(username, email, search, enabled, exact, first,
-							max))
-					.stream()
-					.map(IdentityUserResponse::from)
-					.toList());
+		return this.executor
+			.execute(IdentityAdministrationOperation.USER_SEARCH, authentication, request, null, () -> this.executor
+				.client()
+				.searchUsers(IdentityPayloadMapper.toSearchQuery(username, email, search, enabled, exact, first, max))
+				.stream()
+				.map(IdentityUserResponse::from)
+				.toList());
 	}
 
 	@GetMapping("/{userId}/profile")
 	public UserProfileResponse getUserProfile(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request) {
-		return this.executor.execute(IdentityAdministrationOperation.USER_PROFILE_READ, authentication, request,
-				userId, () -> UserProfileResponse.from(this.executor.client().getUserProfile(userId)));
+		return this.executor.execute(IdentityAdministrationOperation.USER_PROFILE_READ, authentication, request, userId,
+				() -> UserProfileResponse.from(this.executor.client().getUserProfile(userId)));
 	}
 
 	@PutMapping("/{userId}/profile")
 	public UserProfileResponse updateUserProfile(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request, @Valid @RequestBody UserProfilePayload payload) {
 		return this.executor.execute(IdentityAdministrationOperation.USER_PROFILE_UPDATE, authentication, request,
-				userId, () -> UserProfileResponse.from(this.executor.client()
-					.updateUserProfile(userId, IdentityPayloadMapper.toProfile(payload))));
+				userId, () -> UserProfileResponse
+					.from(this.executor.client().updateUserProfile(userId, IdentityPayloadMapper.toProfile(payload))));
 	}
 
 	@PostMapping("/{userId}/activate")
@@ -138,8 +137,7 @@ public class IdentityUserAdminController {
 
 	@PostMapping("/{userId}/deactivate")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void deactivateUser(@PathVariable String userId, Authentication authentication,
-			HttpServletRequest request) {
+	public void deactivateUser(@PathVariable String userId, Authentication authentication, HttpServletRequest request) {
 		this.executor.executeVoid(IdentityAdministrationOperation.USER_DEACTIVATE, authentication, request, userId,
 				() -> this.executor.client().deactivateUser(userId));
 	}
@@ -147,8 +145,8 @@ public class IdentityUserAdminController {
 	@GetMapping("/{userId}/status")
 	public AccountStatusResponse getAccountStatus(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request) {
-		return this.executor.execute(IdentityAdministrationOperation.USER_STATUS_READ, authentication, request,
-				userId, () -> AccountStatusResponse.from(this.executor.client().getAccountStatus(userId)));
+		return this.executor.execute(IdentityAdministrationOperation.USER_STATUS_READ, authentication, request, userId,
+				() -> AccountStatusResponse.from(this.executor.client().getAccountStatus(userId)));
 	}
 
 	@GetMapping("/{userId}/metadata")
@@ -162,19 +160,15 @@ public class IdentityUserAdminController {
 	public UserMetadataResponse updateUserMetadata(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request, @Valid @RequestBody UserMetadataPayload payload) {
 		return this.executor.execute(IdentityAdministrationOperation.USER_METADATA_UPDATE, authentication, request,
-				userId, () -> UserMetadataResponse.from(this.executor.client()
-					.updateUserMetadata(userId, IdentityPayloadMapper.toMetadata(payload))));
+				userId, () -> UserMetadataResponse.from(
+						this.executor.client().updateUserMetadata(userId, IdentityPayloadMapper.toMetadata(payload))));
 	}
 
 	@GetMapping("/{userId}/roles")
 	public List<IdentityRoleResponse> getUserRoles(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request) {
-		return this.executor.execute(IdentityAdministrationOperation.USER_ROLES_READ, authentication, request,
-				userId, () -> this.executor.client()
-					.getUserRoles(userId)
-					.stream()
-					.map(IdentityRoleResponse::from)
-					.toList());
+		return this.executor.execute(IdentityAdministrationOperation.USER_ROLES_READ, authentication, request, userId,
+				() -> this.executor.client().getUserRoles(userId).stream().map(IdentityRoleResponse::from).toList());
 	}
 
 	@PutMapping("/{userId}/roles/realm/{roleName}")
@@ -212,12 +206,8 @@ public class IdentityUserAdminController {
 	@GetMapping("/{userId}/groups")
 	public List<IdentityGroupResponse> getUserGroups(@PathVariable String userId, Authentication authentication,
 			HttpServletRequest request) {
-		return this.executor.execute(IdentityAdministrationOperation.USER_GROUPS_READ, authentication, request,
-				userId, () -> this.executor.client()
-					.getUserGroups(userId)
-					.stream()
-					.map(IdentityGroupResponse::from)
-					.toList());
+		return this.executor.execute(IdentityAdministrationOperation.USER_GROUPS_READ, authentication, request, userId,
+				() -> this.executor.client().getUserGroups(userId).stream().map(IdentityGroupResponse::from).toList());
 	}
 
 	@PutMapping("/{userId}/groups/{groupId}")
@@ -239,10 +229,9 @@ public class IdentityUserAdminController {
 	@PutMapping("/sync")
 	public IdentityUserResponse syncUser(Authentication authentication, HttpServletRequest request,
 			@Valid @RequestBody SyncUserPayload payload) {
-		return this.executor.executeWithResultTarget(IdentityAdministrationOperation.USER_SYNC, authentication,
-				request, user -> user == null ? null : user.id(),
-				() -> IdentityUserResponse.from(this.executor.client()
-					.syncUser(IdentityPayloadMapper.toSyncRequest(payload))));
+		return this.executor.executeWithResultTarget(IdentityAdministrationOperation.USER_SYNC, authentication, request,
+				user -> user == null ? null : user.id(), () -> IdentityUserResponse
+					.from(this.executor.client().syncUser(IdentityPayloadMapper.toSyncRequest(payload))));
 	}
 
 	@DeleteMapping("/{userId}")

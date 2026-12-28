@@ -5,10 +5,11 @@ import java.util.List;
 /**
  * Generic framework context attributes registered by default.
  *
- * <p>These definitions only expose generic identity, tenant, group, resource,
- * request, ownership, and clock facts. Department, designation, organization,
- * and custom mappings are registered by applications under their own names and
- * source keys.</p>
+ * <p>
+ * These definitions only expose generic identity, tenant, group, resource, request,
+ * ownership, and clock facts. Department, designation, organization, and custom mappings
+ * are registered by applications under their own names and source keys.
+ * </p>
  */
 public final class AbacBuiltInAttributes {
 
@@ -64,40 +65,34 @@ public final class AbacBuiltInAttributes {
 	public static final String TIME_NOW = "time.now";
 
 	private static final List<AbacAttributeDefinition> DEFINITIONS = List.of(
-			AbacAttributeDefinition.mapping(USER_SUBJECT, AbacAttributeCategory.USER, AbacValueType.STRING,
-					"subject"),
-			AbacAttributeDefinition.mapping(USER_ISSUER, AbacAttributeCategory.USER, AbacValueType.STRING,
-					"issuer"),
+			AbacAttributeDefinition.mapping(USER_SUBJECT, AbacAttributeCategory.USER, AbacValueType.STRING, "subject"),
+			AbacAttributeDefinition.mapping(USER_ISSUER, AbacAttributeCategory.USER, AbacValueType.STRING, "issuer"),
 			AbacAttributeDefinition.mapping(USER_CLIENT_ID, AbacAttributeCategory.USER, AbacValueType.STRING,
 					"clientId"),
-			AbacAttributeDefinition.mapping(USER_ROLES, AbacAttributeCategory.USER, AbacValueType.STRING_SET,
-					"roles"),
+			AbacAttributeDefinition.mapping(USER_ROLES, AbacAttributeCategory.USER, AbacValueType.STRING_SET, "roles"),
 			AbacAttributeDefinition.mapping(USER_GROUPS, AbacAttributeCategory.USER, AbacValueType.STRING_SET,
 					"groups"),
-			AbacAttributeDefinition.mapping(USER_DEPARTMENT, AbacAttributeCategory.DEPARTMENT,
-					AbacValueType.STRING, "department"),
-			AbacAttributeDefinition.mapping(USER_DESIGNATION, AbacAttributeCategory.DESIGNATION,
-					AbacValueType.STRING, "designation"),
-			AbacAttributeDefinition.mapping(USER_ORGANIZATION, AbacAttributeCategory.ORGANIZATION,
-					AbacValueType.STRING, "organization"),
-			AbacAttributeDefinition.mapping(TENANT_ID, AbacAttributeCategory.TENANT, AbacValueType.STRING,
-					"id"),
-			AbacAttributeDefinition.mapping(GROUP_MEMBERSHIPS, AbacAttributeCategory.GROUP,
-					AbacValueType.STRING_SET, "memberships"),
+			AbacAttributeDefinition.mapping(USER_DEPARTMENT, AbacAttributeCategory.DEPARTMENT, AbacValueType.STRING,
+					"department"),
+			AbacAttributeDefinition.mapping(USER_DESIGNATION, AbacAttributeCategory.DESIGNATION, AbacValueType.STRING,
+					"designation"),
+			AbacAttributeDefinition.mapping(USER_ORGANIZATION, AbacAttributeCategory.ORGANIZATION, AbacValueType.STRING,
+					"organization"),
+			AbacAttributeDefinition.mapping(TENANT_ID, AbacAttributeCategory.TENANT, AbacValueType.STRING, "id"),
+			AbacAttributeDefinition.mapping(GROUP_MEMBERSHIPS, AbacAttributeCategory.GROUP, AbacValueType.STRING_SET,
+					"memberships"),
 			AbacAttributeDefinition.mapping(RESOURCE_TYPE, AbacAttributeCategory.RESOURCE, AbacValueType.STRING,
 					"type"),
-			AbacAttributeDefinition.mapping(RESOURCE_ID, AbacAttributeCategory.RESOURCE, AbacValueType.STRING,
-					"id"),
-			AbacAttributeDefinition.mapping(OWNERSHIP_OWNED, AbacAttributeCategory.OWNERSHIP,
-					AbacValueType.BOOLEAN, "owned"),
-			AbacAttributeDefinition.mapping(REQUEST_ACTION, AbacAttributeCategory.REQUEST,
-					AbacValueType.STRING, "action"),
-			AbacAttributeDefinition.mapping(REQUEST_APPLICATION_ID, AbacAttributeCategory.REQUEST,
-					AbacValueType.STRING, "applicationId"),
-			AbacAttributeDefinition.mapping(REQUEST_CORRELATION_ID, AbacAttributeCategory.REQUEST,
-					AbacValueType.STRING, "correlationId"),
-			AbacAttributeDefinition.mapping(TIME_NOW, AbacAttributeCategory.TIME, AbacValueType.INSTANT,
-					"now"));
+			AbacAttributeDefinition.mapping(RESOURCE_ID, AbacAttributeCategory.RESOURCE, AbacValueType.STRING, "id"),
+			AbacAttributeDefinition.mapping(OWNERSHIP_OWNED, AbacAttributeCategory.OWNERSHIP, AbacValueType.BOOLEAN,
+					"owned"),
+			AbacAttributeDefinition.mapping(REQUEST_ACTION, AbacAttributeCategory.REQUEST, AbacValueType.STRING,
+					"action"),
+			AbacAttributeDefinition.mapping(REQUEST_APPLICATION_ID, AbacAttributeCategory.REQUEST, AbacValueType.STRING,
+					"applicationId"),
+			AbacAttributeDefinition.mapping(REQUEST_CORRELATION_ID, AbacAttributeCategory.REQUEST, AbacValueType.STRING,
+					"correlationId"),
+			AbacAttributeDefinition.mapping(TIME_NOW, AbacAttributeCategory.TIME, AbacValueType.INSTANT, "now"));
 
 	private AbacBuiltInAttributes() {
 	}

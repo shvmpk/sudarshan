@@ -1,0 +1,69 @@
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+  external_labels:
+    platform: sudarshan
+
+scrape_configs:
+  - job_name: sudarshan-sample-app
+    metrics_path: /actuator/prometheus
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/bearer_token
+    static_configs:
+      - targets:
+          - sample-app:8080
+        labels:
+          service: sample-app
+          component: security-framework
+
+  - job_name: keycloak
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - keycloak:9000
+        labels:
+          service: keycloak
+          component: identity-provider
+
+  - job_name: opa
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - opa:8181
+        labels:
+          service: opa
+          component: policy-engine
+
+  - job_name: prometheus
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - 127.0.0.1:9090
+        labels:
+          service: prometheus
+          component: observability
+
+  - job_name: grafana
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - grafana:3000
+        labels:
+          service: grafana
+          component: observability
+
+  # Optional exporters (uncomment when deploying postgres_exporter / redis_exporter sidecars):
+  # - job_name: postgres
+  #   static_configs:
+  #     - targets: ["postgres-exporter:9187"]
+  #       labels:
+  #         service: postgres
+  #         component: database
+  #
+  # - job_name: redis
+  #   static_configs:
+  #     - targets: ["redis-exporter:9121"]
+  #       labels:
+  #         service: redis
+  #         component: cache

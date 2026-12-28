@@ -18,8 +18,7 @@ class GroupEndpointAuthorizationCustomizerTest {
 
 	@Test
 	void validatesConstructorArgumentsCopiesRulesAndUsesFrameworkOrder() {
-		List<EndpointGroupRule> rules = new java.util.ArrayList<>(List.of(EndpointGroupRule
-			.builder("/api/finance/**")
+		List<EndpointGroupRule> rules = new java.util.ArrayList<>(List.of(EndpointGroupRule.builder("/api/finance/**")
 			.method("GET")
 			.requiredGroup(GroupRequirement.group("FINANCE"))
 			.build()));
@@ -29,10 +28,8 @@ class GroupEndpointAuthorizationCustomizerTest {
 		rules.clear();
 		assertEquals(1, customizer.getOrder());
 		assertThrows(NullPointerException.class, () -> customizer.customize(null));
-		assertThrows(NullPointerException.class,
-				() -> new GroupEndpointAuthorizationCustomizer(null, List.of()));
-		assertThrows(NullPointerException.class,
-				() -> new GroupEndpointAuthorizationCustomizer(ALLOW_ALL, null));
+		assertThrows(NullPointerException.class, () -> new GroupEndpointAuthorizationCustomizer(null, List.of()));
+		assertThrows(NullPointerException.class, () -> new GroupEndpointAuthorizationCustomizer(ALLOW_ALL, null));
 		assertThrows(NullPointerException.class, () -> new GroupEndpointAuthorizationCustomizer(ALLOW_ALL,
 				java.util.Arrays.asList((EndpointGroupRule) null)));
 	}

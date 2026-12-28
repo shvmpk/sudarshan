@@ -53,8 +53,7 @@ class SafeErrorTest {
 		assertEquals(SecurityErrorCode.INVALID_TOKEN, exception.errorCode());
 		assertEquals(401, exception.errorCode().httpStatus());
 
-		assertThrows(IllegalArgumentException.class,
-				() -> new AuthenticationException(SecurityErrorCode.FORBIDDEN));
+		assertThrows(IllegalArgumentException.class, () -> new AuthenticationException(SecurityErrorCode.FORBIDDEN));
 		assertThrows(IllegalArgumentException.class, () -> new AuthenticationException(null));
 	}
 
@@ -67,8 +66,7 @@ class SafeErrorTest {
 		assertEquals(403, exception.errorCode().httpStatus());
 		assertFalse(exception.getMessage().contains("policy engine"));
 
-		assertThrows(IllegalArgumentException.class,
-				() -> new AuthorizationException(SecurityErrorCode.INVALID_TOKEN));
+		assertThrows(IllegalArgumentException.class, () -> new AuthorizationException(SecurityErrorCode.INVALID_TOKEN));
 		assertThrows(IllegalArgumentException.class, () -> new AuthorizationException(null));
 	}
 
@@ -76,4 +74,5 @@ class SafeErrorTest {
 	void rejectsNullErrorCodeForBaseException() {
 		assertThrows(NullPointerException.class, () -> new SudarshanException(null));
 	}
+
 }

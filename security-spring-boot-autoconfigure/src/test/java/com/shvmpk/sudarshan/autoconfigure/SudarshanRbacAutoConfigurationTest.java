@@ -41,8 +41,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional RBAC bean registration, trusted role-source
- * combination, Keycloak provenance wiring, and application overrides.
+ * Verifies conditional RBAC bean registration, trusted role-source combination, Keycloak
+ * provenance wiring, and application overrides.
  */
 class SudarshanRbacAutoConfigurationTest {
 
@@ -69,21 +69,19 @@ class SudarshanRbacAutoConfigurationTest {
 
 	@Test
 	void enabledRbacRegistersSupportedBeansAndConfiguredClientProvenance() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
+		this.contextRunner.withPropertyValues("enterprise.security.authorization.enabled=true",
 				"enterprise.security.authorization.rbac.enabled=true",
 				"enterprise.security.keycloak.clients[0].realm=partner-realm",
 				"enterprise.security.keycloak.clients[0].client-id=partner-api",
 				"enterprise.security.keycloak.clients[0].issuer-uri=https://keycloak.example.test/realms/partner-realm")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertInstanceOf(DefaultRoleMappingRegistry.class,
-						context.getBean(RoleMappingRegistry.class));
+				assertInstanceOf(DefaultRoleMappingRegistry.class, context.getBean(RoleMappingRegistry.class));
 				RbacAuthorizationContributor contributor = context.getBean(RbacAuthorizationContributor.class);
 				assertInstanceOf(RoleAuthorizationGuard.class, context.getBean(RoleAuthorizationGuard.class));
 				KeycloakRoleGrantExtractor extractor = context.getBean(KeycloakRoleGrantExtractor.class);
-				RbacEndpointAuthorizationCustomizer customizer = context.getBean(
-						RbacEndpointAuthorizationCustomizer.class);
+				RbacEndpointAuthorizationCustomizer customizer = context
+					.getBean(RbacEndpointAuthorizationCustomizer.class);
 				assertEquals(0, customizer.getOrder());
 
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
@@ -98,20 +96,21 @@ class SudarshanRbacAutoConfigurationTest {
 				Jwt jwt = Jwt.withTokenValue("token")
 					.header("alg", "RS256")
 					.subject("alice")
-					.claim("resource_access", Map.of(
-							"customer-api", Map.of("roles", List.of("CUSTOMER_ADMIN")),
-							"partner-api", Map.of("roles", List.of("PARTNER_READER"))))
+					.claim("resource_access",
+							Map.of("customer-api", Map.of("roles", List.of("CUSTOMER_ADMIN")), "partner-api",
+									Map.of("roles", List.of("PARTNER_READER"))))
 					.build();
-				assertEquals(Set.of(RoleGrant.client("customer-api", "CUSTOMER_ADMIN"),
-						RoleGrant.client("partner-api", "PARTNER_READER"), RoleGrant.configured("UNMAPPED")),
+				assertEquals(
+						Set.of(RoleGrant.client("customer-api", "CUSTOMER_ADMIN"),
+								RoleGrant.client("partner-api", "PARTNER_READER"), RoleGrant.configured("UNMAPPED")),
 						extractor.resolve(principal, jwt));
 
 				RoleMappingRegistry registry = context.getBean(RoleMappingRegistry.class);
 				registry.addHierarchy(Role.configured("CUSTOMER_ADMIN"), Role.configured("CUSTOMER_VIEWER"));
 				registry.mapPermission(Role.configured("CUSTOMER_VIEWER"), Permission.of("REPORT_READ"));
-				AuthorizationDecision decision = coordinator.authorize(AuthorizationRequest.builder(
-						AuthenticationContext.builder("consumer").role("CUSTOMER_ADMIN").build(),
-						Resource.of("report"), Action.of("READ"))
+				AuthorizationDecision decision = coordinator.authorize(AuthorizationRequest
+					.builder(AuthenticationContext.builder("consumer").role("CUSTOMER_ADMIN").build(),
+							Resource.of("report"), Action.of("READ"))
 					.requiredPermission(Permission.of("REPORT_READ"))
 					.build());
 				assertTrue(decision.isAllowed());
@@ -120,9 +119,9 @@ class SudarshanRbacAutoConfigurationTest {
 
 	@Test
 	void configuredRoleGrantSourcesAreCombinedWithDefaultSource() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.rbac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.rbac.enabled=true")
 			.withUserConfiguration(CustomRoleGrantSourceConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -130,8 +129,8 @@ class SudarshanRbacAutoConfigurationTest {
 				registry.mapPermission(Role.client("customer-api", "AUDITOR"), Permission.of("AUDIT_READ"));
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
-				AuthorizationDecision decision = coordinator.authorize(AuthorizationRequest.builder(
-						AuthenticationContext.of("service-1"), Resource.of("audit"), Action.of("READ"))
+				AuthorizationDecision decision = coordinator.authorize(AuthorizationRequest
+					.builder(AuthenticationContext.of("service-1"), Resource.of("audit"), Action.of("READ"))
 					.requiredPermission(Permission.of("AUDIT_READ"))
 					.build());
 				assertTrue(decision.isAllowed());
@@ -140,14 +139,13 @@ class SudarshanRbacAutoConfigurationTest {
 
 	@Test
 	void applicationBeansReplaceFrameworkRbacDefaults() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.rbac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.rbac.enabled=true")
 			.withUserConfiguration(CustomRbacBeansConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
-				assertSame(context.getBean("customRoleMappingRegistry"),
-						context.getBean(RoleMappingRegistry.class));
+				assertSame(context.getBean("customRoleMappingRegistry"), context.getBean(RoleMappingRegistry.class));
 				assertSame(context.getBean("customRbacAuthorizationContributor"),
 						context.getBean(RbacAuthorizationContributor.class));
 				assertSame(context.getBean("customRoleAuthorizationGuard"),
@@ -165,16 +163,15 @@ class SudarshanRbacAutoConfigurationTest {
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@Configuration(proxyBeanMethods = false)

@@ -131,10 +131,11 @@ class SudarshanErrorHandlingAutoConfigurationTest {
 						"/auto/validate", "auto-corr-400", "raw validation detail");
 				assertNull(MDC.get(CorrelationId.MDC_KEY));
 
-				MvcResult bodyValidation = mockMvc.perform(post("/auto/validate-body")
-					.contentType(MediaType.APPLICATION_JSON)
-					.content("{\"name\":\"\"}")
-					.header(CorrelationIdContext.HEADER_NAME, "auto-corr-body-400")).andReturn();
+				MvcResult bodyValidation = mockMvc
+					.perform(post("/auto/validate-body").contentType(MediaType.APPLICATION_JSON)
+						.content("{\"name\":\"\"}")
+						.header(CorrelationIdContext.HEADER_NAME, "auto-corr-body-400"))
+					.andReturn();
 				assertErrorResponse(bodyValidation.getResponse(), 400, SecurityErrorCode.VALIDATION_FAILED,
 						"/auto/validate-body", "auto-corr-body-400", "raw body secret", "name");
 
@@ -214,6 +215,7 @@ class SudarshanErrorHandlingAutoConfigurationTest {
 	@Configuration(proxyBeanMethods = false)
 	@Import(TestErrorController.class)
 	static class TestWebConfiguration {
+
 	}
 
 	@RestController
@@ -238,8 +240,7 @@ class SudarshanErrorHandlingAutoConfigurationTest {
 
 		@GetMapping("/conflict")
 		String conflict() {
-			throw new SudarshanException(SecurityErrorCode.CONFLICT,
-					new RuntimeException("raw conflict secret"));
+			throw new SudarshanException(SecurityErrorCode.CONFLICT, new RuntimeException("raw conflict secret"));
 		}
 
 		@GetMapping("/internal")
@@ -283,6 +284,7 @@ class SudarshanErrorHandlingAutoConfigurationTest {
 	}
 
 	static class CustomErrorResponseWriter extends ErrorResponseWriter {
+
 	}
 
 }

@@ -11,21 +11,22 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Builds deny-by-default {@link CorsConfigurationSource} instances using
- * explicit {@code http(s)} origins only.
+ * Builds deny-by-default {@link CorsConfigurationSource} instances using explicit
+ * {@code http(s)} origins only.
  *
- * <p>Wildcard origins and {@code allowedOriginPatterns} are never used,
- * including when credentials are enabled. When no origins are configured, all
- * cross-origin requests are denied.</p>
+ * <p>
+ * Wildcard origins and {@code allowedOriginPatterns} are never used, including when
+ * credentials are enabled. When no origins are configured, all cross-origin requests are
+ * denied.
+ * </p>
  */
 public final class SudarshanCorsConfigurationFactory {
 
-	public static final List<String> DEFAULT_ALLOWED_METHODS = List.of(
-			"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "HEAD");
+	public static final List<String> DEFAULT_ALLOWED_METHODS = List.of("GET", "POST", "PUT", "PATCH", "DELETE",
+			"OPTIONS", "HEAD");
 
-	public static final List<String> DEFAULT_ALLOWED_HEADERS = List.of(
-			"Authorization", "Content-Type", "Accept", "Origin",
-			"X-Correlation-ID", "X-Tenant-Id", "X-XSRF-TOKEN");
+	public static final List<String> DEFAULT_ALLOWED_HEADERS = List.of("Authorization", "Content-Type", "Accept",
+			"Origin", "X-Correlation-ID", "X-Tenant-Id", "X-XSRF-TOKEN");
 
 	public static final List<String> DEFAULT_EXPOSED_HEADERS = List.of("X-Correlation-ID");
 
@@ -37,8 +38,8 @@ public final class SudarshanCorsConfigurationFactory {
 	/**
 	 * Creates a {@link CorsConfigurationSource} enforcing explicit origins.
 	 * @param allowedOrigins explicit allowed origins; empty denies all origins
-	 * @param allowCredentials whether credentialed cross-origin requests are
-	 * allowed for the explicit origins
+	 * @param allowCredentials whether credentialed cross-origin requests are allowed for
+	 * the explicit origins
 	 * @return configured CORS source
 	 */
 	public static CorsConfigurationSource create(List<String> allowedOrigins, boolean allowCredentials) {
@@ -82,11 +83,8 @@ public final class SudarshanCorsConfigurationFactory {
 				return false;
 			}
 			String path = uri.getPath();
-			return uri.getHost() != null
-					&& uri.getRawUserInfo() == null
-					&& uri.getRawQuery() == null
-					&& uri.getRawFragment() == null
-					&& (path == null || path.isEmpty());
+			return uri.getHost() != null && uri.getRawUserInfo() == null && uri.getRawQuery() == null
+					&& uri.getRawFragment() == null && (path == null || path.isEmpty());
 		}
 		catch (URISyntaxException ex) {
 			return false;

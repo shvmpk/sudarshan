@@ -9,29 +9,30 @@ import com.shvmpk.sudarshan.core.authorization.OwnershipResolver;
 
 /**
  * Ownership {@link AuthorizationContributor} evaluating
- * {@link OwnershipAuthorizationAttributes#REQUIRE_OWNERSHIP} requests through
- * the configured {@link OwnershipResolver} SPI.
+ * {@link OwnershipAuthorizationAttributes#REQUIRE_OWNERSHIP} requests through the
+ * configured {@link OwnershipResolver} SPI.
  *
- * <p>Requests without an ownership requirement abstain. When ownership is
- * required, an absent resolver, a non-owning principal, a {@code null}
- * resolver result, or a failing resolver denies. Ownership is never inferred
- * from client input or unresolved attributes.</p>
+ * <p>
+ * Requests without an ownership requirement abstain. When ownership is required, an
+ * absent resolver, a non-owning principal, a {@code null} resolver result, or a failing
+ * resolver denies. Ownership is never inferred from client input or unresolved
+ * attributes.
+ * </p>
  */
 public final class OwnershipAuthorizationContributor implements AuthorizationContributor {
 
 	private final OwnershipResolver resolver;
 
 	/**
-	 * Creates a contributor with no ownership resolver, denying any request
-	 * that explicitly requires ownership.
+	 * Creates a contributor with no ownership resolver, denying any request that
+	 * explicitly requires ownership.
 	 */
 	public OwnershipAuthorizationContributor() {
 		this.resolver = null;
 	}
 
 	/**
-	 * Creates a contributor delegating ownership checks to the supplied
-	 * resolver.
+	 * Creates a contributor delegating ownership checks to the supplied resolver.
 	 * @param resolver ownership resolver from ABAC or application configuration
 	 */
 	public OwnershipAuthorizationContributor(OwnershipResolver resolver) {
@@ -57,4 +58,5 @@ public final class OwnershipAuthorizationContributor implements AuthorizationCon
 			return AuthorizationDecision.deny(OwnershipReasonCodes.OWNERSHIP_EVALUATION_FAILED);
 		}
 	}
+
 }

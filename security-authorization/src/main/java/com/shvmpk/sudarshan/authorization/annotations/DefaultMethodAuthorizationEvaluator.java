@@ -30,14 +30,15 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
  * Default annotation evaluator delegating to the central
  * {@link AuthorizationCoordinator}.
  *
- * <p>Supported annotations are {@link RequirePermission}, {@link RequireGroup},
- * {@link RequireAnyRole}, and {@link RequireOwnership}. Method-level
- * annotations override type-level annotations of the same type; annotations of
- * different types combine so every stated requirement applies. Dynamic
- * evaluation uses the configured registries, grant sources, and ownership
- * resolver through the coordinator. Missing annotations, missing principals,
- * empty or conflicting values, coordinator failures, and {@code null}
- * decisions deny.</p>
+ * <p>
+ * Supported annotations are {@link RequirePermission}, {@link RequireGroup},
+ * {@link RequireAnyRole}, and {@link RequireOwnership}. Method-level annotations override
+ * type-level annotations of the same type; annotations of different types combine so
+ * every stated requirement applies. Dynamic evaluation uses the configured registries,
+ * grant sources, and ownership resolver through the coordinator. Missing annotations,
+ * missing principals, empty or conflicting values, coordinator failures, and {@code null}
+ * decisions deny.
+ * </p>
  */
 public final class DefaultMethodAuthorizationEvaluator implements MethodAuthorizationEvaluator {
 
@@ -98,10 +99,12 @@ public final class DefaultMethodAuthorizationEvaluator implements MethodAuthoriz
 	}
 
 	private static AuthorizationRequest enrich(AuthorizationRequest base, ResolvedAnnotations annotations) {
-		Resource resource = (annotations.resourceOverride() != null)
-				? Resource.of(annotations.resourceOverride()) : base.resource();
-		Action action = (annotations.actionOverride() != null)
-				? Action.of(annotations.actionOverride()) : base.action();
+		Resource resource = (annotations.resourceOverride() != null) ? base.resource()
+			.id()
+			.map(id -> Resource.of(annotations.resourceOverride(), id))
+			.orElseGet(() -> Resource.of(annotations.resourceOverride())) : base.resource();
+		Action action = (annotations.actionOverride() != null) ? Action.of(annotations.actionOverride())
+				: base.action();
 		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(base.principal(), resource, action);
 		base.tenant().ifPresent(builder::tenant);
 		base.applicationId().ifPresent(builder::applicationId);
@@ -218,4 +221,5 @@ public final class DefaultMethodAuthorizationEvaluator implements MethodAuthoriz
 			return this.permission != null || this.group != null || this.anyRole != null || this.ownership != null;
 		}
 	}
+
 }

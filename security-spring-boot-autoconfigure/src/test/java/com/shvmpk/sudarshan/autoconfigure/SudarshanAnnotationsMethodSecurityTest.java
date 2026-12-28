@@ -56,9 +56,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies framework authorization annotations through Spring Security method
- * security proxies, dynamic coordinator evaluation, combinations, ownership
- * SPI delegation, and application bean overrides.
+ * Verifies framework authorization annotations through Spring Security method security
+ * proxies, dynamic coordinator evaluation, combinations, ownership SPI delegation, and
+ * application bean overrides.
  */
 class SudarshanAnnotationsMethodSecurityTest {
 
@@ -105,9 +105,7 @@ class SudarshanAnnotationsMethodSecurityTest {
 			assertDenied(service::ownership, unknown);
 			assertDenied(service::combined, unknown);
 
-			AuthenticationContext viewerOnly = AuthenticationContext.builder("bob")
-				.role("VIEWER")
-				.build();
+			AuthenticationContext viewerOnly = AuthenticationContext.builder("bob").role("VIEWER").build();
 			assertEquals("permission-ok", invoke(service::permission, viewerOnly));
 			assertDenied(service::group, viewerOnly);
 			assertDenied(service::anyRole, viewerOnly);
@@ -162,8 +160,8 @@ class SudarshanAnnotationsMethodSecurityTest {
 			SecurityContextHolder.clearContext();
 			assertThrows(AccessDeniedException.class, service::permission);
 
-			AnonymousAuthenticationToken anonymous = new AnonymousAuthenticationToken("anonymous-key",
-					"anonymousUser", AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
+			AnonymousAuthenticationToken anonymous = new AnonymousAuthenticationToken("anonymous-key", "anonymousUser",
+					AuthorityUtils.createAuthorityList("ROLE_ANONYMOUS"));
 			SecurityContextHolder.getContext().setAuthentication(anonymous);
 			assertThrows(AccessDeniedException.class, service::permission);
 
@@ -178,12 +176,8 @@ class SudarshanAnnotationsMethodSecurityTest {
 	void findsAnnotationsOnClassInterfaceAndSuperclassMethods() {
 		this.contextRunner.run(context -> {
 			assertNull(context.getStartupFailure());
-			AuthenticationContext finance = AuthenticationContext.builder("alice")
-				.group("FINANCE")
-				.build();
-			AuthenticationContext audit = AuthenticationContext.builder("alice")
-				.group("AUDIT")
-				.build();
+			AuthenticationContext finance = AuthenticationContext.builder("alice").group("FINANCE").build();
+			AuthenticationContext audit = AuthenticationContext.builder("alice").group("AUDIT").build();
 
 			ClassAnnotatedService classAnnotated = context.getBean(ClassAnnotatedService.class);
 			assertEquals("class-ok", invoke(classAnnotated::operation, finance));
@@ -293,22 +287,20 @@ class SudarshanAnnotationsMethodSecurityTest {
 			.issuedAt(Instant.now().minusSeconds(5))
 			.expiresAt(Instant.now().plusSeconds(300))
 			.build();
-		SudarshanJwtAuthenticationToken authentication = new SudarshanJwtAuthenticationToken(jwt, List.of(),
-				principal);
+		SudarshanJwtAuthenticationToken authentication = new SudarshanJwtAuthenticationToken(jwt, List.of(), principal);
 		SecurityContextHolder.getContext().setAuthentication(authentication);
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	@FunctionalInterface
@@ -326,8 +318,8 @@ class SudarshanAnnotationsMethodSecurityTest {
 			DefaultPermissionRegistry registry = new DefaultPermissionRegistry();
 			registry.define(PermissionDefinition.of(Permission.of("REPORT_EXPORT"), Resource.of("report"),
 					Action.of("EXPORT")));
-			registry.define(PermissionDefinition.of(Permission.of("CUSTOM_PERMISSION"),
-					Resource.of("custom-resource"), Action.of("CUSTOM_ACTION")));
+			registry.define(PermissionDefinition.of(Permission.of("CUSTOM_PERMISSION"), Resource.of("custom-resource"),
+					Action.of("CUSTOM_ACTION")));
 			return registry;
 		}
 
@@ -415,15 +407,14 @@ class SudarshanAnnotationsMethodSecurityTest {
 
 		@Bean
 		MethodPrincipalResolver customPrincipalResolver() {
-			return authentication -> Optional.of(AuthenticationContext.builder("mapped-alice")
-				.role("VIEWER")
-				.build());
+			return authentication -> Optional.of(AuthenticationContext.builder("mapped-alice").role("VIEWER").build());
 		}
 
 		@Bean
 		MethodAuthorizationRequestResolver customRequestResolver() {
-			return (principal, invocation) -> AuthorizationRequest.builder(principal,
-					Resource.of("custom-resource"), Action.of("CUSTOM_ACTION")).build();
+			return (principal, invocation) -> AuthorizationRequest
+				.builder(principal, Resource.of("custom-resource"), Action.of("CUSTOM_ACTION"))
+				.build();
 		}
 
 		@Bean

@@ -1,12 +1,13 @@
 package com.shvmpk.sudarshan.policy;
 
 /**
- * Generic trusted framework context attributes available to policy attribute
- * conditions.
+ * Generic trusted framework context attributes available to policy attribute conditions.
  *
- * <p>Applications may also use their own principal or request attributes;
- * framework-derived values resolve after application attributes so supplied
- * values cannot spoof identity, tenant, resource, request, or clock facts.</p>
+ * <p>
+ * Applications may also use their own principal or request attributes; framework-derived
+ * values resolve after application attributes so supplied values cannot spoof identity,
+ * tenant, resource, request, or clock facts.
+ * </p>
  */
 public final class PolicyAttributes {
 

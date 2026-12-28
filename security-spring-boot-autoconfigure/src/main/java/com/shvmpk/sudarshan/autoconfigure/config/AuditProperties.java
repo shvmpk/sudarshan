@@ -3,8 +3,7 @@ package com.shvmpk.sudarshan.autoconfigure.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Centralized audit logging settings bound from
- * {@code enterprise.security.audit.*}.
+ * Centralized audit logging settings bound from {@code enterprise.security.audit.*}.
  */
 @ConfigurationProperties(prefix = "enterprise.security.audit")
 public class AuditProperties {
@@ -16,14 +15,13 @@ public class AuditProperties {
 
 	/**
 	 * Enables persistent audit storage. Disabled by default; requires
-	 * {@code enterprise.security.audit.enabled=true} and a configured
-	 * datasource/store.
+	 * {@code enterprise.security.audit.enabled=true} and a configured datasource/store.
 	 */
 	private boolean persistent = false;
 
 	/**
-	 * Enables bounded asynchronous audit processing. Disabled by default;
-	 * requires {@code enterprise.security.audit.enabled=true}.
+	 * Enables bounded asynchronous audit processing. Disabled by default; requires
+	 * {@code enterprise.security.audit.enabled=true}.
 	 */
 	private boolean async = false;
 
@@ -53,8 +51,7 @@ public class AuditProperties {
 
 	@Override
 	public String toString() {
-		return "AuditProperties[enabled=" + enabled
-				+ ", persistent=" + persistent
-				+ ", async=" + async + "]";
+		return "AuditProperties[enabled=" + enabled + ", persistent=" + persistent + ", async=" + async + "]";
 	}
+
 }

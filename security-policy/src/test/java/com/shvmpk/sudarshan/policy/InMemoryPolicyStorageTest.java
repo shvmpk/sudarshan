@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies in-memory versioning, activation, scope lookup, deletion, and
- * snapshot immutability.
+ * Verifies in-memory versioning, activation, scope lookup, deletion, and snapshot
+ * immutability.
  */
 class InMemoryPolicyStorageTest {
 
@@ -54,8 +54,7 @@ class InMemoryPolicyStorageTest {
 		assertFalse(this.storage.findVersion("policy-1", 2).orElseThrow().active());
 
 		List<PolicyVersion> history = this.storage.findHistory("policy-1");
-		assertEquals(List.of(1L, 2L, 3L, 4L),
-				history.stream().map(PolicyVersion::version).toList());
+		assertEquals(List.of(1L, 2L, 3L, 4L), history.stream().map(PolicyVersion::version).toList());
 		assertThrows(UnsupportedOperationException.class, () -> history.add(v1));
 		assertTrue(this.storage.findHistory("missing").isEmpty());
 		assertTrue(this.storage.findVersion("policy-1", 0).isEmpty());
@@ -67,14 +66,13 @@ class InMemoryPolicyStorageTest {
 	void findActiveByScopeFiltersExactScopeAndSortsPolicyIds() {
 		this.storage.saveVersion(definition("global-z", PolicyScope.global(), 1, PolicyEffect.ALLOW), true);
 		this.storage.saveVersion(definition("global-a", PolicyScope.global(), 2, PolicyEffect.DENY), true);
-		this.storage.saveVersion(definition("tenant-a", PolicyScope.tenant("tenant-1"), 3,
-				PolicyEffect.ALLOW), true);
-		this.storage.saveVersion(definition("app-a", PolicyScope.application("app-1"), 4,
-				PolicyEffect.ALLOW), true);
-		this.storage.saveVersion(definition("tenant-app", PolicyScope.tenantApplication("tenant-1", "app-1"),
-				5, PolicyEffect.DENY), true);
-		this.storage.saveVersion(definition("tenant-inactive", PolicyScope.tenant("tenant-1"), 6,
-				PolicyEffect.ALLOW), false);
+		this.storage.saveVersion(definition("tenant-a", PolicyScope.tenant("tenant-1"), 3, PolicyEffect.ALLOW), true);
+		this.storage.saveVersion(definition("app-a", PolicyScope.application("app-1"), 4, PolicyEffect.ALLOW), true);
+		this.storage.saveVersion(
+				definition("tenant-app", PolicyScope.tenantApplication("tenant-1", "app-1"), 5, PolicyEffect.DENY),
+				true);
+		this.storage.saveVersion(definition("tenant-inactive", PolicyScope.tenant("tenant-1"), 6, PolicyEffect.ALLOW),
+				false);
 
 		assertEquals(List.of("global-a", "global-z"), policyIds(PolicyScope.global()));
 		assertEquals(List.of("tenant-a"), policyIds(PolicyScope.tenant("tenant-1")));
@@ -85,16 +83,15 @@ class InMemoryPolicyStorageTest {
 		assertTrue(this.storage.findActiveByScope(PolicyScope.tenantApplication("tenant-1", "app-2")).isEmpty());
 		assertTrue(this.storage.findActiveByScope(PolicyScope.global()).get(0).active());
 		assertThrows(UnsupportedOperationException.class,
-				() -> this.storage.findActiveByScope(PolicyScope.global()).add(
-						definitionVersion("extra")));
+				() -> this.storage.findActiveByScope(PolicyScope.global()).add(definitionVersion("extra")));
 	}
 
 	@Test
 	void activationDeactivationAndDeletionAreAtomic() {
-		PolicyVersion v1 = this.storage.saveVersion(
-				definition("policy-1", PolicyScope.global(), 1, PolicyEffect.ALLOW), true);
-		PolicyVersion v2 = this.storage.saveVersion(
-				definition("policy-1", PolicyScope.global(), 2, PolicyEffect.DENY), false);
+		PolicyVersion v1 = this.storage.saveVersion(definition("policy-1", PolicyScope.global(), 1, PolicyEffect.ALLOW),
+				true);
+		PolicyVersion v2 = this.storage.saveVersion(definition("policy-1", PolicyScope.global(), 2, PolicyEffect.DENY),
+				false);
 
 		Optional<PolicyVersion> activated = this.storage.activate("policy-1", 2);
 		assertTrue(activated.isPresent());

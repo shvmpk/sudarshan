@@ -5,9 +5,10 @@ import java.util.Optional;
 /**
  * Immutable user lookup criteria.
  *
- * <p>Filters are optional and use only application-supplied values. Search
- * terms are redacted from {@link #toString()} to avoid leaking personal data
- * into logs.</p>
+ * <p>
+ * Filters are optional and use only application-supplied values. Search terms are
+ * redacted from {@link #toString()} to avoid leaking personal data into logs.
+ * </p>
  */
 public final class UserSearchQuery {
 
@@ -16,11 +17,17 @@ public final class UserSearchQuery {
 	private static final int MAX_RESULTS_LIMIT = 1000;
 
 	private final String username;
+
 	private final String email;
+
 	private final String search;
+
 	private final Boolean enabled;
+
 	private final boolean exact;
+
 	private final int firstResult;
+
 	private final int maxResults;
 
 	private UserSearchQuery(Builder builder) {
@@ -71,10 +78,10 @@ public final class UserSearchQuery {
 
 	@Override
 	public String toString() {
-		int filters = (this.username != null ? 1 : 0) + (this.email != null ? 1 : 0)
-				+ (this.search != null ? 1 : 0) + (this.enabled != null ? 1 : 0);
-		return "UserSearchQuery[filters=" + filters + ", exact=" + this.exact
-				+ ", firstResult=" + this.firstResult + ", maxResults=" + this.maxResults + "]";
+		int filters = (this.username != null ? 1 : 0) + (this.email != null ? 1 : 0) + (this.search != null ? 1 : 0)
+				+ (this.enabled != null ? 1 : 0);
+		return "UserSearchQuery[filters=" + filters + ", exact=" + this.exact + ", firstResult=" + this.firstResult
+				+ ", maxResults=" + this.maxResults + "]";
 	}
 
 	/**
@@ -83,11 +90,17 @@ public final class UserSearchQuery {
 	public static final class Builder {
 
 		private String username;
+
 		private String email;
+
 		private String search;
+
 		private Boolean enabled;
+
 		private boolean exact;
+
 		private int firstResult;
+
 		private int maxResults = DEFAULT_MAX_RESULTS;
 
 		private Builder() {

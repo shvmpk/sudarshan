@@ -30,7 +30,8 @@ class SudarshanOpenApiEnvironmentPostProcessorTest {
 		assertEquals(PresetDefaultsEnvironmentPostProcessor.PRESET_DEFAULTS_SOURCE_NAME, lastSourceName(environment));
 
 		this.openApiPostProcessor.postProcessEnvironment(environment, null);
-		long count = environment.getPropertySources().stream()
+		long count = environment.getPropertySources()
+			.stream()
 			.filter(source -> SudarshanOpenApiEnvironmentPostProcessor.OPENAPI_DEFAULTS_SOURCE_NAME
 				.equals(source.getName()))
 			.count();
@@ -40,8 +41,8 @@ class SudarshanOpenApiEnvironmentPostProcessorTest {
 	@Test
 	void backsOffWhenOpenApiFeatureIsExplicitlyEnabled() {
 		StandardEnvironment environment = new StandardEnvironment();
-		environment.getPropertySources().addFirst(new MapPropertySource("explicit",
-				Map.of("enterprise.security.openapi.enabled", "true")));
+		environment.getPropertySources()
+			.addFirst(new MapPropertySource("explicit", Map.of("enterprise.security.openapi.enabled", "true")));
 		this.presetPostProcessor.postProcessEnvironment(environment, null);
 		this.openApiPostProcessor.postProcessEnvironment(environment, null);
 
@@ -54,8 +55,8 @@ class SudarshanOpenApiEnvironmentPostProcessorTest {
 	@Test
 	void explicitSpringDocPropertyStillOverridesDefaultSource() {
 		StandardEnvironment environment = new StandardEnvironment();
-		environment.getPropertySources().addFirst(new MapPropertySource("explicit",
-				Map.of("springdoc.api-docs.enabled", "true")));
+		environment.getPropertySources()
+			.addFirst(new MapPropertySource("explicit", Map.of("springdoc.api-docs.enabled", "true")));
 		this.presetPostProcessor.postProcessEnvironment(environment, null);
 		this.openApiPostProcessor.postProcessEnvironment(environment, null);
 

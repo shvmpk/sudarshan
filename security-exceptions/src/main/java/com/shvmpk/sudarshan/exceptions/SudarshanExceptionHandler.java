@@ -34,13 +34,15 @@ import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
- * Centralized MVC exception handling emitting the standardized safe error
- * contract for validation, authentication, authorization, not-found, conflict,
- * integration, and internal failures.
+ * Centralized MVC exception handling emitting the standardized safe error contract for
+ * validation, authentication, authorization, not-found, conflict, integration, and
+ * internal failures.
  *
- * <p>Raw exception messages, causes, stack traces, credentials, and tokens are
- * never returned to clients. Handle failures server-side logging records only
- * the safe error metadata and exception type for 5xx responses.</p>
+ * <p>
+ * Raw exception messages, causes, stack traces, credentials, and tokens are never
+ * returned to clients. Handle failures server-side logging records only the safe error
+ * metadata and exception type for 5xx responses.
+ * </p>
  */
 @RestControllerAdvice
 @Order(Ordered.HIGHEST_PRECEDENCE)
@@ -68,8 +70,8 @@ public class SudarshanExceptionHandler {
 
 	@ExceptionHandler({ HandlerMethodValidationException.class, MethodValidationException.class,
 			ConstraintViolationException.class })
-	public void handleValidationException(Exception exception, HttpServletRequest request,
-			HttpServletResponse response) throws IOException {
+	public void handleValidationException(Exception exception, HttpServletRequest request, HttpServletResponse response)
+			throws IOException {
 		respond(request, response, SecurityErrorCode.VALIDATION_FAILED, exception);
 	}
 

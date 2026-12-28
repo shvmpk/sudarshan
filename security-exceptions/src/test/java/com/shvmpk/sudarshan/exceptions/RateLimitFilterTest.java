@@ -56,16 +56,15 @@ class RateLimitFilterTest {
 
 		assertNull(chain.getRequest());
 		assertEquals("30", response.getHeader(HttpHeaders.RETRY_AFTER));
-		ErrorContractTestSupport.assertErrorContract(response, 429, SecurityErrorCode.TOO_MANY_REQUESTS,
-				"/api/items", "rate-corr-429");
+		ErrorContractTestSupport.assertErrorContract(response, 429, SecurityErrorCode.TOO_MANY_REQUESTS, "/api/items",
+				"rate-corr-429");
 	}
 
 	@Test
 	void failsClosedWithSafe503WhenRateLimiterThrowsOrReturnsNull() throws Exception {
-		RateLimitFilter throwingFilter = new RateLimitFilter(
-				request -> {
-					throw new IllegalStateException("redis-secret-url");
-				}, this.writer);
+		RateLimitFilter throwingFilter = new RateLimitFilter(request -> {
+			throw new IllegalStateException("redis-secret-url");
+		}, this.writer);
 		MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/items");
 		request.addHeader(CorrelationIdContext.HEADER_NAME, "rate-corr-503");
 		MockHttpServletResponse response = new MockHttpServletResponse();

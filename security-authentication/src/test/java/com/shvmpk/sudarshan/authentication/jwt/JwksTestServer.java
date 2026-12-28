@@ -12,8 +12,8 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 
 /**
- * Test-only HTTP server exposing a public JWK Set and OIDC discovery document
- * for issuer-location based decoder tests.
+ * Test-only HTTP server exposing a public JWK Set and OIDC discovery document for
+ * issuer-location based decoder tests.
  */
 final class JwksTestServer implements AutoCloseable {
 
@@ -77,4 +77,5 @@ final class JwksTestServer implements AutoCloseable {
 			exchange.getResponseBody().write(body);
 		}
 	}
+
 }

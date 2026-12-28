@@ -10,11 +10,13 @@ import com.shvmpk.sudarshan.core.authorization.AuthorizationRequest;
 /**
  * Default trusted group-membership source.
  *
- * <p>When the request carries explicit trusted group memberships (for example
- * from a configured membership store), those memberships are used. Otherwise
- * the groups on the authenticated {@code AuthenticationContext} are used as
- * trusted group memberships; those groups originate from validated JWT claim
- * converters or equivalent trusted authentication enrichment.</p>
+ * <p>
+ * When the request carries explicit trusted group memberships (for example from a
+ * configured membership store), those memberships are used. Otherwise the groups on the
+ * authenticated {@code AuthenticationContext} are used as trusted group memberships;
+ * those groups originate from validated JWT claim converters or equivalent trusted
+ * authentication enrichment.
+ * </p>
  */
 public final class DefaultGroupMembershipSource implements GroupMembershipSource {
 
@@ -31,4 +33,5 @@ public final class DefaultGroupMembershipSource implements GroupMembershipSource
 		}
 		return List.copyOf(memberships);
 	}
+
 }

@@ -72,8 +72,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Verifies conditional ABAC bean registration, provider/evaluator/ownership
- * wiring, missing-module failure, missing-attribute denial, composition with
+ * Verifies conditional ABAC bean registration, provider/evaluator/ownership wiring,
+ * missing-module failure, missing-attribute denial, composition with
  * RBAC/groups/permissions, and application overrides.
  */
 class SudarshanAbacAutoConfigurationTest {
@@ -118,23 +118,19 @@ class SudarshanAbacAutoConfigurationTest {
 	@Test
 	void missingAbacModuleFailsStartupWithActionableMessageAndNoClassLoadingError() {
 		this.contextRunner
-			.withClassLoader(new FilteredClassLoader(
-					name -> "com.shvmpk.sudarshan.abac.AbacModule".equals(name)))
-			.withPropertyValues(
-					"enterprise.security.authorization.enabled=true",
+			.withClassLoader(new FilteredClassLoader(name -> "com.shvmpk.sudarshan.abac.AbacModule".equals(name)))
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
 					"enterprise.security.authorization.abac.enabled=true")
 			.run(context -> {
 				assertNotNull(context.getStartupFailure());
 				SudarshanConfigurationException cause = findCause(context.getStartupFailure(),
 						SudarshanConfigurationException.class);
 				assertNotNull(cause);
-				String expected = ValidationMessages.FEATURE_MODULE_CLASS_MISSING_TEMPLATE
-					.replace("{feature}", "ABAC")
+				String expected = ValidationMessages.FEATURE_MODULE_CLASS_MISSING_TEMPLATE.replace("{feature}", "ABAC")
 					.replace("{property}", "enterprise.security.authorization.abac.enabled")
 					.replace("{module}", "security-abac")
 					.replace("{className}", "com.shvmpk.sudarshan.abac.AbacModule");
-				assertTrue(cause.getMessages().contains(expected),
-						() -> "unexpected messages: " + cause.getMessages());
+				assertTrue(cause.getMessages().contains(expected), () -> "unexpected messages: " + cause.getMessages());
 				Set<Throwable> seen = new HashSet<>();
 				for (Throwable current = context.getStartupFailure(); current != null
 						&& seen.add(current); current = current.getCause()) {
@@ -147,16 +143,14 @@ class SudarshanAbacAutoConfigurationTest {
 
 	@Test
 	void enabledAbacRegistersFrameworkBeansAndCoordinator() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.abac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.abac.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				assertNotNull(context.getBean(AbacEnvironment.class));
-				assertInstanceOf(DefaultAbacAttributeRegistry.class,
-						context.getBean(AbacAttributeRegistry.class));
-				assertInstanceOf(DefaultAbacAttributeResolver.class,
-						context.getBean(AbacAttributeResolver.class));
+				assertInstanceOf(DefaultAbacAttributeRegistry.class, context.getBean(AbacAttributeRegistry.class));
+				assertInstanceOf(DefaultAbacAttributeResolver.class, context.getBean(AbacAttributeResolver.class));
 				AbacAuthorizationContributor contributor = context.getBean(AbacAuthorizationContributor.class);
 				assertTrue(context.containsBean("abacEnvironment"));
 				assertTrue(context.containsBean("abacAttributeRegistry"));
@@ -166,9 +160,8 @@ class SudarshanAbacAutoConfigurationTest {
 						context.getBean(AuthorizationCoordinator.class));
 				assertEquals(List.of(contributor), coordinator.contributors());
 
-				AuthorizationDecision noRequirement = coordinator.authorize(
-						AuthorizationRequest.of(AuthenticationContext.of("alice"), Resource.of("report"),
-								Action.of("READ")));
+				AuthorizationDecision noRequirement = coordinator.authorize(AuthorizationRequest
+					.of(AuthenticationContext.of("alice"), Resource.of("report"), Action.of("READ")));
 				assertTrue(noRequirement.isDenied());
 				assertEquals(List.of(AuthorizationDecision.NO_EXPLICIT_ALLOW), noRequirement.reasonCodes());
 			});
@@ -176,9 +169,9 @@ class SudarshanAbacAutoConfigurationTest {
 
 	@Test
 	void missingProviderAndMissingAttributeDenyThroughCoordinator() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.abac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.abac.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				AbacAttributeRegistry registry = context.getBean(AbacAttributeRegistry.class);
@@ -191,33 +184,29 @@ class SudarshanAbacAutoConfigurationTest {
 					.build();
 
 				AuthorizationRequest missingProvider = AbacAuthorizationAttributes.withRequirements(
-						AuthorizationRequest.builder(principal, Resource.of("employee-record", "emp-7"),
-								Action.of("READ"))
+						AuthorizationRequest
+							.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 							.build(),
-						List.of(new AbacRequirement(List.of(
-								AbacCondition.greaterThan("custom.risk", 5)))));
+						List.of(new AbacRequirement(List.of(AbacCondition.greaterThan("custom.risk", 5)))));
 				AuthorizationDecision missingProviderDecision = coordinator.authorize(missingProvider);
 				assertTrue(missingProviderDecision.isDenied());
-				assertEquals(List.of(AbacReasonCodes.ATTRIBUTE_MISSING),
-						missingProviderDecision.reasonCodes());
+				assertEquals(List.of(AbacReasonCodes.ATTRIBUTE_MISSING), missingProviderDecision.reasonCodes());
 
 				AuthorizationRequest unregistered = AbacAuthorizationAttributes.withRequirements(
-						AuthorizationRequest.builder(principal, Resource.of("employee-record", "emp-7"),
-								Action.of("READ"))
+						AuthorizationRequest
+							.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 							.build(),
-						List.of(new AbacRequirement(List.of(
-								AbacCondition.equals("resource.unregistered", "value")))));
+						List.of(new AbacRequirement(List.of(AbacCondition.equals("resource.unregistered", "value")))));
 				AuthorizationDecision unregisteredDecision = coordinator.authorize(unregistered);
 				assertTrue(unregisteredDecision.isDenied());
-				assertEquals(List.of(AbacReasonCodes.ATTRIBUTE_MISSING),
-						unregisteredDecision.reasonCodes());
+				assertEquals(List.of(AbacReasonCodes.ATTRIBUTE_MISSING), unregisteredDecision.reasonCodes());
 
 				AuthorizationRequest missingOwnership = AbacAuthorizationAttributes.withRequirements(
-						AuthorizationRequest.builder(principal, Resource.of("employee-record", "emp-7"),
-								Action.of("READ"))
+						AuthorizationRequest
+							.builder(principal, Resource.of("employee-record", "emp-7"), Action.of("READ"))
 							.build(),
-						List.of(new AbacRequirement(List.of(
-								AbacCondition.equals(AbacBuiltInAttributes.OWNERSHIP_OWNED, true)))));
+						List.of(new AbacRequirement(
+								List.of(AbacCondition.equals(AbacBuiltInAttributes.OWNERSHIP_OWNED, true)))));
 				AuthorizationDecision ownershipDecision = coordinator.authorize(missingOwnership);
 				assertTrue(ownershipDecision.isDenied());
 				assertEquals(List.of(AbacReasonCodes.ATTRIBUTE_MISSING), ownershipDecision.reasonCodes());
@@ -226,9 +215,9 @@ class SudarshanAbacAutoConfigurationTest {
 
 	@Test
 	void customProvidersEvaluatorsOwnershipEnvironmentAndClockAreWired() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.abac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.abac.enabled=true")
 			.withUserConfiguration(CustomAbacComponentsConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -242,43 +231,40 @@ class SudarshanAbacAutoConfigurationTest {
 				assertTrue(context.containsBean("abacAttributeResolver"));
 				assertTrue(context.containsBean("abacAuthorizationContributor"));
 				assertSame(context.getBean("customAbacEnvironment"), context.getBean(AbacEnvironment.class));
-				assertSame(context.getBean("customApprovalEvaluator"),
-						context.getBean(AbacConditionEvaluator.class));
+				assertSame(context.getBean("customApprovalEvaluator"), context.getBean(AbacConditionEvaluator.class));
 				AbacAttributeResolver resolver = context.getBean(AbacAttributeResolver.class);
 				assertNotNull(resolver);
 				AbacAttributeRegistry registry = context.getBean(AbacAttributeRegistry.class);
 				registry.map("custom.risk", AbacAttributeCategory.CUSTOM, AbacValueType.NUMBER, "risk");
-				registry.map("environment.region", AbacAttributeCategory.ENVIRONMENT, AbacValueType.STRING,
-						"region");
-				registry.map("employee.department", AbacAttributeCategory.RESOURCE,
-						AbacValueType.STRING, "employee.department");
+				registry.map("environment.region", AbacAttributeCategory.ENVIRONMENT, AbacValueType.STRING, "region");
+				registry.map("employee.department", AbacAttributeCategory.RESOURCE, AbacValueType.STRING,
+						"employee.department");
 
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
-				AuthorizationDecision allowed = coordinator.authorize(customRequest("owned-1", "hr-app",
-						"employee.department", "sales"));
+				AuthorizationDecision allowed = coordinator
+					.authorize(customRequest("owned-1", "hr-app", "employee.department", "sales"));
 				assertTrue(allowed.isAllowed(), allowed::toString);
 				assertTrue(allowed.reasonCodes().contains(AbacReasonCodes.REQUIREMENT_SATISFIED));
 
-				AuthorizationDecision notOwner = coordinator.authorize(customRequest("other-1", "hr-app",
-						"employee.department", "sales"));
+				AuthorizationDecision notOwner = coordinator
+					.authorize(customRequest("other-1", "hr-app", "employee.department", "sales"));
 				assertTrue(notOwner.isDenied());
 				assertTrue(notOwner.reasonCodes().contains(AbacReasonCodes.CONDITION_NOT_SATISFIED));
 
-				AuthorizationDecision noApplication = coordinator.authorize(customRequest("owned-1", null,
-						"employee.department", "sales"));
+				AuthorizationDecision noApplication = coordinator
+					.authorize(customRequest("owned-1", null, "employee.department", "sales"));
 				assertTrue(noApplication.isDenied());
 				assertTrue(noApplication.reasonCodes().contains(AbacReasonCodes.CONDITION_NOT_SATISFIED));
 
-				AuthorizationDecision otherDepartment = coordinator.authorize(customRequest("owned-1",
-						"hr-app", "employee.department", "engineering"));
+				AuthorizationDecision otherDepartment = coordinator
+					.authorize(customRequest("owned-1", "hr-app", "employee.department", "engineering"));
 				assertTrue(otherDepartment.isDenied());
 				assertTrue(otherDepartment.reasonCodes().contains(AbacReasonCodes.CONDITION_NOT_SATISFIED));
 
 				AuthorizationDecision wrongTime = coordinator.authorize(AbacAuthorizationAttributes
-					.withRequirements(customRequest("owned-1", "hr-app", "employee.department", "sales"),
-							List.of(new AbacRequirement(List.of(
-									AbacCondition.after(AbacBuiltInAttributes.TIME_NOW, NOW))))));
+					.withRequirements(customRequest("owned-1", "hr-app", "employee.department", "sales"), List
+						.of(new AbacRequirement(List.of(AbacCondition.after(AbacBuiltInAttributes.TIME_NOW, NOW))))));
 				assertTrue(wrongTime.isDenied());
 				assertTrue(wrongTime.reasonCodes().contains(AbacReasonCodes.CONDITION_NOT_SATISFIED));
 			});
@@ -286,9 +272,9 @@ class SudarshanAbacAutoConfigurationTest {
 
 	@Test
 	void applicationBeansReplaceFrameworkAbacDefaults() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.abac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.abac.enabled=true")
 			.withUserConfiguration(CustomAbacBeansConfiguration.class)
 			.run(context -> {
 				assertNull(context.getStartupFailure());
@@ -309,19 +295,18 @@ class SudarshanAbacAutoConfigurationTest {
 						context.getBean(AbacAuthorizationContributor.class));
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
-				assertEquals(List.of(context.getBean(AbacAuthorizationContributor.class)),
-						coordinator.contributors());
+				assertEquals(List.of(context.getBean(AbacAuthorizationContributor.class)), coordinator.contributors());
 			});
 	}
 
 	@Test
 	void abacComposesWithRbacGroupsAndPermissions() {
-		this.contextRunner.withPropertyValues(
-				"enterprise.security.authorization.enabled=true",
-				"enterprise.security.authorization.permissions.enabled=true",
-				"enterprise.security.authorization.rbac.enabled=true",
-				"enterprise.security.authorization.groups.enabled=true",
-				"enterprise.security.authorization.abac.enabled=true")
+		this.contextRunner
+			.withPropertyValues("enterprise.security.authorization.enabled=true",
+					"enterprise.security.authorization.permissions.enabled=true",
+					"enterprise.security.authorization.rbac.enabled=true",
+					"enterprise.security.authorization.groups.enabled=true",
+					"enterprise.security.authorization.abac.enabled=true")
 			.run(context -> {
 				assertNull(context.getStartupFailure());
 				PermissionRegistry permissions = context.getBean(PermissionRegistry.class);
@@ -330,8 +315,8 @@ class SudarshanAbacAutoConfigurationTest {
 				AbacAttributeRegistry attributes = context.getBean(AbacAttributeRegistry.class);
 				attributes.map("employee.department", AbacAttributeCategory.RESOURCE, AbacValueType.STRING,
 						"employee.department");
-				attributes.map("employee.organization", AbacAttributeCategory.RESOURCE,
-						AbacValueType.STRING, "employee.organization");
+				attributes.map("employee.organization", AbacAttributeCategory.RESOURCE, AbacValueType.STRING,
+						"employee.organization");
 
 				Resource employeeRecord = Resource.of("employee-record", "emp-7");
 				Action read = Action.of("READ");
@@ -343,43 +328,41 @@ class SudarshanAbacAutoConfigurationTest {
 				DefaultAuthorizationCoordinator coordinator = assertInstanceOf(DefaultAuthorizationCoordinator.class,
 						context.getBean(AuthorizationCoordinator.class));
 				assertEquals(4, coordinator.contributors().size());
-				assertTrue(coordinator.contributors().stream()
-					.anyMatch(RbacAuthorizationContributor.class::isInstance));
-				assertTrue(coordinator.contributors().stream()
-					.anyMatch(GroupAuthorizationContributor.class::isInstance));
-				assertTrue(coordinator.contributors().stream()
+				assertTrue(
+						coordinator.contributors().stream().anyMatch(RbacAuthorizationContributor.class::isInstance));
+				assertTrue(
+						coordinator.contributors().stream().anyMatch(GroupAuthorizationContributor.class::isInstance));
+				assertTrue(coordinator.contributors()
+					.stream()
 					.anyMatch(PermissionAuthorizationContributor.class::isInstance));
-				assertTrue(coordinator.contributors().stream()
-					.anyMatch(AbacAuthorizationContributor.class::isInstance));
+				assertTrue(
+						coordinator.contributors().stream().anyMatch(AbacAuthorizationContributor.class::isInstance));
 
 				AuthorizationDecision allowed = coordinator.authorize(composedRequest("sales", "acme",
 						AuthenticationContext.builder("alice")
 							.role("MANAGER")
 							.group("FINANCE")
-							.attributes(Map.of("department", "sales", "organization", "acme",
-									"designation", "manager"))
+							.attributes(Map.of("department", "sales", "organization", "acme", "designation", "manager"))
 							.build()));
 				assertTrue(allowed.isAllowed(), allowed::toString);
 				assertTrue(allowed.reasonCodes().contains(AbacReasonCodes.REQUIREMENT_SATISFIED));
 
-				AuthorizationDecision departmentMismatch = coordinator.authorize(composedRequest("engineering",
-						"acme",
+				AuthorizationDecision departmentMismatch = coordinator.authorize(composedRequest("engineering", "acme",
 						AuthenticationContext.builder("alice")
 							.role("MANAGER")
 							.group("FINANCE")
-							.attributes(Map.of("department", "sales", "organization", "acme",
-									"designation", "manager"))
+							.attributes(Map.of("department", "sales", "organization", "acme", "designation", "manager"))
 							.build()));
 				assertTrue(departmentMismatch.isDenied());
 				assertTrue(departmentMismatch.reasonCodes().contains(AbacReasonCodes.CONDITION_NOT_SATISFIED));
 
 				AuthorizationDecision missingRoleAndGroup = coordinator.authorize(composedRequest("sales", "acme",
 						AuthenticationContext.builder("alice")
-							.attributes(Map.of("department", "sales", "organization", "acme",
-									"designation", "manager"))
+							.attributes(Map.of("department", "sales", "organization", "acme", "designation", "manager"))
 							.build()));
 				assertTrue(missingRoleAndGroup.isDenied());
-				assertTrue(missingRoleAndGroup.reasonCodes().stream()
+				assertTrue(missingRoleAndGroup.reasonCodes()
+					.stream()
 					.anyMatch(reason -> reason.contains("ROLE_") || reason.contains("GROUP_")));
 			});
 	}
@@ -393,15 +376,11 @@ class SudarshanAbacAutoConfigurationTest {
 			.attribute("employee.department", resourceDepartment)
 			.attribute("employee.organization", resourceOrganization)
 			.requiredPermission(Permission.of("EMPLOYEE_READ"));
-		GroupAuthorizationAttributes.requiredGroups(builder,
-				List.of(GroupRequirement.group("FINANCE")));
-		RbacAuthorizationAttributes.requiredRoles(builder,
-				List.of(RoleRequirement.configured("MANAGER")));
+		GroupAuthorizationAttributes.requiredGroups(builder, List.of(GroupRequirement.group("FINANCE")));
+		RbacAuthorizationAttributes.requiredRoles(builder, List.of(RoleRequirement.configured("MANAGER")));
 		AbacAuthorizationAttributes.require(builder,
-				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT,
-						"employee.department"),
-				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_ORGANIZATION,
-						"employee.organization"),
+				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT, "employee.department"),
+				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_ORGANIZATION, "employee.organization"),
 				AbacCondition.equals(AbacBuiltInAttributes.USER_DESIGNATION, "manager"));
 		return builder.build();
 	}
@@ -411,11 +390,10 @@ class SudarshanAbacAutoConfigurationTest {
 		AuthenticationContext principal = AuthenticationContext.builder("alice")
 			.roles(List.of("MANAGER"))
 			.groups(List.of("FINANCE"))
-			.attributes(Map.of("department", "sales", "designation", "manager", "organization",
-					"acme"))
+			.attributes(Map.of("department", "sales", "designation", "manager", "organization", "acme"))
 			.build();
-		AuthorizationRequest.Builder builder = AuthorizationRequest.builder(principal,
-				Resource.of("employee-record", resourceId), Action.of("READ"))
+		AuthorizationRequest.Builder builder = AuthorizationRequest
+			.builder(principal, Resource.of("employee-record", resourceId), Action.of("READ"))
 			.tenant(TenantContext.of("tenant-a"))
 			.correlationId(new CorrelationId("corr-1"))
 			.attribute("employee.department", resourceDepartment)
@@ -424,28 +402,25 @@ class SudarshanAbacAutoConfigurationTest {
 		if (applicationId != null) {
 			builder.applicationId(applicationId);
 		}
-		AbacAuthorizationAttributes.require(builder,
-				AbacCondition.greaterThan("custom.risk", 8),
+		AbacAuthorizationAttributes.require(builder, AbacCondition.greaterThan("custom.risk", 8),
 				AbacCondition.equals("environment.region", "eu"),
 				AbacCondition.equals(AbacBuiltInAttributes.OWNERSHIP_OWNED, true),
 				AbacCondition.equals(AbacBuiltInAttributes.TIME_NOW, NOW),
-				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT,
-						resourceDepartmentKey),
+				AbacCondition.equalsToAttribute(AbacBuiltInAttributes.USER_DEPARTMENT, resourceDepartmentKey),
 				AbacCondition.custom("approval", Map.of("level", 1)));
 		return builder.build();
 	}
 
 	private static String[] baseKeycloakProperties() {
-		return new String[] {
-				"enterprise.security.keycloak.server-url=https://keycloak.example.test",
+		return new String[] { "enterprise.security.keycloak.server-url=https://keycloak.example.test",
 				"enterprise.security.keycloak.realm=customer-realm",
 				"enterprise.security.keycloak.client-id=customer-api",
 				"enterprise.security.keycloak.issuer-uri=https://keycloak.example.test/realms/customer-realm" };
 	}
 
 	private static ApplicationContextInitializer<ConfigurableApplicationContext> applyPresetDefaults() {
-		return context -> new PresetDefaultsEnvironmentPostProcessor()
-			.postProcessEnvironment(context.getEnvironment(), new SpringApplication());
+		return context -> new PresetDefaultsEnvironmentPostProcessor().postProcessEnvironment(context.getEnvironment(),
+				new SpringApplication());
 	}
 
 	private static <T extends Throwable> T findCause(Throwable failure, Class<T> type) {
@@ -493,8 +468,7 @@ class SudarshanAbacAutoConfigurationTest {
 				public boolean evaluate(AbacCondition condition, AbacEvaluationContext context) {
 					Object level = condition.parameters().get("level");
 					Object region = context.findAttribute("environment.region").orElse(null);
-					return Integer.valueOf(1).equals(level)
-							&& context.request().applicationId().isPresent()
+					return Integer.valueOf(1).equals(level) && context.request().applicationId().isPresent()
 							&& Boolean.TRUE.equals(context.request().attributes().get("approved"))
 							&& "eu".equals(region);
 				}
@@ -514,8 +488,7 @@ class SudarshanAbacAutoConfigurationTest {
 		@Bean
 		AbacAttributeRegistry customAbacAttributeRegistry() {
 			DefaultAbacAttributeRegistry registry = new DefaultAbacAttributeRegistry();
-			registry.map("custom.marker", AbacAttributeCategory.CUSTOM, AbacValueType.STRING,
-					"marker");
+			registry.map("custom.marker", AbacAttributeCategory.CUSTOM, AbacValueType.STRING, "marker");
 			return registry;
 		}
 

@@ -15,13 +15,14 @@ import org.springframework.core.annotation.Order;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Establishes a safe correlation ID for every servlet request, propagates it to
- * Spring Security and MVC error handling, echoes it in the response header, and
- * guarantees cleanup even when the filter chain fails.
+ * Establishes a safe correlation ID for every servlet request, propagates it to Spring
+ * Security and MVC error handling, echoes it in the response header, and guarantees
+ * cleanup even when the filter chain fails.
  *
- * <p>Runs at the highest precedence so authentication entry points,
- * access-denied handlers, and MVC exception handlers observe the same
- * correlation identifier.</p>
+ * <p>
+ * Runs at the highest precedence so authentication entry points, access-denied handlers,
+ * and MVC exception handlers observe the same correlation identifier.
+ * </p>
  */
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class CorrelationIdFilter extends OncePerRequestFilter {

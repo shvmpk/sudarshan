@@ -28,9 +28,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * <p>Registered by conditional auto-configuration. The matching class-level
- * conditions keep component scans from creating the controller while identity
- * management is disabled or outside a servlet web application.</p>
+ * <p>
+ * Registered by conditional auto-configuration. The matching class-level conditions keep
+ * component scans from creating the controller while identity management is disabled or
+ * outside a servlet web application.
+ * </p>
  *
  * Secured administrative APIs for identity-provider group operations.
  */
@@ -53,14 +55,13 @@ public class IdentityGroupAdminController {
 	public IdentityGroupResponse createGroup(Authentication authentication, HttpServletRequest request,
 			@Valid @RequestBody GroupDefinitionPayload payload) {
 		return this.executor.execute(IdentityAdministrationOperation.GROUP_CREATE, authentication, request, null,
-				() -> IdentityGroupResponse.from(this.executor.client()
-					.createGroup(IdentityPayloadMapper.toGroupDefinition(payload))));
+				() -> IdentityGroupResponse
+					.from(this.executor.client().createGroup(IdentityPayloadMapper.toGroupDefinition(payload))));
 	}
 
 	@DeleteMapping("/{groupId}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void deleteGroup(@PathVariable String groupId, Authentication authentication,
-			HttpServletRequest request) {
+	public void deleteGroup(@PathVariable String groupId, Authentication authentication, HttpServletRequest request) {
 		this.executor.executeVoid(IdentityAdministrationOperation.GROUP_DELETE, authentication, request, groupId,
 				() -> this.executor.client().deleteGroup(groupId));
 	}

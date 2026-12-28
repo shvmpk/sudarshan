@@ -16,13 +16,15 @@ import com.shvmpk.sudarshan.core.context.TenantContext;
 import org.springframework.security.access.AccessDeniedException;
 
 /**
- * Programmatic and method-level group authorization guard delegating to the
- * central {@link AuthorizationCoordinator}.
+ * Programmatic and method-level group authorization guard delegating to the central
+ * {@link AuthorizationCoordinator}.
  *
- * <p>This guard provides explicit group checks for service or method code
- * without enabling Spring method security or defining framework annotations;
- * annotation and method-security interception are added by a later task. A
- * denied or failed decision is fail-closed.</p>
+ * <p>
+ * This guard provides explicit group checks for service or method code without enabling
+ * Spring method security or defining framework annotations; annotation and
+ * method-security interception are added by a later task. A denied or failed decision is
+ * fail-closed.
+ * </p>
  */
 public final class GroupAuthorizationGuard {
 
@@ -42,8 +44,7 @@ public final class GroupAuthorizationGuard {
 	 * @param requiredGroups required groups (all must be satisfied)
 	 * @return authorization decision
 	 */
-	public AuthorizationDecision authorize(AuthorizationRequest request,
-			Collection<GroupRequirement> requiredGroups) {
+	public AuthorizationDecision authorize(AuthorizationRequest request, Collection<GroupRequirement> requiredGroups) {
 		Objects.requireNonNull(request, "request must not be null");
 		AuthorizationRequest enriched = GroupAuthorizationAttributes.withRequiredGroups(request,
 				validateRequiredGroups(requiredGroups));
@@ -51,8 +52,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required group membership for a principal, resource, and action
-	 * using groups from the principal context as trusted memberships.
+	 * Evaluates required group membership for a principal, resource, and action using
+	 * groups from the principal context as trusted memberships.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -70,8 +71,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required group membership for a principal, resource, and action
-	 * using explicit trusted memberships.
+	 * Evaluates required group membership for a principal, resource, and action using
+	 * explicit trusted memberships.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -91,8 +92,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Evaluates required group membership for a tenant-scoped principal,
-	 * resource, and action with explicit trusted memberships.
+	 * Evaluates required group membership for a tenant-scoped principal, resource, and
+	 * action with explicit trusted memberships.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -125,8 +126,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Checks required group membership for a principal, resource, and action,
-	 * throwing {@link AccessDeniedException} when denied.
+	 * Checks required group membership for a principal, resource, and action, throwing
+	 * {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -138,9 +139,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Checks required group membership for a principal, resource, and action
-	 * with explicit trusted memberships, throwing
-	 * {@link AccessDeniedException} when denied.
+	 * Checks required group membership for a principal, resource, and action with
+	 * explicit trusted memberships, throwing {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -153,8 +153,8 @@ public final class GroupAuthorizationGuard {
 	}
 
 	/**
-	 * Checks tenant-scoped required group membership with explicit trusted
-	 * memberships, throwing {@link AccessDeniedException} when denied.
+	 * Checks tenant-scoped required group membership with explicit trusted memberships,
+	 * throwing {@link AccessDeniedException} when denied.
 	 * @param principal authenticated principal
 	 * @param resource target resource
 	 * @param action requested action
@@ -197,4 +197,5 @@ public final class GroupAuthorizationGuard {
 			throw new AccessDeniedException("Access denied");
 		}
 	}
+
 }

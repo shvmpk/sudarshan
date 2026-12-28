@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Hooks used by integration tests to invoke the local Docker Compose stack.
- * Compose smoke tests stay disabled unless explicitly activated with the
- * {@code compose-smoke} Maven profile.
+ * Hooks used by integration tests to invoke the local Docker Compose stack. Compose smoke
+ * tests stay disabled unless explicitly activated with the {@code compose-smoke} Maven
+ * profile.
  */
 public final class ComposeSmokeHooks {
 
@@ -32,7 +32,6 @@ public final class ComposeSmokeHooks {
 
 	/**
 	 * Whether the Compose smoke hook is enabled.
-	 *
 	 * @return {@code true} when activated
 	 */
 	public static boolean isEnabled() {
@@ -41,21 +40,18 @@ public final class ComposeSmokeHooks {
 
 	/**
 	 * Resolves the repository root used to locate Compose assets.
-	 *
 	 * @return normalized absolute repository root
 	 */
 	public static Path projectRoot() {
 		String configuredRoot = System.getProperty(ROOT_PROPERTY);
-		Path root = (configuredRoot == null || configuredRoot.isBlank())
-				? Path.of(System.getProperty("user.dir", "."))
+		Path root = (configuredRoot == null || configuredRoot.isBlank()) ? Path.of(System.getProperty("user.dir", "."))
 				: Path.of(configuredRoot);
 		return root.toAbsolutePath().normalize();
 	}
 
 	/**
-	 * Resolves the configured Compose file relative to the project root when it is
-	 * not absolute.
-	 *
+	 * Resolves the configured Compose file relative to the project root when it is not
+	 * absolute.
 	 * @return normalized absolute Compose file path
 	 */
 	public static Path composeFile() {
@@ -69,7 +65,6 @@ public final class ComposeSmokeHooks {
 
 	/**
 	 * Returns the Compose project name used for smoke runs.
-	 *
 	 * @return non-blank project name
 	 */
 	public static String projectName() {
@@ -78,9 +73,7 @@ public final class ComposeSmokeHooks {
 	}
 
 	/**
-	 * Builds the deterministic {@code docker compose} command for an argument
-	 * list.
-	 *
+	 * Builds the deterministic {@code docker compose} command for an argument list.
 	 * @param arguments Compose subcommand and arguments
 	 * @return immutable command tokens
 	 */
@@ -99,17 +92,15 @@ public final class ComposeSmokeHooks {
 	}
 
 	/**
-	 * Executes {@code docker compose} with the given arguments in the repository
-	 * root using the configured Compose file and project name.
-	 *
+	 * Executes {@code docker compose} with the given arguments in the repository root
+	 * using the configured Compose file and project name.
 	 * @param arguments Compose subcommand and arguments
 	 * @return exit code and combined output
 	 */
 	public static ProcessResult runCompose(String... arguments) {
 		List<String> command = composeCommand(arguments);
 		try {
-			Process process = new ProcessBuilder(command)
-				.directory(projectRoot().toFile())
+			Process process = new ProcessBuilder(command).directory(projectRoot().toFile())
 				.redirectErrorStream(true)
 				.start();
 			String output;
